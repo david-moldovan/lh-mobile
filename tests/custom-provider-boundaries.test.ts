@@ -13,7 +13,7 @@ const keys = await import("../src/server/keys.ts");
 const { authEnvRecord } = await import("../src/core/auth-env.ts");
 const { CUSTOM_PROVIDER } = await import("../src/core/auth-keys.ts");
 const { authorizeFixture } = await import("./helpers/custom-provider-auth.ts");
-const { readCustomAuth } = await import("../src/store/auth.ts");
+const { readCustomAuth, GITHUB_SYNC_AUTH } = await import("../src/store/auth.ts");
 const { persistCustomAuth } = await import("../src/server/custom-provider-auth.ts");
 const settingsFile = path.join(scratch, "settings.json");
 const seed = (cp: import("../src/core/settings.ts").CustomProviderSettings = { baseUrl: "http://old/v1", authMode: "keyless", models: [{ id: "m" }] }, key?: string) => fs.writeFileSync(settingsFile, JSON.stringify({ version: 1, customProvider: authorizeFixture(cp, key) }));
@@ -99,7 +99,7 @@ test("generic custom/reserved key writes cannot bypass the atomic binding seam",
 	const { CUSTOM_AUTH_BINDING } = await import("../src/core/custom-provider-auth.ts");
 	const { authStore } = await import("../src/store/auth.ts");
 	const before = fs.readFileSync(path.join(scratch, "auth.json"), "utf8");
-	for (const id of [CUSTOM_PROVIDER.envVar, CUSTOM_AUTH_BINDING]) {
+	for (const id of [CUSTOM_PROVIDER.envVar, CUSTOM_AUTH_BINDING, GITHUB_SYNC_AUTH]) {
 		const context = { params: Promise.resolve({ id }) };
 		assert.equal((await ordinary.PUT(new Request("http://localhost", { method: "PUT", body: JSON.stringify({ value: "bypass" }) }), context)).status, 404);
 		assert.equal((await ordinary.DELETE(new Request("http://localhost", { method: "DELETE" }), context)).status, 404);
@@ -107,12 +107,20 @@ test("generic custom/reserved key writes cannot bypass the atomic binding seam",
 		assert.throws(() => authStore.setAuthVar(id, "bypass")); assert.throws(() => authStore.deleteAuthVar(id));
 	}
 	assert.equal(fs.readFileSync(path.join(scratch, "auth.json"), "utf8"), before);
-	assert.ok(!keys.keyStatuses().some(row => row.id === CUSTOM_AUTH_BINDING)); assert.equal(process.env[CUSTOM_AUTH_BINDING], undefined);
+	assert.ok(!keys.keyStatuses().some(row => row.id === CUSTOM_AUTH_BINDING || row.id === GITHUB_SYNC_AUTH));
+	assert.equal(process.env[CUSTOM_AUTH_BINDING], undefined);
+	assert.equal(process.env[GITHUB_SYNC_AUTH], undefined);
+	assert.equal(keys.keyValue(GITHUB_SYNC_AUTH), undefined);
 });
 test("same target can retain its effective key", async () => {
 	seed({ baseUrl: "http://old/v1", authMode: "apiKey", models: [{ id: "m" }] }, "retained");
+	const firstBindingId = current().customProvider.credentialBindingId;
+	assert.match(firstBindingId, /^[a-f0-9]{32}$/);
 	assert.equal((await mutate({ baseUrl: "http://old/v1", authMode: "apiKey" })).status, 200);
 	assert.equal(requests[0]?.authorization, "Bearer retained");
+	assert.equal(current().customProvider.credentialBindingId, firstBindingId, "re-authorizing same baseUrl+authMode reuses credentialBindingId");
+	assert.equal((await mutate({ baseUrl: "http://other/v1", authMode: "apiKey", reuseKey: true })).status, 200);
+	assert.notEqual(current().customProvider.credentialBindingId, firstBindingId, "changing baseUrl mints a new credentialBindingId");
 });
 test("environment ownership is shown; consent uses the environment key in probe and inference", async () => {
 	process.env.LH_IGNORE_ENV_KEYS = "0";

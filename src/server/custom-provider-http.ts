@@ -139,7 +139,14 @@ export async function customProviderMutation(request: Request): Promise<Response
 		if (!models.length) return failure("No models found at this endpoint. If it has no /models list, add model IDs manually.", 502);
 		if (models.length > 10_000) return failure("Model list exceeds 10000 entries");
 		const overrides = sanitizeCustomModelOverrides(!changedTarget ? before.cp?.overrides : undefined, models.map((m) => m.id));
-		const id = randomBytes(16).toString("hex");
+		const existingId =
+			before.cp?.baseUrl === base &&
+			before.cp?.authMode === authMode &&
+			typeof before.cp.credentialBindingId === "string" &&
+			/^[a-f0-9]{32}$/.test(before.cp.credentialBindingId)
+				? before.cp.credentialBindingId
+				: undefined;
+		const id = existingId ?? randomBytes(16).toString("hex");
 		const fileKey = authMode === "keyless" ? undefined : supplied && !envOwned ? supplied : now.auth.fileKey;
 		const fileKeyBaseUrl = authMode === "apiKey" ? envOwned ? now.auth.binding?.fileKeyBaseUrl : base : undefined;
 		const binding: CustomAuthBinding = { version: 1, id, baseUrl: base, authMode, ...(fileKey && fileKeyBaseUrl ? { fileKeyBaseUrl } : {}) };

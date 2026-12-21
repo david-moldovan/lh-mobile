@@ -1166,6 +1166,7 @@ export function createPluginHost(deps: PluginHostDependencies) {
 		},
 		communityEnabled: () => communityEnabled,
 		communityModeError: () => communityModeError,
+		hasActiveUpdates: () => updatesInFlight.size > 0 || automaticPassRunning,
 		catalogAction,
 		catalogUninstallable,
 		catalogRecoveryIssue,

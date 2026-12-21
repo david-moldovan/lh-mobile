@@ -854,3 +854,21 @@ export function listJobs(chatId: string): JobRecord[] {
 	if (process.env.NODE_ENV !== "test") recoverStaleJobs();
 	return stores.jobStore.listJobs(chatId);
 }
+
+/** True while any wake pump, live agent, queued steer/user-steer, or live running job is active. */
+export function hasActiveJobWork(): boolean {
+	const s = state();
+	if (s.pumping.size > 0 || s.liveAgents.size > 0) return true;
+	for (const q of s.queues.values()) {
+		if (q.length > 0) return true;
+	}
+	for (const q of s.userSteers.values()) {
+		if (q.length > 0) return true;
+	}
+	for (const chat of stores.chatStore.listChats()) {
+		for (const job of stores.jobStore.listJobs(chat.id)) {
+			if (job.status === "running" && (!job.result || isJobLive(job.id))) return true;
+		}
+	}
+	return false;
+}
