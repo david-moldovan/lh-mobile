@@ -10,6 +10,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # No guessing
 
-All design authority belongs to the human. **Never guess a design or implementation decision.** If anything is ambiguous — naming, behavior, data shapes, UX, defaults, scope boundaries, prompt wording — STOP and ask with the ask-user-question tool before proceeding. If you are "a little unsure," you are unsure: ask. A wrong guess is far more expensive than a question. Ask early, ask specific, one question per call.
+Human holds all design authority—never guess design or implementation choices (naming, behavior, data shapes, UX, defaults, scope, wording). If even slightly unsure, STOP and ask with the question tool (early, specific, one question per call). Investigate and plan first, get user approval, then execute the approved plan mechanically.
 
-Concretely: first investigate and plan rigorously (asking the user design questions along the way), get the plan approved by the user, and only then implement. Implementation should be mechanical execution of an approved plan — not interpretation.
+# Codebase exploration (Graphify)
+
+Never scan, walk, or grep the full codebase. Always query `graphify-out/graph.json` first via `graphify` MCP tools or CLI:
+- Terse `file:line`: `graphify def|callers|callees|outline|importers|tests <target>`, `graphify chain <from> <to>` (`callers` already cross-checks `rg`; don't re-grep).
+- Broader/docs: `graphify query "<q>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`, `graphify section "<heading>"`.
+- Read raw files (targeted lines only) solely when editing/inspecting needed code or when the graph lacks detail. Never read `graph.json` as text; read `GRAPH_REPORT.md` only if queries fall short.
+- Pass this rule to code-exploring subagents. Run `graphify update .` after code edits.
