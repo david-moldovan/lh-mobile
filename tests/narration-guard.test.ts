@@ -36,6 +36,8 @@ describe("narrationGuardApplies", () => {
 		["amazon-bedrock", "us.anthropic.claude-opus-5-5-v1:0", true],
 		["fixture", "CLAUDE-fixture", true],
 		["claude-code", "opus", true],
+		["antigravity", "gemini-helium", true],
+		["antigravity", "gemini-4-neon", true],
 		["openai", "gpt-4o-mini", false],
 		["anthropic", "opaque-alias", false],
 	] as const) {

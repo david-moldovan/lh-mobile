@@ -1474,7 +1474,7 @@ header:has(> [data-right-panel-reveal]:not([hidden])) > [data-top-bar-flow] {
 		top: calc(2.75rem + env(safe-area-inset-top));
 	}
 	.lh-chat-dock-overlay > div:has(> .lh-chat-dock),
-	div.pointer-events-none.absolute.bottom-0:has([data-attachment-composer]) {
+	div.pointer-events-none.absolute.bottom-0:not(.lh-chat-dock-overlay):has([data-attachment-composer]) {
 		padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 	}
 
