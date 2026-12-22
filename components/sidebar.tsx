@@ -33,7 +33,8 @@ import { PluginWidgets } from "@/components/plugins";
 import { PluginSidebarActions } from "@/components/plugin-chrome";
 import { HostContentRootContext, HostRouteLifetimeProvider } from "@/components/host-content-root";
 import { isInteractionScopeEligible } from "@/components/plugin-input-focus";
-import { InteractionLayersProvider, useInteractionLayers, useOptionalInteractionLayers } from "@/components/interaction-layers";
+import { InteractionLayerOwner, InteractionLayersProvider, useInteractionLayer, useInteractionLayers, useOptionalInteractionLayers } from "@/components/interaction-layers";
+import { pageSurfaceRank } from "@/components/page-surface-frame";
 import { StartupMessage, type StartupMessageOffer } from "@/components/startup-message";
 
 /**
@@ -66,6 +67,9 @@ import type { UpdateState } from "@/components/settings/update-settings.tsx";
 import { FilePathDropZone } from "@/components/file-path-drop-zone";
 import type { DesktopUIPreferences } from "@/components/ui-preferences";
 export const SIDEBAR_AUTOCLOSE = 928;
+const MOBILE_DRAWER_QUERY = "(max-width: 639px)";
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_MOVE_PX = 8;
 
 // Module scope, guarded for SSR (the server has no navigator).
 const IS_ELECTRON = typeof navigator !== "undefined" && navigator.userAgent.includes("Electron");
@@ -110,10 +114,20 @@ declare global {
 	}
 }
 
-const SidebarContext = createContext<{ open: boolean; requestedOpen: boolean; toggle: () => void }>({
+const SidebarContext = createContext<{
+	open: boolean;
+	requestedOpen: boolean;
+	isMobileDrawer: boolean;
+	drawerOpen: boolean;
+	toggle: () => void;
+	close: () => void;
+}>({
 	open: false,
 	requestedOpen: false,
+	isMobileDrawer: false,
+	drawerOpen: false,
 	toggle: () => {},
+	close: () => {},
 });
 
 export function useSidebar() {
@@ -134,6 +148,8 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 	// mismatch); the stored value is applied after mount.
 	const [open, setOpen] = useState(false);
 	const [narrow, setNarrow] = useState(false);
+	const [isMobileDrawer, setIsMobileDrawer] = useState(false);
+	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [mounted, setMounted] = useState(false);
 
 	useEffect(() => {
@@ -157,11 +173,26 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 		const off = window.lh?.onZoom?.(setZoomVar);
 		void window.lh?.getZoom?.().then(setZoomVar);
 
+		let offMobile: (() => void) | undefined;
+		if (!IS_ELECTRON && typeof window.matchMedia === "function") {
+			const mql = window.matchMedia(MOBILE_DRAWER_QUERY);
+			setIsMobileDrawer(mql.matches);
+			const onChange = (e: MediaQueryListEvent) => {
+				setIsMobileDrawer(e.matches);
+				if (e.matches) setDrawerOpen(false);
+			};
+			mql.addEventListener("change", onChange);
+			offMobile = () => mql.removeEventListener("change", onChange);
+		}
+
 		const stored = localStorage.getItem(STORAGE_KEY);
 		// Default: open (first run introduces the sidebar).
 		setOpen(stored === null ? true : stored === "1");
 		setMounted(true);
-		return () => off?.();
+		return () => {
+			off?.();
+			offMobile?.();
+		};
 	}, []);
 
 	// Narrow-window auto-close/auto-restore (see SIDEBAR_AUTOCLOSE note):
@@ -176,7 +207,15 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 		return () => window.removeEventListener("resize", onResize);
 	}, []);
 
+	const close = useCallback(() => {
+		setDrawerOpen(false);
+	}, []);
+
 	const toggle = useCallback(() => {
+		if (isMobileDrawer) {
+			setDrawerOpen((v) => !v);
+			return;
+		}
 		// Opening while narrow (auto-closed, or the user's own closed-at-
 		// narrow): ask the shell to widen to the threshold — the resize
 		// listener flips `narrow` and the sidebar appears. The preference
@@ -192,7 +231,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 			localStorage.setItem(STORAGE_KEY, v ? "0" : "1");
 			return !v;
 		});
-	}, [narrow, open]);
+	}, [isMobileDrawer, narrow, open]);
 
 	// ⌘B: the global shortcut dispatches kbdEventForAction("toggle-sidebar")
 	// and the context answers on exactly that name — the shared spelling
@@ -208,7 +247,16 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 	}, [toggle]);
 
 	return (
-		<SidebarContext.Provider value={{ open: open && !narrow, requestedOpen: open, toggle }}>
+		<SidebarContext.Provider
+			value={{
+				open: !isMobileDrawer && open && !narrow,
+				requestedOpen: isMobileDrawer ? false : open,
+				isMobileDrawer,
+				drawerOpen,
+				toggle,
+				close,
+			}}
+		>
 			{/* transitions gated on mount: no slide-in flash on page load */}
 			<div className={cn("flex h-dvh", mounted && "[&_.sidebar-motion]:transition-[width,margin,opacity]")}>{children}</div>
 		</SidebarContext.Provider>
@@ -325,6 +373,11 @@ export function SessionRow({
 	onOpen,
 	kbdSelected = false,
 	onContextMenu,
+	onPointerDown,
+	onPointerMove,
+	onPointerUp,
+	onPointerCancel,
+	onClickCapture,
 	depth = 0,
 	compact = false,
 }: {
@@ -339,12 +392,22 @@ export function SessionRow({
 	kbdSelected?: boolean;
 	/** Right-click opens the context menu (wave 6: Rename / Delete). */
 	onContextMenu?: (e: React.MouseEvent<HTMLButtonElement>) => void;
+	onPointerDown?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+	onPointerMove?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+	onPointerUp?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+	onPointerCancel?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+	onClickCapture?: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
 	return (
 		<button
 			type="button"
 			onClick={onOpen}
+			onClickCapture={onClickCapture}
 			onContextMenu={onContextMenu}
+			onPointerDown={onPointerDown}
+			onPointerMove={onPointerMove}
+			onPointerUp={onPointerUp}
+			onPointerCancel={onPointerCancel}
 			data-testid={kbdSelected ? "session-row-kbd" : "session-row"}
 			data-session-id={chat.id}
 			className={cn(
@@ -433,7 +496,15 @@ const KIND_FILTER_KEY = "lh:session-kind-filter";
 function SessionsSidebar() {
 	const { appearance: { compactSessionList } } = useAppearance();
 	const interactions = useInteractionLayers();
-	const { open, toggle } = useSidebar();
+	const { open, isMobileDrawer, drawerOpen, toggle, close } = useSidebar();
+	const sidebarVisible = isMobileDrawer ? drawerOpen : open;
+	const asideRef = useRef<HTMLElement>(null);
+	const drawerLayer = useInteractionLayer({
+		kind: "view",
+		enabled: isMobileDrawer && drawerOpen,
+		rootRef: asideRef,
+		onClose: () => { close(); return "closed"; },
+	});
 	const [chats, setChats] = useState<ChatListItem[] | null>(null);
 	const [query, setQuery] = useState("");
 	const [kindFilter, setKindFilter] = useState<SessionKindFilter>("all");
@@ -449,13 +520,18 @@ function SessionsSidebar() {
 	const router = useRouter();
 	const { open: openSettings } = useSettingsDialog();
 
+	useEffect(() => {
+		if (isMobileDrawer) close();
+	}, [isMobileDrawer, pathname, close]);
+
 	/* New session (owner, 2026-09-13): NO POST — the button opens the
 	   sessionless draft view; the session is created only when the first
 	   message is sent (and that message becomes its title). Search: a
 	   client-side filter over the poll snapshot — no server round trip. */
 	const newSession = useCallback(() => {
+		if (isMobileDrawer) close();
 		router.push("/chat/new");
-	}, [router]);
+	}, [isMobileDrawer, close, router]);
 
 	/* FUZZY (owner round 8, 2026-10-05): subsequence match ranked by
 	 * fuzzyScore — prefix beats word-boundary beats scattered. FOLDERS
@@ -464,7 +540,7 @@ function SessionsSidebar() {
 	 * titles only, and each tree level ranks by match while searching.
 	 * Outside search every level orders by recent activity. Any active
 	 * filter or search hides folders without matches. */
-	const { directory, failure: folderFailure, clearFailure: clearFolderFailure, reportFailure: reportFolderFailure, change: changeFolders } = useSourceDirectory(open);
+	const { directory, failure: folderFailure, clearFailure: clearFolderFailure, reportFailure: reportFolderFailure, change: changeFolders } = useSourceDirectory(sidebarVisible);
 	const organization = directory?.organization;
 	const { openFolders, setOpen: setFolderOpen } = useOpenFolders();
 	const searching = query.trim() !== "";
@@ -612,12 +688,79 @@ function SessionsSidebar() {
 	const [renamingId, setRenamingId] = useState<string | null>(null);
 	const [deleting, setDeleting] = useState<ChatListItem | null>(null);
 
-	const openContext = (e: React.MouseEvent<HTMLButtonElement>, chat: ChatListItem) => {
-		e.preventDefault(); // suppress the native menu
-		ctxAnchorRef.current = e.currentTarget;
+	const openContextAt = (target: HTMLElement, chat: ChatListItem) => {
+		ctxAnchorRef.current = target;
 		setCtxFolderId(null);
 		setCtxChatId(chat.id);
 	};
+
+	const openContext = (e: React.MouseEvent<HTMLButtonElement>, chat: ChatListItem) => {
+		e.preventDefault(); // suppress the native menu
+		openContextAt(e.currentTarget, chat);
+	};
+
+	// Touch long-press (iOS Safari has no right-click contextmenu gesture).
+	const longPressRef = useRef<{
+		timer: ReturnType<typeof setTimeout> | undefined;
+		startX: number;
+		startY: number;
+		fired: boolean;
+		target: HTMLElement | null;
+	}>({ timer: undefined, startX: 0, startY: 0, fired: false, target: null });
+
+	const cancelLongPress = useCallback(() => {
+		const lp = longPressRef.current;
+		if (lp.timer !== undefined) {
+			clearTimeout(lp.timer);
+			lp.timer = undefined;
+		}
+	}, []);
+
+	const startLongPress = useCallback((
+		e: React.PointerEvent<HTMLElement>,
+		target: HTMLElement,
+		onFire: () => void,
+	) => {
+		if (e.pointerType !== "touch") return;
+		cancelLongPress();
+		const lp = longPressRef.current;
+		lp.startX = e.clientX;
+		lp.startY = e.clientY;
+		lp.fired = false;
+		lp.target = target;
+		lp.timer = setTimeout(() => {
+			lp.timer = undefined;
+			lp.fired = true;
+			onFire();
+		}, LONG_PRESS_MS);
+	}, [cancelLongPress]);
+
+	const moveLongPress = useCallback((e: React.PointerEvent<HTMLElement>) => {
+		const lp = longPressRef.current;
+		if (lp.timer === undefined || e.pointerType !== "touch") return;
+		if (Math.hypot(e.clientX - lp.startX, e.clientY - lp.startY) > LONG_PRESS_MOVE_PX) {
+			cancelLongPress();
+		}
+	}, [cancelLongPress]);
+
+	const consumeLongPressClick = useCallback((e: React.MouseEvent<HTMLElement>, target?: HTMLElement | null) => {
+		const lp = longPressRef.current;
+		if (!lp.fired) return;
+		if (target && lp.target && !lp.target.contains(target)) return;
+		lp.fired = false;
+		e.preventDefault();
+		e.stopPropagation();
+	}, []);
+
+	useEffect(() => {
+		const el = listRef.current;
+		if (!el) return;
+		el.addEventListener("scroll", cancelLongPress, { passive: true });
+		return () => {
+			el.removeEventListener("scroll", cancelLongPress);
+			cancelLongPress();
+		};
+	}, [cancelLongPress]);
 
 	// The menu contract (agent-section's): any pointerdown outside the menu
 	// or its row closes it; Esc is CLAIMED so it never also aborts a turn
@@ -677,14 +820,14 @@ function SessionsSidebar() {
 	useEffect(() => {
 		const onFocusSearch = () => {
 			if (interactions.getActiveModal() || interactions.getTopLayer()?.kind === "popup") return;
-			if (!open) toggle();
+			if (!sidebarVisible) toggle();
 			// A clipped (overflow-hidden) input still focuses — the sidebar's
 			// slide-in doesn't gate the keystroke.
 			requestAnimationFrame(() => { if (isInteractionScopeEligible(searchRef.current, interactions)) searchRef.current?.focus(); });
 		};
 		window.addEventListener("lh:kbd-sessions-search", onFocusSearch);
 		return () => window.removeEventListener("lh:kbd-sessions-search", onFocusSearch);
-	}, [open, toggle, interactions]);
+	}, [sidebarVisible, toggle, interactions]);
 
 	// Keep the kbd-selected row in view.
 	const kbdId = kbdIndex === null ? null : shown?.[kbdIndex]?.id ?? null;
@@ -694,11 +837,11 @@ function SessionsSidebar() {
 	}, [kbdId]);
 
 	useEffect(() => {
-		if (!open) return;
+		if (!sidebarVisible) return;
 		void refresh();
 		// Opening + navigation refetch; while open, the events channel owns
 		// freshness (S6) — no interval, nothing standing.
-	}, [open, pathname, refresh]);
+	}, [sidebarVisible, pathname, refresh]);
 
 	/* ── Folders (approved plan): drag to move, right-click a folder for
 	   Rename / New subfolder / Delete. ── */
@@ -708,11 +851,14 @@ function SessionsSidebar() {
 	const [ctxFolderId, setCtxFolderId] = useState<string | null>(null);
 	const [deletingFolder, setDeletingFolder] = useState<{ id: string; name: string; copy: DeleteDialogCopy; scope: FolderDeletionScope } | null>(null);
 	const folderAnchorRef = useRef<HTMLElement | null>(null);
-	const openFolderContext = (e: React.MouseEvent<HTMLButtonElement>, id: string) => {
-		e.preventDefault();
-		folderAnchorRef.current = e.currentTarget;
+	const openFolderContextAt = (target: HTMLElement, id: string) => {
+		folderAnchorRef.current = target;
 		setCtxChatId(null);
 		setCtxFolderId(id);
+	};
+	const openFolderContext = (e: React.MouseEvent<HTMLButtonElement>, id: string) => {
+		e.preventDefault();
+		openFolderContextAt(e.currentTarget, id);
 	};
 	useEffect(() => {
 		if (ctxFolderId === null) return;
@@ -792,9 +938,15 @@ function SessionsSidebar() {
 							kbdSelected={kbdId === c.id}
 							onOpen={() => {
 								setKbdIndex(null);
+								if (isMobileDrawer) close();
 								router.push(`/chat/${c.id}`);
 							}}
 							onContextMenu={(e) => openContext(e, c)}
+							onPointerDown={(e) => startLongPress(e, e.currentTarget, () => openContextAt(e.currentTarget, c))}
+							onPointerMove={moveLongPress}
+							onPointerUp={cancelLongPress}
+							onPointerCancel={cancelLongPress}
+							onClickCapture={(e) => consumeLongPressClick(e, e.currentTarget)}
 						/>
 					)}
 				</SourceDragRow>
@@ -805,7 +957,26 @@ function SessionsSidebar() {
 		const creatingHere = creatingFolder?.parentId === folder.id;
 		const contentsShown = folderOpen && (node.children.length > 0 || creatingHere);
 		return (
-			<div key={folder.id} data-testid={`sidebar-folder-branch-${folder.id}`} className="relative" {...folderDrop.dropProps(folder.id)}>
+			<div
+				key={folder.id}
+				data-testid={`sidebar-folder-branch-${folder.id}`}
+				className="relative"
+				{...folderDrop.dropProps(folder.id)}
+				onPointerDown={(e) => {
+					if (e.pointerType !== "touch" || !(e.target instanceof Element)) return;
+					const btn = e.target.closest<HTMLButtonElement>(`[data-testid="sidebar-folder-${CSS.escape(folder.id)}"]`);
+					if (!btn) return;
+					startLongPress(e, btn, () => openFolderContextAt(btn, folder.id));
+				}}
+				onPointerMove={moveLongPress}
+				onPointerUp={cancelLongPress}
+				onPointerCancel={cancelLongPress}
+				onClickCapture={(e) => {
+					if (!(e.target instanceof Element)) return;
+					const btn = e.target.closest<HTMLButtonElement>(`[data-testid="sidebar-folder-${CSS.escape(folder.id)}"]`);
+					if (btn) consumeLongPressClick(e, btn);
+				}}
+			>
 				{/* Adjacent folders share one rule. Expanded folders use the
 				    same outer rules, with no line under the folder heading. */}
 				{nodes[index - 1]?.type !== "folder" && <SidebarFolderRule depth={depth} edge="top" />}
@@ -837,12 +1008,38 @@ function SessionsSidebar() {
 		);
 	});
 
+	const drawerZIndex = isMobileDrawer && drawerOpen ? pageSurfaceRank(drawerLayer.order) : undefined;
+
 	return (
-		<aside
-			className={cn("sidebar-motion shrink-0 overflow-hidden duration-200", open ? "w-72" : "w-0")}
-			aria-hidden={!open}
-		>
-			<div className="flex h-full w-72 flex-col border-r bg-background">
+		<>
+			{isMobileDrawer && drawerOpen && (
+				<div
+					aria-hidden="true"
+					data-testid="sidebar-backdrop"
+					className="fixed inset-0 bg-black/40"
+					style={{ zIndex: drawerZIndex !== undefined ? drawerZIndex - 1 : undefined }}
+					onClick={close}
+				/>
+			)}
+			<aside
+				ref={asideRef}
+				inert={isMobileDrawer && !drawerOpen}
+				aria-hidden={isMobileDrawer ? !drawerOpen : !open}
+				style={isMobileDrawer ? { zIndex: drawerZIndex ?? 100 } : undefined}
+				className={cn(
+					isMobileDrawer
+						? cn(
+							"fixed inset-y-0 left-0 w-72 max-w-[calc(100vw-3rem)] overflow-hidden shadow-2xl transition-transform duration-200",
+							drawerOpen ? "translate-x-0" : "-translate-x-full pointer-events-none",
+						)
+						: cn("sidebar-motion shrink-0 overflow-hidden duration-200", open ? "w-72" : "w-0"),
+				)}
+			>
+			<InteractionLayerOwner.Provider value={isMobileDrawer && drawerOpen ? drawerLayer.id : null}>
+			<div className={cn(
+				"flex h-full flex-col border-r bg-background",
+				isMobileDrawer ? "w-full pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]" : "w-72",
+			)}>
 				{/* LH wordmark — the owner's header; close toggle sits at the edge.
 				    Merged chrome (2026-09-17): in Electron this band is the
 				    window's drag surface and starts after the traffic lights
@@ -866,6 +1063,7 @@ function SessionsSidebar() {
 						<Link
 							href="/"
 							aria-label="Home"
+							onClick={() => { if (isMobileDrawer) close(); }}
 							className="lh-no-drag flex size-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50"
 						>
 							<LhMark className="size-6" />
@@ -885,6 +1083,18 @@ function SessionsSidebar() {
 				</div>
 
 				{/* Core doors always lead explicit plugin sidebar placements. */}
+				<div
+					className="contents"
+					onClickCapture={(e) => {
+						if (
+							isMobileDrawer &&
+							e.target instanceof Element &&
+							e.target.closest("button:not(:disabled):not([aria-disabled='true'])")
+						) {
+							close();
+						}
+					}}
+				>
 				<PluginSidebarActions>
 					<button
 						type="button"
@@ -901,7 +1111,10 @@ function SessionsSidebar() {
 						type="button"
 						data-testid="new-session-practice"
 						title="Practice"
-						onClick={() => router.push("/chat/new?mode=practice")}
+						onClick={() => {
+							if (isMobileDrawer) close();
+							router.push("/chat/new?mode=practice");
+						}}
 						className="flex min-w-0 w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 					>
 						<DumbbellIcon className="size-3 shrink-0" />
@@ -909,6 +1122,7 @@ function SessionsSidebar() {
 						<span className="sr-only">create a new practice session</span>
 					</button>
 				</PluginSidebarActions>
+				</div>
 
 				<div className="mx-3 mb-2 flex items-center gap-2">
 					<span className="text-xs uppercase tracking-widest text-muted-foreground/70">Sessions</span>
@@ -959,6 +1173,7 @@ function SessionsSidebar() {
 									const target = shown![kbdIndex !== null && kbdIndex < n ? kbdIndex : 0];
 									if (!target) return;
 									e.preventDefault();
+									if (isMobileDrawer) close();
 									router.push(`/chat/${target.id}`);
 									setKbdIndex(null);
 									e.currentTarget.blur();
@@ -966,7 +1181,7 @@ function SessionsSidebar() {
 							}}
 							placeholder="Search…"
 							aria-label="Search sessions"
-							className="h-6 rounded-sm border-border bg-background pl-6 text-xs placeholder:text-muted-foreground/60"
+							className="h-6 rounded-sm border-border bg-background pl-6 text-xs placeholder:text-muted-foreground/60 max-sm:h-8"
 						/>
 						<SearchIcon className="pointer-events-none absolute left-1.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground/70" />
 					</span>
@@ -1062,11 +1277,11 @@ function SessionsSidebar() {
 					    New session — quiet, bottom-pinned, opens the centered
 					    dialog (also mod+, in the keyboard registry). */}
 					<div className="px-3 pb-3 pt-1">
-						<SyncStatusBadge onOpenSyncSettings={() => openSettings("sync")} />
+						<SyncStatusBadge onOpenSyncSettings={() => { if (isMobileDrawer) close(); openSettings("sync"); }} />
 						<Hint label="Settings" action="open-settings" side="right">
 							<button
 								type="button"
-								onClick={() => openSettings()}
+								onClick={() => { if (isMobileDrawer) close(); openSettings(); }}
 								data-testid="settings-entry"
 								className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs uppercase tracking-wider text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 							>
@@ -1207,7 +1422,9 @@ function SessionsSidebar() {
 					}}
 					onDeleted={onFolderDeleted}
 				/>
+			</InteractionLayerOwner.Provider>
 			</aside>
+		</>
 	);
 }
 

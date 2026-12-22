@@ -19,7 +19,7 @@ import { activeProblemOccurrenceOf, nativeSubmissionDraftKey, buildAnswer, toCli
 import { validatePluginBuiltinSubmissionAnswer } from "@/src/core";
 import { ComposerModelDisplay } from "./model-picker";
 import { parseSessionSeed } from "./session-seed";
-import { visibleQueuedSteers } from "@/components/session-core";
+import { STREAM_DROPPED, visibleQueuedSteers } from "@/components/session-core";
 import { SetupDialog } from "@/components/setup-dialog";
 import { Hint } from "@/components/ui/hint";
 import { cn } from "@/lib/utils";
@@ -321,7 +321,7 @@ export function Chat({
 	// (core/view.ts projectView); sends are ONE explicit input event each
 	// ({chatId, input} — the stash indirection died with the SDK), and the
 	// turn stream is the VERBATIM AgentEvent passthrough the server emits.
-	const { canonicalMessages, reconciliation, reconcile, pluginQuestionAvailability, pluginQuestionDraft, pluginProblemAvailability, pluginProblemDraft, dismissPluginQuestion, readRecord, readStats, messages, replayDemoIds, activeMarkdownPartId, nativeMessages, hasConfirmedConversation, contextTokens, send, continueIfOwed, steer, steerQueue, submitAnswer, dismissQuestion, dismissProblem, questionDraft, questionImageDraft, saveQuestionDraft, status, evaluating, error, stop, clearError, resumeStream, setReattachSettled } =
+	const { canonicalMessages, reconciliation, reconcile, pluginQuestionAvailability, pluginQuestionDraft, pluginProblemAvailability, pluginProblemDraft, dismissPluginQuestion, readRecord, readStats, messages, replayDemoIds, activeMarkdownPartId, nativeMessages, hasConfirmedConversation, contextTokens, send, continueIfOwed, steer, steerQueue, submitAnswer, dismissQuestion, dismissProblem, questionDraft, questionImageDraft, saveQuestionDraft, status, evaluating, error, stop, clearError, recoverDroppedStream, resumeStream, setReattachSettled } =
 		useChatSession({ chatId, initialMessages, initialError, initiallyInFlight, selectedModel });
 
 	const controller = useOptionalInteractionLayers();
@@ -1717,8 +1717,45 @@ export function Chat({
 			fetchJobsRef.current();
 		}, 250);
 	});
+	const statusRef = useRef(status);
+	statusRef.current = status;
+	const errorRef = useRef(error);
+	errorRef.current = error;
+	const reconcilingRef = useRef(false);
+	const reconcileAfterDisconnect = useCallback(async () => {
+		if (localStreamRef.current || reconcilingRef.current) return;
+		reconcilingRef.current = true;
+		try {
+			const record = await readRecord().catch(() => undefined);
+			if (!record || localStreamRef.current) return;
+			if (record.turnInFlight) {
+				clearError();
+				attachToRunningTurn();
+			} else {
+				if (turnInFlightRef.current) setTurnInFlight(false);
+				if (Array.isArray(record.turns)) setTurns(record.turns);
+				setPricing(record.pricing);
+				if (!record.turnError && errorRef.current?.message === STREAM_DROPPED) {
+					recoverDroppedStream();
+					continueIfOwed(record.messages);
+				}
+			}
+		} finally {
+			reconcilingRef.current = false;
+		}
+	}, [readRecord, clearError, recoverDroppedStream, attachToRunningTurn, continueIfOwed]);
 	// Reconnect catch-up: events missed while the channel was down.
-	useServerResync(() => fetchJobsRef.current());
+	useServerResync(() => {
+		fetchJobsRef.current();
+		void reconcileAfterDisconnect();
+	});
+	useEffect(() => {
+		const onVisibility = () => {
+			if (document.visibilityState === "visible") void reconcileAfterDisconnect();
+		};
+		document.addEventListener("visibilitychange", onVisibility);
+		return () => document.removeEventListener("visibilitychange", onVisibility);
+	}, [reconcileAfterDisconnect]);
 	useEffect(
 		() => () => {
 			if (fetchDebounceRef.current) clearTimeout(fetchDebounceRef.current);
@@ -1733,8 +1770,6 @@ export function Chat({
 	// 1500ms fallback record poll: discovery is no longer a polling window
 	// that can expire. Handlers read REFS, not closure state — events fire
 	// between renders, and a ref holds the live value at event time.
-	const statusRef = useRef(status);
-	statusRef.current = status;
 	/** Fix B (2026-10-02): turn-settled arrived for OUR OWN turn — the
 	 * record is durable (endTurn fires only after persistTurn); the ready
 	 * flip consumes this flag to canonize the view onto the record. See the
@@ -1771,12 +1806,13 @@ export function Chat({
 			// says persistTurn has made the record durable truth.
 			if (statusRef.current === "error") {
 				setTurnInFlight(false);
-				clearError();
+				if (!recoverDroppedStream()) clearError();
 				void syncFromServer();
 			}
 			return;
 		}
 		// Fully idle — a turn we never saw (every window missed): adopt now.
+		recoverDroppedStream();
 		void syncFromServer();
 	});
 	useServerEvent("compaction-changed", (p) => {
@@ -2173,12 +2209,12 @@ export function Chat({
 								data-plugin-chrome-title
 								aria-label="Session title"
 								title="Rename this session"
-								className="lh-no-drag min-w-[8ch] max-w-[70%] shrink-0 bg-transparent font-title text-3xl tracking-tight caret-current outline-none [field-sizing:content]"
+								className="lh-no-drag min-w-[8ch] max-w-[70%] shrink-0 bg-transparent font-title text-3xl tracking-tight caret-current outline-none [field-sizing:content] max-sm:min-w-[4ch] max-sm:shrink max-sm:text-lg"
 							/>
 							{/* flex-1 spacer during rename too, so the chips stay at
 							    the right edge; clicks here commit via the header
 							    mousedown handler. */}
-							<div className="min-w-4 flex-1" aria-hidden="true" />
+							<div className="min-w-4 flex-1 max-sm:min-w-0" aria-hidden="true" />
 						</>
 					) : (
 					<>
@@ -2195,14 +2231,14 @@ export function Chat({
 								setRenaming(true);
 							}}
 							data-plugin-chrome-title
-							className="lh-no-drag -mx-1.5 min-w-4 shrink cursor-text truncate rounded-md px-1.5 text-left font-title text-3xl tracking-tight transition-colors hover:bg-accent"
+							className="lh-no-drag -mx-1.5 min-w-4 shrink cursor-text truncate rounded-md px-1.5 text-left font-title text-3xl tracking-tight transition-colors hover:bg-accent max-sm:text-lg"
 						>
 							{titleText}
 							</button>
 						</Hint>
 							{/* flex-1 spacer: keeps the chips at the right edge AND stays a
 							    drag surface (no carve-out) — the freed bar is grippable. */}
-							<div className="min-w-4 flex-1" aria-hidden="true" />
+							<div className="min-w-4 flex-1 max-sm:min-w-0" aria-hidden="true" />
 					</>
 					)}
 					{/* The plan chip (owner, plan-placement round): session-level

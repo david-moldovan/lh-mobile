@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { TopBar } from "./top-bar";
 import { RightPanelTabs } from "./right-panel-tabs";
 import { FloatingPinButton } from "./floating-window";
-import { useInteractionLayers } from "./interaction-layers";
+import { InteractionLayerOwner, useInteractionLayer, useInteractionLayers } from "./interaction-layers";
+import { pageSurfaceRank } from "./page-surface-frame";
 import { findCurrentSurfaceBoundary, findSurfaceBoundary } from "./plugin-surface-targets";
 import { rootRem } from "./question-layout";
 import { SIDEBAR_AUTOCLOSE, useSidebar } from "./sidebar";
@@ -33,6 +34,9 @@ export function RightPanelRevealButton({ target, floating = false }: { target: P
 const empty = () => INITIAL;
 const subscribeEmpty = () => () => {};
 
+const IS_ELECTRON = typeof navigator !== "undefined" && navigator.userAgent.includes("Electron");
+const MOBILE_SHEET_QUERY = "(max-width: 639px)";
+
 function desiredWidth(element: HTMLElement, state: RightPanelState | undefined) {
 	return state?.getSnapshot().preferredWidth ?? rightPanelLayouts(element.ownerDocument).legacyWidth ?? 22 * rootRem(element.ownerDocument);
 }
@@ -53,14 +57,32 @@ export function RightPanelRegion({ regionRef: region, native, nativeThread, nati
 	const nativeLayout = useRef({ nativeThread, nativeRestored }); nativeLayout.current = { nativeThread, nativeRestored };
 	const attachedNative = useRef<string | undefined>(undefined);
 	const [state, setState] = useState<RightPanelState>();
+	const [isMobile, setIsMobile] = useState(false);
 	const [geometry, setGeometry] = useState({ width: 352, total: 0, chromeMinimum: 0 });
 	const snapshot = useSyncExternalStore(state?.subscribe ?? subscribeEmpty, state?.getSnapshot ?? empty, empty);
 	const hasNative = native !== undefined && native !== null && native !== false;
+	useLayoutEffect(() => {
+		if (IS_ELECTRON || typeof window === "undefined" || !window.matchMedia) return;
+		const mql = window.matchMedia(MOBILE_SHEET_QUERY);
+		const update = () => setIsMobile(mql.matches);
+		update();
+		mql.addEventListener("change", update);
+		return () => mql.removeEventListener("change", update);
+	}, []);
 	useLayoutEffect(() => {
 		if (!region.current) return;
 		setState(rightPanelState(region.current, interaction));
 	}, [interaction, region]);
 	const open = snapshot.visible;
+	const mobileLayer = useInteractionLayer({
+		kind: "view",
+		enabled: isMobile && open,
+		rootRef: region,
+		onClose: () => {
+			state?.hide();
+			return "closed";
+		},
+	});
 	const active = snapshot.entries.find(entry => entry.id === snapshot.active);
 	useLayoutEffect(() => {
 		const element = region.current;
@@ -145,8 +167,9 @@ export function RightPanelRegion({ regionRef: region, native, nativeThread, nati
 		<div ref={overlayProbe} data-right-panel-wco-probe="" aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 h-0" style={{ width: "var(--lh-wco-right, 0px)" }} />
 		<aside ref={region} id={id} data-right-panel="" aria-label="Right panel" hidden={!open} inert={!open} aria-hidden={!open || undefined}
 		className="lh-right-panel lh-no-drag relative flex min-h-0 min-w-0 shrink-0 flex-col items-end bg-background"
-		style={{ "--lh-panel-width": geometry.total ? `${geometry.width}px` : "22rem", maxWidth: "100%" } as React.CSSProperties}>
-		<div data-right-panel-inner="" className="flex h-full min-h-0 shrink-0 flex-col" style={{ width: "calc(var(--lh-panel-width) - 1px)" }}>
+		style={{ ...(isMobile ? {} : { "--lh-panel-width": geometry.total ? `${geometry.width}px` : "22rem" }), maxWidth: "100%", ...(isMobile && open ? { zIndex: pageSurfaceRank(mobileLayer.order) } : {}) } as React.CSSProperties}>
+		<InteractionLayerOwner.Provider value={isMobile && open ? mobileLayer.id : null}>
+		<div data-right-panel-inner="" className="flex h-full min-h-0 shrink-0 flex-col" style={{ width: isMobile ? "100%" : "calc(var(--lh-panel-width) - 1px)" }}>
 			{state && snapshot.entries.length > 0 && <div data-right-panel-header="" className="shrink-0"><TopBar sidebarToggle={false}>
 				<RightPanelHideButton onHide={state.hide} />
 				<RightPanelTabs state={state} entries={snapshot.entries} active={snapshot.active} />
@@ -156,6 +179,7 @@ export function RightPanelRegion({ regionRef: region, native, nativeThread, nati
 			{hasNative && <div ref={nativeRoot} tabIndex={-1} className="flex min-h-0 min-w-0 flex-1 flex-col outline-none" data-right-panel-entry=""><NativePanelChrome.Provider value>{native}</NativePanelChrome.Provider></div>}
 			<div data-right-panel-mounts="" style={{ display: "contents" }} />
 		</div>
+		</InteractionLayerOwner.Provider>
 		{/* Last in DOM: the resize hitbox carves out even the native drag band. */}
 		<div role="separator" aria-label="Resize right panel" aria-orientation="vertical" tabIndex={0}
 			aria-valuemin={Math.round(panelWidth(0, geometry.total, geometry.chromeMinimum))} aria-valuemax={Math.round(panelWidth(Infinity, geometry.total, geometry.chromeMinimum))} aria-valuenow={Math.round(geometry.width)}

@@ -82,6 +82,18 @@ export function Home({
 	 * the keyboard from the stop. Falling edge only; this surface's only
 	 * dictation target IS this textarea, so no case-split is needed. */
 	const topicInputRef = useRef<HTMLDivElement>(null);
+	const composerDockRef = useRef<HTMLDivElement>(null);
+	const [bottomDockHeight, setBottomDockHeight] = useState(0);
+	useLayoutEffect(() => {
+		const el = composerDockRef.current;
+		if (!el) return;
+		const measure = () => setBottomDockHeight(el.offsetHeight);
+		measure();
+		if (typeof ResizeObserver === "undefined") return;
+		const observer = new ResizeObserver(measure);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
 	// Tab navigates INTO the topic composer (owner, keyboard round
 	// 2026-10-06): the only text field on this surface.
 	const cycleTopicField = useCallback(
@@ -89,6 +101,15 @@ export function Home({
 		[],
 	);
 	useFieldCycle(cycleTopicField);
+	// Avoid popping the virtual keyboard over the knowledge graph on coarse pointers
+	// (phones/tablets) while preserving desktop auto-focus without SSR mismatch.
+	const didAutoFocusRef = useRef(false);
+	useEffect(() => {
+		if (didAutoFocusRef.current) return;
+		didAutoFocusRef.current = true;
+		if (typeof window === "undefined" || (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches)) return;
+		if (isInteractionScopeEligible(topicInputRef.current, controller)) topicInputRef.current!.focus();
+	}, [controller]);
 	const dictationWasActiveRef = useRef(false);
 	useEffect(() => {
 		if (dictation.active) {
@@ -201,6 +222,7 @@ export function Home({
 				{rendering ? (
 					<GraphView
 						folderFilterSlot={folderFilterSlot}
+						bottomDockHeight={bottomDockHeight}
 						chainSelectOpen={chainSelectOpen}
 						practiceSelection={pickedIds}
 						onPracticeSelectionChange={setPracticeProps}
@@ -220,7 +242,7 @@ export function Home({
 			    OVER the graph (no gradient: the graph runs clean under it to the
 			    bottom edge). Matches chat.tsx's DOCK geometry (max-w-[46rem]
 			    px-4) so nothing shifts when a session starts (owner). */}
-			<div className="pointer-events-none absolute inset-x-0 bottom-0 pb-5">
+			<div ref={composerDockRef} className="pointer-events-none absolute inset-x-0 bottom-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 				<div className="pointer-events-auto mx-auto w-full max-w-[46rem] px-4">
 					{/* The pick bar (owner vision, 2026-10-04): the chain
 					    table's selection is PERSISTENT — picked
@@ -269,7 +291,6 @@ export function Home({
 							sendLabel="Start session"
 							onEscape={dictation.active ? dictation.cancel : undefined}
 							placeholder={mode === "practice" ? "What do you want to practice?" : "What do you want to learn?"}
-							autoFocus
 						/>
 					</div>
 					{/* Same as the chat view's under-composer stats bar (owner) — no

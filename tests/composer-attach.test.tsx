@@ -287,11 +287,20 @@ describe("composer attach button", () => {
 		assert.equal(f.sends, 0);
 	});
 
-	it("browser: the button stays inert and the picker never opens", async () => {
+	it("browser: clicking toggles the desktop-only notice, Escape dismisses it, and the picker never opens", async () => {
 		const f = await fixture({ desktop: false });
 		assert.equal(f.button.getAttribute("aria-disabled"), "true");
+		assert.equal(f.doc.querySelector('[role="status"]'), null);
 		await act(async () => { f.button.click(); });
 		assert.equal(f.pickerClicks, 0);
+		assert.ok(f.doc.querySelector('[role="status"]'), "first click shows notice");
+		await act(async () => { f.button.click(); });
+		assert.equal(f.doc.querySelector('[role="status"]'), null, "second click hides notice");
+		await act(async () => { f.button.click(); });
+		assert.ok(f.doc.querySelector('[role="status"]'), "click shows notice again");
+		const escape = await f.key("Escape");
+		assert.equal(escape.defaultPrevented, true);
+		assert.equal(f.doc.querySelector('[role="status"]'), null, "Escape dismisses notice");
 		await f.pick([f.file("a.pdf", "/a.pdf")]);
 		assert.equal(f.value, "readthis");
 	});

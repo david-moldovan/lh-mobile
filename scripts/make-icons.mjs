@@ -15,7 +15,7 @@
 // edges than downsampling a raster. Committed outputs; rerun only when
 // the design changes: `node scripts/make-icons.mjs`.
 import { Resvg } from "@resvg/resvg-js";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -53,3 +53,15 @@ console.log(`build/icon.ico  ${ICO_SIZES.join("/")} — ${(ico.length / 1024).to
 const png512 = render(512);
 writeFileSync(path.join(root, "build", "icon.png"), png512);
 console.log(`build/icon.png  512×512 — ${(png512.length / 1024).toFixed(1)} KB`);
+
+// ---- public/icons/: PWA + Apple Home Screen icons -----------------------
+const pwaDir = path.join(root, "public", "icons");
+mkdirSync(pwaDir, { recursive: true });
+const png192 = render(192);
+writeFileSync(path.join(pwaDir, "icon-192.png"), png192);
+console.log(`public/icons/icon-192.png  192×192 — ${(png192.length / 1024).toFixed(1)} KB`);
+writeFileSync(path.join(pwaDir, "icon-512.png"), png512);
+console.log(`public/icons/icon-512.png  512×512 — ${(png512.length / 1024).toFixed(1)} KB`);
+const apple180 = render(180);
+writeFileSync(path.join(pwaDir, "apple-touch-icon.png"), apple180);
+console.log(`public/icons/apple-touch-icon.png  180×180 — ${(apple180.length / 1024).toFixed(1)} KB`);

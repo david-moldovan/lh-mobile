@@ -12,7 +12,8 @@ function windowControlsOverlay(win: Window) {
 }
 
 export function floatingViewport(win: Window, avoidWindowControls: boolean): FloatingViewport {
-	const viewport: FloatingViewport = { width: win.innerWidth, height: win.innerHeight };
+	const vv = win.visualViewport;
+	const viewport: FloatingViewport = { width: vv?.width ?? win.innerWidth, height: vv?.height ?? win.innerHeight };
 	const root = win.document.documentElement;
 	if (root.classList.contains("lh-electron") && root.dataset.lhPlatform === "darwin") {
 		const css = win.getComputedStyle(root);
@@ -68,7 +69,16 @@ export function FloatingWindow({ boxRef, title, place, observeAnchor, onPlaced, 
 	const placedCallback = useRef(onPlaced); placedCallback.current = onPlaced;
 	const followAnchor = !!observeAnchor && frame === null && !docked;
 	const measurePlacement = useCallback((box: HTMLElement, viewport: FloatingViewport) => {
-		const next = place(box, viewport);
+		const raw = place(box, viewport);
+		const win = box.ownerDocument.defaultView;
+		const vv = win?.visualViewport;
+		let next = raw;
+		if (win && vv && raw.style.bottom !== undefined) {
+			const bottomInset = Math.max(0, win.innerHeight - (vv.offsetTop + vv.height));
+			if (bottomInset > 0) {
+				next = { ...raw, style: { ...raw.style, bottom: Math.max(8, raw.style.bottom) + bottomInset } };
+			}
+		}
 		const { left, width, top, bottom, height } = next.style;
 		setPlacement(previous => previous?.maxHeight === next.maxHeight && previous.style.left === left && previous.style.width === width
 			&& previous.style.top === top && previous.style.bottom === bottom && previous.style.height === height ? previous : next);
@@ -105,8 +115,11 @@ export function FloatingWindow({ boxRef, title, place, observeAnchor, onPlaced, 
 			// The active dock variant can change without resizing its shell.
 			observer?.observe(dock, { childList: true });
 		}
+		const vv = win.visualViewport;
 		if (followAnchor) win.addEventListener("scroll", rePlace, true);
 		win.addEventListener("resize", rePlace);
+		vv?.addEventListener("resize", rePlace);
+		vv?.addEventListener("scroll", rePlace);
 		const overlay = avoidWindowControls ? windowControlsOverlay(win) : undefined;
 		overlay?.addEventListener("geometrychange", rePlace);
 		return () => {
@@ -114,6 +127,8 @@ export function FloatingWindow({ boxRef, title, place, observeAnchor, onPlaced, 
 			win.cancelAnimationFrame(raf); observer?.disconnect(); chromeObserver.disconnect(); layoutObserver?.disconnect();
 			if (followAnchor) win.removeEventListener("scroll", rePlace, true);
 			win.removeEventListener("resize", rePlace);
+			vv?.removeEventListener("resize", rePlace);
+			vv?.removeEventListener("scroll", rePlace);
 		};
 	}, [avoidWindowControls, boxRef, docked, followAnchor, measurePlacement, observeAnchor]);
 	const placed = !docked && (placement !== null || frame !== null);

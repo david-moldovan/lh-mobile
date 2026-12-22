@@ -139,7 +139,8 @@ export function MenuShell({
 		focusedOnceRef.current = true;
 		const el = menuRef.current;
 		if (!el) return;
-		const input = el.querySelector<HTMLElement>("input, textarea");
+		const coarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+		const input = coarse ? null : el.querySelector<HTMLElement>("input, textarea");
 		(input ?? el).focus();
 	}, [placed, layer.isTop]);
 

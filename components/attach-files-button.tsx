@@ -52,13 +52,13 @@ function useDesktopPaths(): boolean {
 /** The choice menu owns Escape with the same layer law as MenuShell, while
  * retaining its paperclip/composer-specific geometry. Mount separately so a
  * closed button remains safe in standalone/static renders. Notices are passive. */
-function AttachmentPopup({ anchorRef, rootRef, open, close, children }: {
+function AttachmentPopup({ anchorRef, rootRef, open, enabled, close, children }: {
 	anchorRef: RefObject<HTMLButtonElement | null>; rootRef: RefObject<HTMLDivElement | null>;
-	open: boolean; close(): void; children: ReactElement<{ style?: CSSProperties }>;
+	open: boolean; enabled: boolean; close(): void; children: ReactElement<{ style?: CSSProperties }>;
 }) {
 	const controller = useInteractionLayers();
 	const owner = controller.ownerOf(anchorRef.current);
-	const layer = useInteractionLayer({ kind: "popup", enabled: open, rootRef, anchorRef, ownerId: owner?.id,
+	const layer = useInteractionLayer({ kind: "popup", enabled, rootRef, anchorRef, ownerId: owner?.id,
 		onClose: reason => {
 			close();
 			if (reason === "escape" && controller.isPopupOrigin(anchorRef.current)) anchorRef.current?.focus();
@@ -68,7 +68,7 @@ function AttachmentPopup({ anchorRef, rootRef, open, close, children }: {
 	const portal = controller.getPortalContainer(anchorRef.current, owner?.id);
 	if (!portal) return null;
 	return createPortal(<InteractionLayerOwner.Provider value={open ? layer.id : owner?.id ?? null}>
-		{cloneElement(children, { style: { ...children.props.style, zIndex: INTERACTION_LAYER_Z_BASE + (open ? layer.order : owner?.order ?? 0) } })}
+		{cloneElement(children, { style: { ...children.props.style, zIndex: INTERACTION_LAYER_Z_BASE + (enabled ? layer.order : owner?.order ?? 0) } })}
 	</InteractionLayerOwner.Provider>, portal);
 }
 
@@ -165,13 +165,13 @@ export function AttachFilesButton({ editorRef }: { editorRef: React.RefObject<HT
 					aria-haspopup="menu"
 					aria-expanded={open}
 					data-testid="attach-files"
-					onClick={() => { if (desktop) { setNotice(""); setOpen(!open); } }}
+					onClick={() => { if (desktop) { setNotice(""); setOpen(!open); } else { setNotice((n) => (n ? "" : BROWSER_NOTICE)); } }}
 					className="flex size-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground"
 				>
 					<PaperclipIcon className="size-4" />
 				</button>
 			</Hint>
-			{(open || notice) && <AttachmentPopup anchorRef={buttonRef} rootRef={popupRef} open={open} close={() => setOpen(false)}><div ref={popupRef} role={open ? "menu" : "status"}
+			{(open || notice) && <AttachmentPopup anchorRef={buttonRef} rootRef={popupRef} open={open} enabled={open || Boolean(notice)} close={() => { setOpen(false); setNotice(""); }}><div ref={popupRef} role={open ? "menu" : "status"}
 				aria-label={open ? "Attach files or a folder" : undefined}
 				data-testid="attachment-popup"
 				style={{ position: "fixed", zIndex: 60, ...(placement ?? { left: 0, top: 0, visibility: "hidden" }), overflowY: "auto" }}

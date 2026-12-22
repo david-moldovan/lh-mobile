@@ -2,13 +2,19 @@ import { Type } from "typebox";
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import { SEND_TO_USER_TOOL } from "../../core/native-messages.ts";
 import { CLAUDE_CODE_PROVIDER } from "../claude-code/constants.ts";
+import { ANTIGRAVITY_PROVIDER } from "../antigravity/constants.ts";
 import { serverExecute } from "../tool-execute.ts";
 
-/** Claude models get the output tool (their plain text may be summarized
- *  into thinking). Matches Claude across providers (including OpenRouter),
- *  not the API transport. The side-question agent uses this directly. */
+/** Claude models and Antigravity ACP models get the output tool: Claude's
+ *  plain text may be summarized into thinking, and Gemini models under ACP
+ *  treat ordinary visible prose as end-of-turn and drop trailing question
+ *  tool calls unless prose goes through `send_to_user`. Matches Claude across
+ *  providers (including OpenRouter) and all Antigravity ACP models, not the
+ *  API transport. The side-question agent uses this directly. */
 export function needsSendToUser(model: { provider: string; id: string }): boolean {
-	return model.provider === CLAUDE_CODE_PROVIDER || model.id.toLowerCase().includes("claude");
+	return model.provider === CLAUDE_CODE_PROVIDER
+		|| model.provider === ANTIGRAVITY_PROVIDER
+		|| model.id.toLowerCase().includes("claude");
 }
 
 /** One availability rule for the tool and its teacher-only delivery guard.
