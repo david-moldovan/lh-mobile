@@ -72,3 +72,10 @@ export { antigravityInstallationResponse } from "./antigravity.ts";
 // No import side effects; the boot sync lives in stores.ts.
 export * from "./custom-provider.ts";
 export { customProviderGet, customProviderMutation } from "./custom-provider-http.ts";
+export { CustomBodyLimitError, readBoundedJson } from "./custom-provider-body.ts";
+export { readGithubSyncAuth, writeGithubSyncAuth, type GithubSyncAuth } from "../store/auth.ts";
+export { isAppBusyForSync } from "./sync/busy.ts";
+export { dismissSyncConflicts, getSyncStatusSnapshot, isSyncInProgress, runSync, withSyncMutex } from "./sync/engine.ts";
+export { isValidBranchName, parseOwnerRepo, testGithubConnection } from "./sync/github-client.ts";
+export { resetSyncState } from "./sync/scanner.ts";
+export { notifySyncConfigChanged, runManualSync, runQuitFlush, runStartupSync, startSyncScheduler } from "./sync/scheduler.ts";

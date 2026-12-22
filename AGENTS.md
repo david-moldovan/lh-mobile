@@ -19,3 +19,15 @@ Never scan, walk, or grep the full codebase. Always query `graphify-out/graph.js
 - Broader/docs: `graphify query "<q>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`, `graphify section "<heading>"`.
 - Read raw files (targeted lines only) solely when editing/inspecting needed code or when the graph lacks detail. Never read `graph.json` as text; read `GRAPH_REPORT.md` only if queries fall short.
 - Pass this rule to code-exploring subagents. Run `graphify update .` after code edits.
+
+# Desktop app rebuilds (Linux)
+
+The daily desktop shortcut launches the pre-built unpacked app (`dist/linux-unpacked/learnharness`, `userData` `~/.config/LearnHarness`). Do not point launchers back at `scripts/start-linux.sh` (it runs `desktop:dev` and overwrites the `.desktop` entries).
+
+- **Do not rebuild on launch or for minor edits** (CSS, small UI/copy tweaks). Leave the packaged app as-is; preview minor edits in dev mode (HMR, separate `~/.config/LearnHarness-dev` profile) without rebuilding plugins:
+  `npx concurrently -k "npx next dev -H localhost" "LH_DEV_URL=http://localhost:3000 npx electron ."`
+- **Rebuild on major updates** via `npm run desktop:linux`: pulled/merged updates, dependency changes, `plugins/` changes, significant app/server/Electron changes, or when the user asks to update the daily app.
+- **Faster partial rebuilds** (when updating the daily app):
+  - App code only (no `plugins/` changes): `NODE_OPTIONS=--max-old-space-size=4096 npx next build && node scripts/build-server.mjs && npx electron-builder --linux --x64 --dir`
+  - `electron/` only: `npx electron-builder --linux --x64 --dir`
+  - Keep `NODE_OPTIONS=--max-old-space-size=4096` for `next build` on this machine (default heap OOMs during type-check on 3.7 GB RAM).

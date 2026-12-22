@@ -30,6 +30,17 @@ import { writeFileAtomicSync } from "./atomic-write.ts";
 const CUSTOM_STT_AUTH = "LH_CUSTOM_STT_AUTH";
 export interface CustomSttAuth { baseUrl: string; key: string }
 
+/** GitHub App Data Sync credentials and config live in auth.json as a
+ * non-string JSON object so initAuthEnv() and /api/keys never expose them. */
+export const GITHUB_SYNC_AUTH = "LH_GITHUB_SYNC_AUTH";
+export interface GithubSyncAuth {
+	enabled: boolean;
+	repo: string;
+	branch: string;
+	idleMinutes: number;
+	pat: string;
+}
+
 /** Storage failures happen before the atomic replacement commits. The
  * HTTP adapter may report that no changes were saved without disclosing
  * file contents, locations or filesystem errors. */
@@ -80,7 +91,7 @@ function readStoredMap(): Record<string, unknown> {
 /** The ordinary string projection: non-string values drop. */
 function stringVars(raw: Record<string, unknown>): Record<string, string> {
 	return Object.fromEntries(
-		Object.entries(raw).filter(([name, v]) => name !== CUSTOM_STT_AUTH && typeof v === "string") as [string, string][],
+		Object.entries(raw).filter(([name, v]) => name !== CUSTOM_STT_AUTH && name !== GITHUB_SYNC_AUTH && typeof v === "string") as [string, string][],
 	);
 }
 
@@ -134,6 +145,7 @@ function readCustomMap(): Record<string, unknown> {
 }
 function assertOrdinaryVar(name: string): void {
 	if (name === CUSTOM_AUTH_BINDING || name === CUSTOM_PROVIDER.envVar || name === CUSTOM_STT_AUTH) throw new Error("Use the custom endpoint editor");
+	if (name === GITHUB_SYNC_AUTH) throw new Error("Use the GitHub sync settings editor");
 }
 /** One immutable file snapshot. Keyless callers never invoke fileKey(). */
 export function readCustomAuth() {
@@ -169,6 +181,54 @@ export function writeCustomSttAuth(credential: CustomSttAuth | undefined): void 
 	else {
 		if (!Object.hasOwn(map, CUSTOM_STT_AUTH)) return;
 		delete map[CUSTOM_STT_AUTH];
+	}
+	writeMap(map);
+}
+
+const DEFAULT_SYNC_BRANCH = "main";
+const DEFAULT_SYNC_IDLE_MINUTES = 15;
+
+function clampSyncIdleMinutes(value: number): number {
+	return Math.min(1440, Math.max(1, Math.round(value)));
+}
+
+/** Read GitHub sync configuration from auth.json. Malformed or absent records
+ * return undefined. Strict writes preserve unrelated entries in the auth file. */
+export function readGithubSyncAuth(): GithubSyncAuth | undefined {
+	try {
+		const raw = readStoredMap()[GITHUB_SYNC_AUTH];
+		if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+		const obj = raw as Record<string, unknown>;
+		if (obj.enabled !== undefined && typeof obj.enabled !== "boolean") return undefined;
+		if (obj.repo !== undefined && typeof obj.repo !== "string") return undefined;
+		if (obj.branch !== undefined && typeof obj.branch !== "string") return undefined;
+		if (obj.idleMinutes !== undefined && (typeof obj.idleMinutes !== "number" || !Number.isFinite(obj.idleMinutes))) return undefined;
+		if (obj.pat !== undefined && typeof obj.pat !== "string") return undefined;
+		return {
+			enabled: obj.enabled ?? false,
+			repo: obj.repo ?? "",
+			branch: (obj.branch ?? "").trim() || DEFAULT_SYNC_BRANCH,
+			idleMinutes: obj.idleMinutes !== undefined ? clampSyncIdleMinutes(obj.idleMinutes) : DEFAULT_SYNC_IDLE_MINUTES,
+			pat: obj.pat ?? "",
+		};
+	} catch { return undefined; }
+}
+
+export function writeGithubSyncAuth(config: GithubSyncAuth | undefined): void {
+	const map = readStoredMap();
+	if (config === undefined) {
+		if (!Object.hasOwn(map, GITHUB_SYNC_AUTH)) return;
+		delete map[GITHUB_SYNC_AUTH];
+	} else {
+		map[GITHUB_SYNC_AUTH] = {
+			enabled: Boolean(config.enabled),
+			repo: typeof config.repo === "string" ? config.repo.trim() : "",
+			branch: (typeof config.branch === "string" ? config.branch.trim() : "") || DEFAULT_SYNC_BRANCH,
+			idleMinutes: typeof config.idleMinutes === "number" && Number.isFinite(config.idleMinutes)
+				? clampSyncIdleMinutes(config.idleMinutes)
+				: DEFAULT_SYNC_IDLE_MINUTES,
+			pat: typeof config.pat === "string" ? config.pat : "",
+		};
 	}
 	writeMap(map);
 }

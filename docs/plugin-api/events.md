@@ -70,6 +70,7 @@ export interface ServerEvents {
         topic: string;
         data?: unknown;
     };
+    "sync-changed": Record<string, never>;
 }
 ```
 
@@ -98,6 +99,7 @@ export interface ServerEvents {
 - ["plugin-message".pluginId](#serverevents-plugin-messagepluginid)
 - ["plugin-message".topic](#serverevents-plugin-messagetopic)
 - ["plugin-message".data](#serverevents-plugin-messagedata)
+- ["sync-changed"](#serverevents-sync-changed)
 
 ### ServerEvents "turn-started"
 
@@ -287,6 +289,14 @@ topic: string;
 
 ```ts
 data?: unknown;
+```
+
+### ServerEvents "sync-changed"
+
+GitHub app data sync status or config changed; refetch /api/sync/status.
+
+```ts
+"sync-changed": Record<string, never>;
 ```
 
 ## ServerEventType

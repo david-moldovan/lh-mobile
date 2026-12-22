@@ -21,7 +21,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "lh-auth-store-"));
 process.env.LH_AUTH_FILE = path.join(TMP, "auth.json");
 
 // Import AFTER the env redirect — module-load-bound seam.
-const { authStore, readCustomAuth } = await import("../src/store/auth.ts");
+const { authStore, readCustomAuth, GITHUB_SYNC_AUTH, readGithubSyncAuth, writeGithubSyncAuth } = await import("../src/store/auth.ts");
 const { CUSTOM_AUTH_BINDING } = await import("../src/core/custom-provider-auth.ts");
 const { CUSTOM_PROVIDER } = await import("../src/core/auth-keys.ts");
 const { AUTH_FILE } = await import("../config.ts");
@@ -179,5 +179,42 @@ describe("AuthStore adapter", () => {
 		assert.deepEqual(readCustomAuth().binding, binding);
 		assert.equal(readCustomAuth().fileKey(), "synthetic-custom-key");
 		assert.equal(authStore.authVars().FUTURE_OBJECT, undefined, "ordinary reads still project strings only");
+	});
+
+	it("GITHUB_SYNC_AUTH is isolated from authVars and ordinary writes, with validated round-trip", () => {
+		fs.writeFileSync(AUTH_FILE, JSON.stringify({ KEEP: "yes" }));
+		assert.equal(readGithubSyncAuth(), undefined);
+
+		assert.throws(() => authStore.setAuthVar(GITHUB_SYNC_AUTH, "leak"), /GitHub sync/);
+		assert.throws(() => authStore.deleteAuthVar(GITHUB_SYNC_AUTH), /GitHub sync/);
+
+		writeGithubSyncAuth({
+			enabled: true,
+			repo: " owner/repo ",
+			branch: " ",
+			idleMinutes: 99999,
+			pat: "ghp_synthetic_pat",
+		});
+		assert.deepEqual(readGithubSyncAuth(), {
+			enabled: true,
+			repo: "owner/repo",
+			branch: "main",
+			idleMinutes: 1440,
+			pat: "ghp_synthetic_pat",
+		});
+		assert.equal(authStore.authVars()[GITHUB_SYNC_AUTH], undefined, "never projected into authVars()");
+		assert.equal(authStore.authVars().KEEP, "yes");
+
+		// Even if hand-edited as a string, it is excluded from authVars() and rejected by readGithubSyncAuth().
+		fs.writeFileSync(AUTH_FILE, JSON.stringify({ KEEP: "yes", [GITHUB_SYNC_AUTH]: "string-bypass" }));
+		assert.equal(authStore.authVars()[GITHUB_SYNC_AUTH], undefined);
+		assert.equal(readGithubSyncAuth(), undefined);
+
+		// Writing undefined removes the key while preserving unrelated entries.
+		writeGithubSyncAuth({ enabled: false, repo: "o/r", branch: "dev", idleMinutes: 0, pat: "" });
+		assert.deepEqual(readGithubSyncAuth(), { enabled: false, repo: "o/r", branch: "dev", idleMinutes: 1, pat: "" });
+		writeGithubSyncAuth(undefined);
+		assert.equal(readGithubSyncAuth(), undefined);
+		assert.deepEqual(JSON.parse(fs.readFileSync(AUTH_FILE, "utf8")), { KEEP: "yes" });
 	});
 });

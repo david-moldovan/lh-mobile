@@ -152,6 +152,10 @@ if (process.argv.includes("--browser-service")) {
 }
 
 let serverProcess = null;
+let activeServerUrl = null;
+let serverReadyForFlush = false;
+let quitFlushDone = false;
+let quitFlushInFlight = false;
 let chatgpt = null;
 let chatgptChild = null;
 let subscriptions = null;
@@ -277,24 +281,185 @@ function startServer(port) {
 	});
 }
 
-/** No "ready" event exists — poll until the server answers (docs-confirmed). */
+/** No "ready" event exists — poll until the server answers (docs-confirmed).
+ *  Extends polling up to 5 minutes while a spawned child server is still alive
+ *  (e.g., during startup GitHub sync), and fails fast if the child exits. */
 function waitUntilUp(url, tries = 150) {
+	const maxAliveTries = Math.max(tries, 1500);
+	const spawnedChild = serverProcess;
 	return new Promise((resolve, reject) => {
-		const attempt = (n) => {
+		const attempt = (elapsedTries) => {
 			const req = http.get(url, (res) => {
 				res.resume();
 				resolve(res.statusCode !== undefined);
 			});
 			req.on("error", () => {
-				if (n <= 0) reject(new Error(`server never answered on ${url}`));
-				else setTimeout(() => attempt(n - 1), 200);
+				const childAlive = Boolean(
+					spawnedChild &&
+					serverProcess === spawnedChild &&
+					spawnedChild.exitCode === null &&
+					!spawnedChild.killed,
+				);
+				if (spawnedChild && !childAlive) {
+					reject(new Error(`server exited before answering on ${url}`));
+					return;
+				}
+				const limit = childAlive ? maxAliveTries : tries;
+				if (elapsedTries >= limit) reject(new Error(`server never answered on ${url}`));
+				else setTimeout(() => attempt(elapsedTries + 1), 200);
 			});
 		};
-		attempt(tries);
+		attempt(0);
 	});
 }
 
+function isGithubSyncEnabledOnDisk() {
+	try {
+		const authPath = process.env.LH_AUTH_FILE
+			? path.resolve(process.env.LH_AUTH_FILE)
+			: process.env.LH_DEV_URL
+				? path.join(__dirname, "..", "auth.json")
+				: AUTH_FILE();
+		const parsed = JSON.parse(fs.readFileSync(authPath, "utf8"));
+		const cfg = parsed && typeof parsed === "object" && !Array.isArray(parsed)
+			? parsed.LH_GITHUB_SYNC_AUTH
+			: null;
+		return Boolean(
+			cfg &&
+			typeof cfg === "object" &&
+			!Array.isArray(cfg) &&
+			cfg.enabled === true &&
+			typeof cfg.repo === "string" &&
+			cfg.repo.trim().length > 0 &&
+			typeof cfg.pat === "string" &&
+			cfg.pat.trim().length > 0,
+		);
+	} catch {
+		return false;
+	}
+}
+
+function canFlushSyncOnQuit() {
+	const serverAlive = Boolean(
+		process.env.LH_DEV_URL ||
+		(serverProcess && serverProcess.exitCode === null && !serverProcess.killed),
+	);
+	return !quitFlushDone && serverReadyForFlush && Boolean(activeServerUrl) && serverAlive && isGithubSyncEnabledOnDisk();
+}
+
+function postSyncFlush(targetUrl) {
+	return new Promise((resolve) => {
+		let settled = false;
+		let connectTimer = null;
+		let totalTimer = null;
+		const finish = (result) => {
+			if (settled) return;
+			settled = true;
+			if (connectTimer) clearTimeout(connectTimer);
+			if (totalTimer) clearTimeout(totalTimer);
+			resolve(result);
+		};
+		let flushUrl;
+		try {
+			flushUrl = new URL("/api/sync/flush", targetUrl);
+		} catch {
+			finish({ ok: false, offline: false });
+			return;
+		}
+		const headers = { "Content-Length": "0" };
+		if (desktopAPISecret) headers["x-learnharness-desktop"] = desktopAPISecret;
+		const req = http.request(
+			flushUrl,
+			{ method: "POST", headers },
+			(res) => {
+				if (connectTimer) clearTimeout(connectTimer);
+				let raw = "";
+				let bytes = 0;
+				const MAX_BYTES = 16 * 1024;
+				res.setEncoding("utf8");
+				res.on("data", (chunk) => {
+					if (bytes >= MAX_BYTES) return;
+					const remaining = MAX_BYTES - bytes;
+					raw += chunk.length > remaining ? chunk.slice(0, remaining) : chunk;
+					bytes += chunk.length;
+				});
+				res.on("end", () => {
+					if (res.statusCode === 200) {
+						finish({ ok: true });
+						return;
+					}
+					let parsed = null;
+					try {
+						parsed = raw ? JSON.parse(raw) : null;
+					} catch {
+						parsed = null;
+					}
+					finish({
+						ok: false,
+						offline: typeof parsed?.offline === "boolean" ? parsed.offline : undefined,
+						error: typeof parsed?.error === "string" && parsed.error.trim() ? parsed.error.trim() : undefined,
+					});
+				});
+				res.on("error", () => finish({ ok: false, offline: true }));
+			},
+		);
+		// Fast 5s TCP connect timeout for unreachable local server; once connected, allow
+		// up to 35s (> server's 30s quit-flush budget) so multi-MB uploads can complete
+		// while the server's own 5s GitHub connect timeout drives fast offline detection.
+		req.on("socket", (socket) => {
+			if (!socket.connecting) return;
+			connectTimer = setTimeout(() => {
+				req.destroy(new Error("sync flush socket connect timeout"));
+				finish({ ok: false, offline: true });
+			}, 5000);
+			socket.once("connect", () => {
+				if (connectTimer) {
+					clearTimeout(connectTimer);
+					connectTimer = null;
+				}
+			});
+		});
+		totalTimer = setTimeout(() => {
+			req.destroy(new Error("sync flush total timeout"));
+			finish({ ok: false, offline: true });
+		}, 35000);
+		req.on("error", () => finish({ ok: false, offline: true }));
+		req.end();
+	});
+}
+
+/** Flush pending local changes to GitHub before terminating the server.
+ *  Returns true to proceed with shutdown, false only if aborted. */
+async function flushSyncBeforeQuit() {
+	const targetUrl = activeServerUrl || process.env.LH_DEV_URL || null;
+	if (!targetUrl) return true;
+	for (;;) {
+		const res = await postSyncFlush(targetUrl);
+		if (res.ok) return true;
+		const message = res.offline !== true && res.error
+			? res.error
+			: "You're offline — latest changes are saved locally but not synced to GitHub yet.";
+		let response = 0;
+		try {
+			const choice = await dialog.showMessageBox({
+				type: "warning",
+				title: "Changes not synced",
+				message,
+				buttons: ["Quit anyway", "Retry"],
+				defaultId: 1,
+				cancelId: 0,
+			});
+			response = choice?.response ?? 0;
+		} catch (err) {
+			log(`sync flush dialog failed: ${err?.message ?? err}`);
+			return true;
+		}
+		if (response !== 1) return true;
+	}
+}
+
 function killServer() {
+	serverReadyForFlush = false;
 	chatgpt?.close();
 	subscriptions?.close();
 	if (!serverProcess) return;
@@ -545,7 +710,7 @@ function checkForUpdates({ manual = false } = {}) {
 		});
 }
 
-function installUpdateNow() {
+function finishInstallUpdateNow() {
 	// Kill the server BEFORE the quit-and-install (see block comment).
 	try {
 		killServer();
@@ -553,6 +718,21 @@ function installUpdateNow() {
 		/* already dead */
 	}
 	autoUpdater?.quitAndInstall();
+}
+
+function installUpdateNow() {
+	if (!canFlushSyncOnQuit()) {
+		finishInstallUpdateNow();
+		return;
+	}
+	if (quitFlushInFlight) return;
+	quitFlushInFlight = true;
+	void flushSyncBeforeQuit().then((proceed) => {
+		quitFlushInFlight = false;
+		if (!proceed) return;
+		quitFlushDone = true;
+		finishInstallUpdateNow();
+	});
 }
 
 function setupAutoUpdater() {
@@ -707,8 +887,26 @@ async function main() {
 		if (process.platform !== "darwin") app.quit();
 	});
 
-	// The child must not outlive us — cover every quit path.
-	app.on("before-quit", killServer);
+	// The child must not outlive us — flush pending sync first on graceful quit.
+	app.on("before-quit", (event) => {
+		if (!canFlushSyncOnQuit()) {
+			killServer();
+			return;
+		}
+		event.preventDefault();
+		if (quitFlushInFlight) return;
+		quitFlushInFlight = true;
+		void flushSyncBeforeQuit()
+			.then((proceed) => {
+				if (!proceed) return;
+				quitFlushDone = true;
+				killServer();
+				app.quit();
+			})
+			.finally(() => {
+				quitFlushInFlight = false;
+			});
+	});
 	process.on("exit", killServer);
 	process.on("SIGHUP", killServer);
 
@@ -728,6 +926,7 @@ async function main() {
 	// (guards, menu, single instance).
 	const devUrl = process.env.LH_DEV_URL;
 	const url = devUrl ?? `http://127.0.0.1:${await freePort()}`;
+	activeServerUrl = url;
 	if (!devUrl) {
 		desktopAPISecret = randomBytes(32).toString("hex");
 		const ownedOrigin = new URL(url).origin;
@@ -757,6 +956,7 @@ async function main() {
 		log(`data dir: ${DATA_DIR()}${fs.existsSync(AUTH_FILE()) ? " · auth.json: present" : " · auth.json: ABSENT (no BYOK keys yet)"}`);
 		await startServer(new URL(url).port);
 		await waitUntilUp(url);
+		serverReadyForFlush = true;
 		log(`server up: ${url}`);
 	} else {
 		log(`dev mode: ${devUrl} — waiting for server`);
@@ -767,6 +967,7 @@ async function main() {
 		try {
 			await waitForDevServer(devUrl, { signal: startup.signal });
 			if (startup.signal.aborted) return;
+			serverReadyForFlush = true;
 			log(`dev server ready: ${devUrl}`);
 		} catch (error) {
 			if (!startup.signal.aborted) {

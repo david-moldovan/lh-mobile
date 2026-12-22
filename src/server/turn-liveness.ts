@@ -110,3 +110,11 @@ export function isTurnRunning(chatId: string): boolean {
 	}
 	return true;
 }
+
+/** True while any chat has an active turn; iterates via isTurnRunning so stale TTL eviction applies. */
+export function hasAnyTurnRunning(): boolean {
+	for (const chatId of [...inFlight.keys()]) {
+		if (isTurnRunning(chatId)) return true;
+	}
+	return false;
+}
