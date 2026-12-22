@@ -24,15 +24,45 @@ export function desktopAPIAuthorized(
 	return actual.length === wanted.length && timingSafeEqual(actual, wanted);
 }
 
+function parsePublicOrigins(raw: string | undefined): URL[] {
+	const origins: URL[] = [];
+	for (const token of (raw ?? "").split(",")) {
+		const trimmed = token.trim().replace(/\/$/, "");
+		if (!trimmed) continue;
+		try {
+			const parsed = new URL(trimmed);
+			if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.pathname !== "/" || parsed.search || parsed.hash) continue;
+			origins.push(parsed);
+		} catch {
+			// Ignore malformed entries.
+		}
+	}
+	return origins;
+}
+
 /** Same-origin browser controls, not user authentication. Web/dev deliberately
  * retains the existing shared-server/API-key trust model. Never trust forwarded
  * origins or add CORS grants here. A public deployment needs its own access gate. */
-export function subscriptionRequestOrigin(request: Request): string | undefined {
+export function subscriptionRequestOrigin(
+	request: Request,
+	env: Record<string, string | undefined> = process.env,
+): string | undefined {
 	try {
 		const url = new URL(request.url);
 		const host = request.headers.get("host") ?? url.host;
 		const addressed = new URL(`${url.protocol}//${host}`);
 		if (!["http:", "https:"].includes(addressed.protocol) || addressed.username || addressed.password || addressed.pathname !== "/" || addressed.search || addressed.hash) return;
+		if (browserOnlyMode(env)) {
+			for (const entry of parsePublicOrigins(env.LH_PUBLIC_ORIGINS)) {
+				try {
+					const candidate = new URL(`${entry.protocol}//${host}`);
+					if (candidate.username || candidate.password || candidate.pathname !== "/" || candidate.search || candidate.hash) continue;
+					if (candidate.origin === entry.origin) return entry.origin;
+				} catch {
+					continue;
+				}
+			}
+		}
 		return addressed.origin;
 	} catch { return; }
 }
@@ -73,7 +103,7 @@ export function browserAPIRefusal(request: Request, env: Record<string, string |
 	if (READ_METHODS.has(request.method.toUpperCase())) return;
 	const site = request.headers.get("sec-fetch-site");
 	const origin = request.headers.get("origin");
-	if ((site !== null && site !== "same-origin") || (origin !== null && origin !== subscriptionRequestOrigin(request))) {
+	if ((site !== null && site !== "same-origin") || (origin !== null && origin !== subscriptionRequestOrigin(request, env))) {
 		return "Cross-site requests to the LearnHarness API are not allowed.";
 	}
 }

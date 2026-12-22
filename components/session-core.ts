@@ -126,7 +126,7 @@ async function turnInFlight(model: SessionModel): Promise<boolean | null> {
 	}
 }
 
-const STREAM_DROPPED = "The connection dropped before the turn completed.";
+export const STREAM_DROPPED = "The connection dropped before the turn completed.";
 
 /** Mark transport failures without confusing JSON/application bugs with drops. */
 class StreamReadError extends Error {
@@ -1358,5 +1358,16 @@ export class SessionModel {
 
 	clearError(): void {
 		this.setError(null);
+	}
+
+	/** Recover from a transient client transport drop (`STREAM_DROPPED`) once
+	 *  canonical server state shows the turn settled cleanly without error. */
+	recoverDroppedStream(): boolean {
+		if (this.errorValue?.message !== STREAM_DROPPED) return false;
+		this.errorValue = null;
+		this.automaticContinuationBlocked = false;
+		if (this.statusValue === "error") this.setStatus("ready");
+		else this.onChange?.();
+		return true;
 	}
 }

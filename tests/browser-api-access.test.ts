@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { NextRequest } from "next/server";
 import { proxy } from "../proxy.ts";
-import { browserAPIRefusal, browserHostAllowed, browserOnlyMode } from "../src/server/desktop-access.ts";
+import { browserAPIRefusal, browserHostAllowed, browserOnlyMode, subscriptionRequestOrigin } from "../src/server/desktop-access.ts";
 
 const secret = "a".repeat(64);
 
@@ -89,6 +89,146 @@ describe("browser-only cross-site check", () => {
 		assert.equal(browserAPIRefusal(request(api, { method: "POST", headers: { origin: "http://localhost:3000", "sec-fetch-site": "same-origin" } }), {}), undefined);
 		assert.equal(browserAPIRefusal(request(api, { method: "POST", headers: { origin: "http://localhost:3000" } }), {}), undefined);
 		assert.equal(browserAPIRefusal(request(api, { method: "POST" }), {}), undefined);
+	});
+});
+
+describe("LH_PUBLIC_ORIGINS (reverse proxy HTTPS)", () => {
+	const proxyEnv = {
+		LH_ALLOWED_HOSTS: "myhost.ts.net",
+		LH_PUBLIC_ORIGINS: "https://myhost.ts.net",
+	};
+
+	it("accepts matching https Origin for writes when request.url is http or https", () => {
+		for (const scheme of ["http:", "https:"]) {
+			const url = `${scheme}//myhost.ts.net/api/chats`;
+			for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+				const req = request(url, {
+					method,
+					headers: {
+						host: "myhost.ts.net",
+						origin: "https://myhost.ts.net",
+						"sec-fetch-site": "same-origin",
+					},
+				});
+				assert.equal(subscriptionRequestOrigin(req, proxyEnv), "https://myhost.ts.net", `${scheme} ${method}`);
+				assert.equal(browserAPIRefusal(req, proxyEnv), undefined, `${scheme} ${method}`);
+			}
+		}
+	});
+
+	it("accepts explicit default port :443 for https public origin", () => {
+		const req = request("http://myhost.ts.net:443/api/chats", {
+			method: "POST",
+			headers: {
+				host: "myhost.ts.net:443",
+				origin: "https://myhost.ts.net",
+				"sec-fetch-site": "same-origin",
+			},
+		});
+		assert.equal(subscriptionRequestOrigin(req, proxyEnv), "https://myhost.ts.net");
+		assert.equal(browserAPIRefusal(req, proxyEnv), undefined);
+	});
+
+	it("rejects cross-scheme default port Host: myhost.ts.net:80 against https://myhost.ts.net", () => {
+		const req = request("http://myhost.ts.net:80/api/chats", {
+			method: "POST",
+			headers: {
+				host: "myhost.ts.net:80",
+				origin: "https://myhost.ts.net",
+				"sec-fetch-site": "same-origin",
+			},
+		});
+		assert.equal(subscriptionRequestOrigin(req, proxyEnv), "http://myhost.ts.net");
+		assert.match(browserAPIRefusal(req, proxyEnv) ?? "", /Cross-site/);
+	});
+
+	it("rejects wrong host, wrong port, http origin, opaque origin, and cross-site fetch", () => {
+		const cases: { label: string; url: string; headers: Record<string, string>; match: RegExp }[] = [
+			{
+				label: "wrong host",
+				url: "http://other.ts.net/api/chats",
+				headers: { host: "other.ts.net", origin: "https://other.ts.net", "sec-fetch-site": "same-origin" },
+				match: /LH_ALLOWED_HOSTS/,
+			},
+			{
+				label: "wrong non-default port",
+				url: "http://myhost.ts.net:8443/api/chats",
+				headers: { host: "myhost.ts.net:8443", origin: "https://myhost.ts.net", "sec-fetch-site": "same-origin" },
+				match: /Cross-site/,
+			},
+			{
+				label: "http browser origin when https is configured",
+				url: "http://myhost.ts.net/api/chats",
+				headers: { host: "myhost.ts.net", origin: "http://myhost.ts.net", "sec-fetch-site": "same-origin" },
+				match: /Cross-site/,
+			},
+			{
+				label: "origin: null",
+				url: "http://myhost.ts.net/api/chats",
+				headers: { host: "myhost.ts.net", origin: "null" },
+				match: /Cross-site/,
+			},
+			{
+				label: "sec-fetch-site: cross-site",
+				url: "http://myhost.ts.net/api/chats",
+				headers: { host: "myhost.ts.net", origin: "https://myhost.ts.net", "sec-fetch-site": "cross-site" },
+				match: /Cross-site/,
+			},
+		];
+		for (const c of cases) {
+			assert.match(browserAPIRefusal(request(c.url, { method: "POST", headers: c.headers }), proxyEnv) ?? "", c.match, c.label);
+		}
+	});
+
+	it("ignores malformed entries (paths, queries, credentials, wildcards)", () => {
+		const malformedEnv = {
+			LH_ALLOWED_HOSTS: "myhost.ts.net",
+			LH_PUBLIC_ORIGINS: "https://myhost.ts.net/sub, https://myhost.ts.net?x=1, https://myhost.ts.net#h, https://user:pass@myhost.ts.net, https://*.ts.net, not-a-url, ftp://myhost.ts.net",
+		};
+		const req = request("http://myhost.ts.net/api/chats", {
+			method: "POST",
+			headers: {
+				host: "myhost.ts.net",
+				origin: "https://myhost.ts.net",
+				"sec-fetch-site": "same-origin",
+			},
+		});
+		assert.equal(subscriptionRequestOrigin(req, malformedEnv), "http://myhost.ts.net");
+		assert.match(browserAPIRefusal(req, malformedEnv) ?? "", /Cross-site/);
+	});
+
+	it("normalizes trailing slash and uppercase hostname", () => {
+		const normalizedEnv = {
+			LH_ALLOWED_HOSTS: "myhost.ts.net",
+			LH_PUBLIC_ORIGINS: " , HTTPS://MyHost.TS.Net/ , ",
+		};
+		const req = request("http://myhost.ts.net/api/chats", {
+			method: "POST",
+			headers: {
+				host: "MYHOST.TS.NET",
+				origin: "https://myhost.ts.net",
+				"sec-fetch-site": "same-origin",
+			},
+		});
+		assert.equal(subscriptionRequestOrigin(req, normalizedEnv), "https://myhost.ts.net");
+		assert.equal(browserAPIRefusal(req, normalizedEnv), undefined);
+	});
+
+	it("does not apply in desktop secret mode", () => {
+		const desktopEnv = {
+			LH_DESKTOP_SERVER: "1",
+			LH_DESKTOP_API_SECRET: secret,
+			LH_ALLOWED_HOSTS: "myhost.ts.net",
+			LH_PUBLIC_ORIGINS: "https://myhost.ts.net",
+		};
+		const req = request("http://myhost.ts.net/api/chats", {
+			method: "POST",
+			headers: {
+				host: "myhost.ts.net",
+				origin: "https://myhost.ts.net",
+			},
+		});
+		assert.equal(subscriptionRequestOrigin(req, desktopEnv), "http://myhost.ts.net");
 	});
 });
 

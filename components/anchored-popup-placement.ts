@@ -79,18 +79,43 @@ export function useAnchoredPlacement({ root, content, anchorRef, anchorTestid, g
 		let raf = 0;
 		let stopped = false;
 		let dirty = false;
-		let previous: { rect: AnchorRect; width: number; height: number } | undefined;
+		let previous: { rect: AnchorRect; width: number; height: number; layoutWidth: number; layoutHeight: number; offsetLeft: number; offsetTop: number } | undefined;
 		const place = (force: boolean) => {
 			if (tracking && !admitProbe.current?.()) { previous = undefined; return; }
 			const rect = popupAnchorRect({ getAnchorRect: rectReader.current, anchorRef, anchorTestid }, doc);
 			const element = root.current;
 			if (!rect || !element) return;
-			const { innerWidth: width, innerHeight: height } = win;
+			const vv = win.visualViewport;
+			const layoutWidth = win.innerWidth;
+			const layoutHeight = win.innerHeight;
+			const width = vv?.width ?? layoutWidth;
+			const height = vv?.height ?? layoutHeight;
+			const offsetLeft = vv?.offsetLeft ?? 0;
+			const offsetTop = vv?.offsetTop ?? 0;
 			if (!force && previous && previous.width === width && previous.height === height &&
+				previous.layoutWidth === layoutWidth && previous.layoutHeight === layoutHeight &&
+				previous.offsetLeft === offsetLeft && previous.offsetTop === offsetTop &&
 				previous.rect.top === rect.top && previous.rect.bottom === rect.bottom && previous.rect.left === rect.left && previous.rect.right === rect.right) return;
-			previous = { rect, width, height };
-			const p = computePopupPlacement(rect, { width, height }, element.scrollHeight,
+			previous = { rect, width, height, layoutWidth, layoutHeight, offsetLeft, offsetTop };
+			// Compute bounds in visual-viewport coordinates, then map back to the
+			// layout viewport used by `position: fixed` (needed on iOS Safari where
+			// `bottom`/`right` stay anchored to `innerHeight`/`innerWidth` under the keyboard).
+			const vvRect: AnchorRect = {
+				top: rect.top - offsetTop,
+				bottom: rect.bottom - offsetTop,
+				left: rect.left - offsetLeft,
+				right: rect.right - offsetLeft,
+			};
+			const raw = computePopupPlacement(vvRect, { width, height }, element.scrollHeight,
 				preferredSide, align, content && { width: element.getBoundingClientRect().width, gap });
+			const bottomInset = layoutHeight - (offsetTop + height);
+			const rightInset = layoutWidth - (offsetLeft + width);
+			const style: Record<string, string | number> = { ...raw.style };
+			if (typeof style.top === "number") style.top += offsetTop;
+			if (typeof style.bottom === "number") style.bottom += bottomInset;
+			if (typeof style.left === "number") style.left += offsetLeft;
+			if (typeof style.right === "number") style.right += rightInset;
+			const p: PopupPlacement = { ...raw, style };
 			const old = committedPlacement.current;
 			if (old && old.side === p.side && old.maxHeight === p.maxHeight &&
 				Object.keys(p.style).every(key => p.style[key] === old.style[key])) return;
@@ -119,14 +144,19 @@ export function useAnchoredPlacement({ root, content, anchorRef, anchorTestid, g
 			if (flow && flow !== anchorElement) observer.observe(flow);
 			if (header && header !== anchorElement) observer.observe(header);
 		}
+		const vv = win.visualViewport;
 		win.addEventListener("scroll", rePlace, true);
 		win.addEventListener("resize", rePlace);
+		vv?.addEventListener("resize", rePlace);
+		vv?.addEventListener("scroll", rePlace);
 		return () => {
 			stopped = true;
 			observer?.disconnect();
 			cancelAnimationFrame(raf);
 			win.removeEventListener("scroll", rePlace, true);
 			win.removeEventListener("resize", rePlace);
+			vv?.removeEventListener("resize", rePlace);
+			vv?.removeEventListener("scroll", rePlace);
 		};
 	}, [anchorRef, anchorTestid, preferredSide, align, root, content, gap, portal, tracking, suspended]);
 	return placed;

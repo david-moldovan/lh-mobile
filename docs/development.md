@@ -42,6 +42,37 @@ npm run dev -- -H 0.0.0.0     # then browse to http://<this machine's IP>:3000
 
 The API accepts `localhost` and IP addresses as the host name. To use any other name (`mymac.local`, a reverse-proxy domain), list it in `LH_ALLOWED_HOSTS`. Browser writes must come from the same origin as the page.
 
+### Tailscale (mobile PWA)
+
+To use LearnHarness on a phone over your tailnet, run one standalone Next.js server behind `tailscale serve`:
+
+- **Single-owner warning:** Quit the Electron desktop app before starting the server if you point `LH_DATA_DIR` / `LH_AUTH_FILE` at `~/.config/LearnHarness/{data,auth.json}`. JSON/JSONL storage has no cross-process locking.
+- **Both env vars are required:** Set `LH_ALLOWED_HOSTS` (for the `Host` check) and `LH_PUBLIC_ORIGINS` (for the `Origin` check on writes) to match your Tailscale MagicDNS hostname. `next dev` also reuses `LH_ALLOWED_HOSTS` for `allowedDevOrigins`.
+- **Bind IPv4 loopback:** Pass `-H 127.0.0.1` so `tailscale serve` reaches the server even when `localhost` resolves to `::1`.
+
+Build (with the 4 GB heap flag on low-RAM Linux machines) and start the server:
+
+```sh
+NODE_OPTIONS=--max-old-space-size=4096 npm run build
+LH_DATA_DIR="$HOME/.config/LearnHarness/data" \
+LH_AUTH_FILE="$HOME/.config/LearnHarness/auth.json" \
+LH_ALLOWED_HOSTS="<machine>.<tailnet>.ts.net" \
+LH_PUBLIC_ORIGINS="https://<machine>.<tailnet>.ts.net" \
+npm start -- -H 127.0.0.1
+```
+
+Omitting `LH_DATA_DIR` and `LH_AUTH_FILE` uses the repo-root `data/` and `auth.json`.
+
+Expose the loopback server over HTTPS with Tailscale Serve:
+
+```sh
+tailscale serve --bg http://127.0.0.1:3000
+tailscale serve status
+tailscale serve reset   # stop serving when done
+```
+
+On the phone, open `https://<machine>.<tailnet>.ts.net` once in Safari or Chrome, add it to the Home Screen, and launch it from the Home Screen icon. Mobile access is **PWA-only** and requires HTTPS: plain HTTP (`http://100.x.y.z:3000`) cannot be installed as a PWA and disables microphone/dictation and clipboard APIs. Initial ChatGPT OAuth login still happens on the server machine's `127.0.0.1`.
+
 ## Configuration
 
 Nonsecret settings are deltas in `<data root>/settings.json`; absent values resolve through `src/core/settings.ts` and `settings-resolution.ts`. Models and role overrides are settings, not environment variables. [Prompt overrides](../src/agent/prompts/README.md) live under `<data root>/prompts/` and require explicit enable switches.
@@ -55,6 +86,7 @@ Nonsecret settings are deltas in `<data root>/settings.json`; absent values reso
 | `DEEPGRAM_API_KEY` | Optional dictation token minting. |
 | `CHROME_PATH` | Chrome/Chromium executable fallback for demo verification; Electron's browser helper is primary. No extra Chromium is downloaded. |
 | `LH_ALLOWED_HOSTS` | Browser-only mode: extra host names the API accepts besides `localhost` and IP addresses. Comma-separated, case-insensitive, port ignored, no wildcards. |
+| `LH_PUBLIC_ORIGINS` | Browser-only mode: exact comma-separated public origins (e.g., `https://<machine>.<tailnet>.ts.net`) accepted as same-origin for browser writes behind HTTPS reverse proxies like `tailscale serve`. No wildcards, paths, queries, or credentials. |
 
 Ordinary Next development can read `.env.local`. Real environment keys take precedence over saved keys. Saved auth is restrictive-permission plaintext, not an encrypted vault. Packaged Electron sets separate data/auth locations under `userData`; it does not use the repo development profile.
 

@@ -652,6 +652,9 @@ export class GraphCanvasRenderer {
 
 	private resizeObserver: ResizeObserver;
 	private downPos: Pt | null = null;
+	private activePointers = new Set<number>();
+	private dragPointerId: number | null = null;
+	private downPointerId: number | null = null;
 
 	// ── Cached world geometry ─────────────────────────────────────────────
 	// Everything above is drawn per frame; everything below is derived from
@@ -696,6 +699,17 @@ export class GraphCanvasRenderer {
 		// transform change just marks dirty (draws happen in OUR loop).
 		this.zoomBehavior = zoom<HTMLCanvasElement, unknown>()
 			.scaleExtent([0.02, 40])
+			.filter((event) => {
+				if (event.type === "touchstart") {
+					const touchEvent = event as TouchEvent;
+					if (touchEvent.touches.length >= 2) return true;
+					if (touchEvent.touches.length === 1) {
+						const pos = this.eventPos(touchEvent.touches[0]!);
+						return !this.pickAt(pos.x, pos.y);
+					}
+				}
+				return (!event.ctrlKey || event.type === "wheel") && !event.button;
+			})
 			.on("zoom", ({ transform }) => {
 				this.transform = transform;
 				this.markDirty();
@@ -714,11 +728,15 @@ export class GraphCanvasRenderer {
 		canvas.addEventListener("pointermove", this.onPointerMove);
 		canvas.addEventListener("pointerdown", this.onPointerDown);
 		canvas.addEventListener("pointerup", this.onPointerUp);
+		canvas.addEventListener("pointercancel", this.onPointerCancel);
 		canvas.addEventListener("pointerleave", this.onPointerLeave);
 		// Right-click → the caller's context menu (node interlude). Always
 		// preventDefault: the native menu on a full-bleed custom canvas is
 		// never useful; the caller decides what (if anything) opens.
 		canvas.addEventListener("contextmenu", this.onContextMenu);
+		window.addEventListener("pointerup", this.onWindowPointerEnd);
+		window.addEventListener("pointercancel", this.onWindowPointerEnd);
+		window.addEventListener("blur", this.onWindowBlur);
 
 		// The persisted camera: replace the default with wherever the user
 		// left the graph. Applied through the zoom behavior so d3's internal
@@ -934,8 +952,13 @@ export class GraphCanvasRenderer {
 		this.canvas.removeEventListener("pointermove", this.onPointerMove);
 		this.canvas.removeEventListener("pointerdown", this.onPointerDown);
 		this.canvas.removeEventListener("pointerup", this.onPointerUp);
+		this.canvas.removeEventListener("pointercancel", this.onPointerCancel);
 		this.canvas.removeEventListener("pointerleave", this.onPointerLeave);
 		this.canvas.removeEventListener("contextmenu", this.onContextMenu);
+		window.removeEventListener("pointerup", this.onWindowPointerEnd);
+		window.removeEventListener("pointercancel", this.onWindowPointerEnd);
+		window.removeEventListener("blur", this.onWindowBlur);
+		this.activePointers.clear();
 		this.canvas.style.cursor = "";
 	}
 
@@ -956,9 +979,39 @@ export class GraphCanvasRenderer {
 		this.markDirty();
 	};
 
+	private cancelActivePointer(pointerId?: number): void {
+		const releaseId = pointerId ?? this.dragPointerId ?? this.downPointerId;
+		if (releaseId !== null) {
+			try {
+				this.canvas.releasePointerCapture(releaseId);
+			} catch {
+				/* already released */
+			}
+		}
+		const id = this.dragId;
+		this.dragId = null;
+		this.dragPointerId = null;
+		this.dragOrigin = null;
+		this.downPos = null;
+		this.downPointerId = null;
+		this.canvas.style.cursor = "";
+		if (id) {
+			const n = this.simById.get(id);
+			if (n) {
+				n.fx = null;
+				n.fy = null;
+			}
+			if (this.simActive) {
+				this.sim?.alphaTarget(0);
+				this.markDirty();
+			}
+		}
+	}
+
 	private onPointerMove = (e: PointerEvent) => {
 		const pos = this.eventPos(e);
 		if (this.dragId) {
+			if (e.pointerId !== this.dragPointerId) return;
 			const n = this.simById.get(this.dragId);
 			if (n) {
 				const moved =
@@ -990,7 +1043,12 @@ export class GraphCanvasRenderer {
 		// pin the node — right-click belongs to the context menu alone, and
 		// the right-pointerup must never read as a click (the detail card
 		// used to open under the menu).
-		if (e.button !== 0) return;
+		if (e.pointerType !== "touch" && e.button !== 0) return;
+		this.activePointers.add(e.pointerId);
+		if (this.activePointers.size > 1) {
+			this.cancelActivePointer();
+			return;
+		}
 		const pos = this.eventPos(e);
 		const node = this.pickAt(pos.x, pos.y);
 		if (node && this.sim) {
@@ -1006,6 +1064,7 @@ export class GraphCanvasRenderer {
 				/* capture is best-effort */
 			}
 			this.dragId = node.id;
+			this.dragPointerId = e.pointerId;
 			this.dragOrigin = pos;
 			const n = this.simById.get(node.id);
 			if (n) {
@@ -1017,15 +1076,19 @@ export class GraphCanvasRenderer {
 			return;
 		}
 		this.downPos = pos;
+		this.downPointerId = e.pointerId;
 		this.zoomTarget = null; // a pan takes over — cancel any zoom glide
 	};
 
 	private onPointerUp = (e: PointerEvent) => {
+		this.activePointers.delete(e.pointerId);
 		if (e.button !== 0) return; // right-click is context-menu territory
 		// Node press ending: click (no slop) → select; drag → release-and-relax.
 		if (this.dragId) {
+			if (e.pointerId !== this.dragPointerId) return;
 			const id = this.dragId;
 			this.dragId = null;
+			this.dragPointerId = null;
 			this.dragOrigin = null;
 			try {
 				this.canvas.releasePointerCapture(e.pointerId);
@@ -1049,14 +1112,35 @@ export class GraphCanvasRenderer {
 			}
 			return;
 		}
-		if (!this.downPos) return;
+		if (!this.downPos || (this.downPointerId !== null && e.pointerId !== this.downPointerId)) return;
 		const pos = this.eventPos(e);
 		const moved = Math.hypot(pos.x - this.downPos.x, pos.y - this.downPos.y);
 		this.downPos = null;
+		this.downPointerId = null;
 		if (moved > CLICK_SLOP) return; // that was a drag (pan), not a click
 		const node = this.pickAt(pos.x, pos.y);
 		if (node) this.callbacks.onSelect(node.id, pos);
 		else this.callbacks.onStageClick();
+	};
+
+	private onPointerCancel = (e: PointerEvent) => {
+		this.activePointers.delete(e.pointerId);
+		if (e.pointerId === this.dragPointerId || e.pointerId === this.downPointerId) {
+			this.cancelActivePointer(e.pointerId);
+		}
+	};
+
+	private onWindowPointerEnd = (e: PointerEvent) => {
+		this.activePointers.delete(e.pointerId);
+		if (e.pointerId === this.downPointerId && !this.dragId) {
+			this.downPos = null;
+			this.downPointerId = null;
+		}
+	};
+
+	private onWindowBlur = () => {
+		this.activePointers.clear();
+		this.cancelActivePointer();
 	};
 
 	/** Right-click: pick the node under the pointer, hand the position to
