@@ -2094,9 +2094,9 @@
     "semantic_hash": ""
   },
   "next-env.d.ts": {
-    "mtime": 1797933148.6908207,
-    "seen": 1797935924.7687392,
-    "ast_hash": "aa94238a90e7d04b7a47ecc3145ba6a0",
+    "mtime": 1797937583.2892725,
+    "seen": 1797939521.1682105,
+    "ast_hash": "8195d2c60ce847a459ae9d308d6a5724",
     "semantic_hash": ""
   },
   "next.config.ts": {
@@ -2106,9 +2106,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797933148.6928723,
-    "seen": 1797935924.7687454,
-    "ast_hash": "63eacd6a6af6d86c9b0cd2de4fe56952",
+    "mtime": 1797939395.444016,
+    "seen": 1797939521.1682184,
+    "ast_hash": "e184ea92ed34a4bad0887e9efabb2639",
     "semantic_hash": ""
   },
   "plugins/coding-questions/manifest.json": {
