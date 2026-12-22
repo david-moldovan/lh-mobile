@@ -396,15 +396,15 @@
     "semantic_hash": ""
   },
   "app/globals.css": {
-    "mtime": 1797956076.8075736,
-    "seen": 1797957819.164574,
-    "ast_hash": "9fba4f3450d7612d0ce67b9fa0a5c1a8",
+    "mtime": 1797969216.2801423,
+    "seen": 1797969359.7615285,
+    "ast_hash": "534ec22978c8d9a8c58081b472053fb0",
     "semantic_hash": ""
   },
   "app/layout.tsx": {
-    "mtime": 1797944710.655035,
-    "seen": 1797948682.988378,
-    "ast_hash": "1f5299e18dbf8f1f88c543739bcc4d77",
+    "mtime": 1797969216.2311413,
+    "seen": 1797969359.761538,
+    "ast_hash": "5bfb14d1881668d1e7d1782e0322df51",
     "semantic_hash": ""
   },
   "app/page.tsx": {
@@ -1320,15 +1320,15 @@
     "semantic_hash": ""
   },
   "components/question-dock.tsx": {
-    "mtime": 1797933148.514864,
-    "seen": 1797935924.768338,
-    "ast_hash": "5ab51b46bb61d71b2b4aa6ed3106dad6",
+    "mtime": 1797969216.1871407,
+    "seen": 1797969359.7626483,
+    "ast_hash": "bcca74fc7f93117c96bbe5b4a057834f",
     "semantic_hash": ""
   },
   "components/question-layout.ts": {
-    "mtime": 1797933148.5158641,
-    "seen": 1797935924.7683406,
-    "ast_hash": "f5ccbfec779f36506ca10dfa8b82017d",
+    "mtime": 1797969216.14714,
+    "seen": 1797969359.7626557,
+    "ast_hash": "5e9637733b356a0ac710b1d42d1cad31",
     "semantic_hash": ""
   },
   "components/question-option-presentation.tsx": {
@@ -7326,9 +7326,9 @@
     "semantic_hash": ""
   },
   "tests/question-layout-dock.test.tsx": {
-    "mtime": 1797933148.8808808,
-    "seen": 1797935924.7717035,
-    "ast_hash": "d72cd3124f4e98655a08991f1e27bca5",
+    "mtime": 1797969224.4792778,
+    "seen": 1797969359.7702947,
+    "ast_hash": "9804251bbccd87506cb1747c735766e9",
     "semantic_hash": ""
   },
   "tests/question-layout.test.ts": {

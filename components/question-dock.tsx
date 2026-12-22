@@ -55,6 +55,7 @@ import {
 	CONFIDENCE_ROW_PAD,
 	QUESTION_COLUMN_PAD,
 	STACKED_AREA_PAD,
+	STACKED_CONFIDENCE_ROW_PAD,
 	cloneWithImageSizes,
 	type QuestionLayout,
 } from "@/components/question-layout";
@@ -847,11 +848,14 @@ function QuestionDockForm({
 		app-wide). Clicking and dragging are native. "I don't know"
 		GRAYS it out — the layout holds, no value is sent, the IDK
 		signal stands alone. No box of its own (owner, session-appearance-
-		layout): right under the options, scrolling with them and sharing
-		their padding — in the stacked question area, or in the answer
-		column's scroller (owner: the same in both arrangements). */
+		layout): in the two-column desktop layout it sits right under the
+		options inside the answer column's scroller; in the stacked layout
+		it stays anchored right above "Your thinking" as a sibling outside
+		the scroller so scrolled options clip cleanly behind its opaque
+		card background (no divider line, reliable on iOS Safari without
+		sticky inside display: contents, scrollbar stops above it). */
 	const confidenceRow = kind === "quiz" ? (
-			<div ref={confidenceRef} data-question-confidence="" className={CONFIDENCE_ROW_PAD}>
+			<div ref={confidenceRef} data-question-confidence="" className={columns ? CONFIDENCE_ROW_PAD : STACKED_CONFIDENCE_ROW_PAD}>
 				<ConfidenceControl label="Confidence" ariaLabel="Confidence — the probability your selected answer is correct"
 					title="The probability your selected answer is correct — 50% is a coin flip. Adjust with ←/→."
 					value={CONFIDENCE_STOPS[confIdx]!} disabled={sel.dontKnow}
@@ -1020,10 +1024,11 @@ function QuestionDockForm({
 						className={columns ? cn("flex min-h-0 flex-col overflow-y-auto", ANSWER_OPTIONS_PAD) : "contents"}
 					>
 						{optionList}
-						{confidenceRow}
+						{columns ? confidenceRow : null}
 					</div>
 				</div>
 			</div>
+			{columns ? null : confidenceRow}
 
 			{/* The learner's half of the dock — a composer TWIN: a labeled, bordered
 			    field with Submit docked inside, exactly like the chat composer's

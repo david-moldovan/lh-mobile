@@ -178,8 +178,11 @@ export const QUESTION_COLUMN_PAD = "pl-4 pr-3 pt-3 pb-2";
 /** The stacked card's question area: label, question, options and
  *  confidence share its 16px sides (live area and probe alike). */
 export const STACKED_AREA_PAD = "px-4 pt-3";
-/** The confidence row's vertical rhythm, in either arrangement. */
+/** The confidence row's vertical rhythm, inside the answer column's scroller. */
 export const CONFIDENCE_ROW_PAD = "pt-1.5 pb-3.5";
+/** The stacked card's anchored confidence row: opaque card fill with matching
+ *  side padding so scrolled options clip cleanly behind it, no divider line. */
+export const STACKED_CONFIDENCE_ROW_PAD = "bg-card px-4 pt-1.5 pb-3.5";
 export const ANSWER_COLUMN_FRAME = "flex flex-col justify-center";
 export const ANSWER_OPTIONS_PAD = "pl-3 pr-4 pt-3";
 /** The confidence row's sides in the answer column (matches the options). */

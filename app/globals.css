@@ -1522,3 +1522,35 @@ header:has(> [data-right-panel-reveal]:not([hidden])) > [data-top-bar-flow] {
 		display: none;
 	}
 }
+
+.lh-ios-status-bar-scrim {
+	display: none;
+}
+
+@media (max-width: 639px) and (display-mode: standalone) {
+	/* Work around iOS WebKit standalone PWA stopping 100dvh short of the
+	   physical bottom edge with viewport-fit=cover and black-translucent. */
+	html,
+	body {
+		height: 100vh;
+		min-height: 100vh;
+	}
+	[data-page-frame],
+	div.flex.h-dvh:has([data-page-frame]) {
+		height: 100vh;
+	}
+
+	/* Fixed opaque top strip suppresses iOS 26 Liquid Glass scroll-edge blur
+	   over the standalone status bar while keeping black-translucent. */
+	.lh-ios-status-bar-scrim {
+		display: block;
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: max(12px, env(safe-area-inset-top, 0px));
+		background-color: var(--background);
+		pointer-events: none;
+		z-index: 60;
+	}
+}

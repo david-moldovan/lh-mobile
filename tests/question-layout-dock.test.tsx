@@ -9,6 +9,7 @@ import {
 	CONFIDENCE_ROW_PAD,
 	QUESTION_COLUMN_PAD,
 	STACKED_AREA_PAD,
+	STACKED_CONFIDENCE_ROW_PAD,
 	createQuestionProbe,
 	dockContainerMax,
 	layoutFontKey,
@@ -76,14 +77,16 @@ test("adaptation off: today's stacked card, nothing measured, no layout reported
 		assert.equal(host.querySelector('[data-testid="question-columns"]'), null);
 		const scroll = dock.querySelector("[data-dock-scroll-area]")!;
 		assert.ok(scroll.querySelector("[data-question-part]") && scroll.querySelector("[data-question-options]"));
-		// Confidence has no box of its own: it follows the options inside the
-		// scrolling area (sharing its padding), above "Your thinking".
-		const confidence = scroll.querySelector<HTMLElement>("[data-question-confidence]")!;
-		assert.ok(confidence, "confidence scrolls with the options");
-		// Next in reading order after the options (wrappers are display: contents).
-		const order = [...scroll.querySelectorAll("[data-question-options], [data-question-confidence]")];
-		assert.deepEqual(order, [scroll.querySelector("[data-question-options]"), confidence]);
-		assert.equal(/border-t|px-4/.test(confidence.className), false, "no separator, no second side padding");
+		// Stacked: confidence stays anchored outside the scrolling area,
+		// directly above "Your thinking", with opaque card fill and no divider.
+		assert.equal(scroll.querySelector("[data-question-confidence]"), null, "confidence is anchored outside the scroller");
+		const confidence = dock.querySelector<HTMLElement>("[data-question-confidence]")!;
+		assert.ok(confidence, "confidence renders in the stacked dock");
+		assert.equal(confidence.previousElementSibling, scroll, "confidence sits directly after the scroller");
+		assert.equal(confidence.nextElementSibling?.tagName, "FORM", "confidence sits directly above the thinking form");
+		assert.equal(confidence.className, STACKED_CONFIDENCE_ROW_PAD);
+		assert.equal(/border-t/.test(confidence.className), false, "no divider line");
+		assert.ok(confidence.className.split(" ").includes("bg-card"), "opaque card background");
 		assert.equal(measurements, 0);
 		assert.ok(layouts.every((l) => l === null));
 		assert.equal(document.querySelector("[data-question-layout-probe]"), null);
@@ -251,19 +254,25 @@ test("crossing the threshold keeps the same nodes both ways: focus, caret, scrol
 		await render({ ...request, available: 700 });
 		assert.equal(dock.getAttribute("data-question-layout"), "stacked");
 		const narrow = pick();
-		for (const key of Object.keys(wide) as (keyof typeof wide)[]) {
+		for (const key of ["radio", "question", "options", "thinking"] as const) {
 			assert.ok(wide[key], key);
 			assert.equal(narrow[key], wide[key], `${key}: the same node after wide → narrow`);
 		}
+		assert.ok(wide.slider && narrow.slider, "slider present in both layouts");
 		await render({ ...request, available: 1100 });
 		assert.equal(dock.getAttribute("data-question-layout"), "columns");
 		const again = pick();
-		for (const key of Object.keys(wide) as (keyof typeof wide)[]) assert.equal(again[key], wide[key], `${key}: and narrow → wide`);
-		// Stacked: one scroll area holds question, options and confidence.
+		for (const key of ["radio", "question", "options", "thinking"] as const) assert.equal(again[key], wide[key], `${key}: and narrow → wide`);
+		assert.ok(again.slider, "slider restored inside answer column");
+		// Stacked: one scroll area holds question and options; confidence is anchored outside it.
 		await render({ ...request, available: 700 });
 		const area = dock.querySelector<HTMLElement>("[data-dock-scroll-area]")!;
+		const stackedConfidence = dock.querySelector<HTMLElement>("[data-question-confidence]")!;
 		assert.equal(dock.querySelectorAll("[data-dock-scroll-area]").length, 1);
-		assert.ok(area.contains(wide.question) && area.contains(wide.options) && area.contains(wide.slider));
+		assert.ok(area.contains(wide.question) && area.contains(wide.options));
+		assert.equal(area.contains(stackedConfidence), false, "confidence stays anchored outside the scroller");
+		assert.equal(stackedConfidence.previousElementSibling, area);
+		assert.equal(stackedConfidence.nextElementSibling?.tagName, "FORM");
 	} finally { await act(async () => root.unmount()); host.remove(); }
 });
 
