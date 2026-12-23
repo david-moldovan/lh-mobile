@@ -31,3 +31,10 @@ The daily desktop shortcut launches the pre-built unpacked app (`dist/linux-unpa
   - App code only (no `plugins/` changes): `NODE_OPTIONS=--max-old-space-size=4096 npx next build && node scripts/build-server.mjs && npx electron-builder --linux --x64 --dir`
   - `electron/` only: `npx electron-builder --linux --x64 --dir`
   - Keep `NODE_OPTIONS=--max-old-space-size=4096` for `next build` on this machine (default heap OOMs during type-check on 3.7 GB RAM).
+
+## Execution & Context Hygiene
+
+- **Graphify:** Query via `graphify query "<question>"`. Never read `GRAPH_REPORT.md` or `graph.json` directly into context.
+- **Scoped Tests:** While debugging, run only the single failing file or test case (e.g., `vitest run <file>`, `pytest -k <name>`). Run the full suite once before completion.
+- **Output Filtering:** Never dump raw logs into context. Restrict verbose test/build output to failing assertions and stack traces via runner flags, `grep`, or `tail`.
+- **Loop Breaker:** After 2 failed fixes on the same test, stop editing. List what failed and why, then challenge your root-cause assumption before attempting fix #3.
