@@ -30,4 +30,7 @@ xai-credentials.json*
 # dev-fresh launcher scratch (fresh-user sim): disposable per launch
 .fresh-data/
 
+# Graphify AST/stat cache (versioned, regenerated locally)
+graphify-out/cache/
+
 AGENTS.md

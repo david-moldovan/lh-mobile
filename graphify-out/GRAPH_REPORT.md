@@ -1,44 +1,44 @@
-# Graph Report - lh-mobile  (2026-12-22)
+# Graph Report - mlearn  (2026-12-26)
 
 ## Corpus Check
-- 1404 files · ~1,951,517 words
+- 1411 files · ~1,957,306 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 28 file(s) not represented in the graph (top: (none) 19, .jsonl 7, .ttf 1)
+- Unclassified: 29 file(s) not represented in the graph (top: (none) 19, .jsonl 7, .bat 2)
 
 ## Summary
-- 14909 nodes · 42792 edges · 427 communities (351 shown, 76 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 807 edges (avg confidence: 0.85)
+- 14726 nodes · 43172 edges · 427 communities (362 shown, 65 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 792 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `676f6c47`
+- Built from commit: `90a571e7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- server/side-chat.ts
+- antigravity-conversation-continuation.test.ts
 - ref_node_assert
-- core/themes.ts
+- settings-body.ts
 - react-dom
-- core/index.ts
-- keyboard.ts
+- plugins.tsx
+- keyboard-shortcuts.tsx
 - plugin-manager.ts
-- native-messages.ts
-- plugin-outcome-badges.test.tsx
-- plugin-ui-host.tsx
+- input-events.ts
+- plugin-question-header.test.tsx
+- plugin-ui-controls.tsx
 - core/side-chat.ts
 - subscription-bridge.ts
-- core/plugin-questions.ts
+- plugin-history-performance.test.ts
 - extraction-coverage.tsx
-- chatgpt-connection-ui.test.tsx
+- useInteractionLayers
 - pdf-reader.ts
-- side-thread-dock.test.tsx
+- selection-toolbar-integration.test.tsx
 - chat.tsx
 - path-input.tsx
-- chat-handler.ts
+- chat-flow.test.ts
 - floating-window-geometry.ts
 - keys-section.tsx
-- headless.ts
+- pdf-figure-annotation.test.tsx
 - documents/markdown/route.ts
 - pdf-markdown.ts
 - LhMessage
@@ -46,8 +46,8 @@
 - read-images.test.tsx
 - fixture
 - activate
-- ports.ts
-- server/jobs.ts
+- getGraph
+- chat-handler.ts
 - react
 - smoke-learner-images.mjs
 - contracts.ts
@@ -55,37 +55,37 @@
 - core/settings.ts
 - right-panel-layout.ts
 - ref_node_url
-- learner-images.test.tsx
+- core/plugin-questions.ts
 - plugin-document-proxy.test.ts
 - acp-agent.ts
 - store/chats.ts
 - ref_node_http
 - ref_node_url
-- retry-failed-turn.test.ts
+- plugin-view-context.ts
 - demos.test.tsx
-- contracts.ts
+- session-clusters.test.ts
 - rich-code-blocks/src/contract.ts
 - PluginFrontendManager
 - sidebar.tsx
 - context-menu.test.ts
 - keys.ts
 - createPluginHost
-- agent/prompt-segments.ts
+- prompt-overrides.test.ts
 - plugin-frontend.test.tsx
 - file-access.test.ts
-- @earendil-works/pi-agent-core
+- tools.ts
 - question-layout.test.ts
 - plugin-transport.ts
 - session-find.tsx
-- fixture
+- chat-dev-render.test.tsx
 - plugin-submissions.ts
 - createRightPanelState
-- session-core.ts
+- observability.ts
 - custom-provider.ts
 - http.ts
 - build-plugin-authoring.mjs
 - math-delims.ts
-- pdf-figure-annotation.test.tsx
+- ports.ts
 - drawing-pad/package.json
 - coding-questions/tests/contract.test.ts
 - browser-fixture.mjs
@@ -103,7 +103,7 @@
 - gallery.ts
 - api.types.ts
 - graph.test.ts
-- demo-panel.test.tsx
+- interaction-layers.tsx
 - worker-request-admission.test.ts
 - smoke-session-scroll.mjs
 - tool-bridge.ts
@@ -123,7 +123,7 @@
 - learner-image.ts
 - server/search.ts
 - createInteractionLayers
-- jobs.test.ts
+- background-capture.ts
 - NoteDocument
 - highlighting.test.ts
 - chatgpt-bridge.ts
@@ -131,9 +131,9 @@
 - smoke-file-paths.mjs
 - sheet.ts
 - mcp-server.ts
-- agent/plugin-agents.ts
+- createPluginAgentService
 - engine.ts
-- PluginHostError
+- core/plugin-problems.ts
 - graph.py
 - catalog.ts
 - ClaudeProcess
@@ -146,61 +146,60 @@
 - session-notes/package.json
 - activate
 - stream.ts
-- contracts/plan.ts
-- worker-admission-integration.test.ts
+- contracts.ts
+- demo-builder.ts
 - scheduler.ts
 - createChatGPT
-- handoff.ts
+- coding-questions/src/main.ts
 - GraphTests
 - native-panel-restoration.test.tsx
-- SessionModel
+- LhMessage
 - dock-height.test.tsx
 - plugin-transcript-entry-actions.test.ts
 - documents.ts
 - server/source-organization.ts
-- render-update-settings.test.tsx
+- core/index.ts
 - code-highlighting.ts
 - mountSheet
 - markdown.ts
-- plan-chip-toggle.test.tsx
-- core/plugins.ts
+- native-messages.ts
+- agent/plugin-workers.ts
 - fixture
 - plugin-document-integration.test.ts
 - GraphCanvasRenderer
 - session-folders.ts
-- subscription-connections.tsx
-- smoke-desktop-ui-preferences.mjs
+- createExtractionPipeline
+- build-plugin-api-reference.mjs
 - web-subscriptions.ts
 - standalone
 - ClaudeTurn
 - smoke-plan-labels.mjs
 - chatgpt-request-cycle.test.ts
-- _data.py
-- context-menu.test.ts
+- antigravity-config.ts
 - right-panel-layout.test.ts
 - @earendil-works/pi-ai
 - session-query-fixtures.ts
 - memoryLedgers
 - createPanelLayoutStore
 - flashcards/tests/native.mjs
-- graph-view.tsx
+- GraphView
 - devDependencies
 - Sheets
 - dictation-engines.ts
 - SessionsTest
-- selection-markdown.test.ts
+- run
 - rich-code-blocks/package.json
 - sqlite.cjs
-- model.ts
-- NativeSubscriptionControlBridge
-- startup-messages.cjs
+- GraphStore
+- install.sh
+- startup-messages.test.ts
 - plugin-question-frontend.test.ts
 - config/route.ts
-- sidebar-folders.tsx
+- provider-neutral-agents.test.ts
 - chain-navigation-ui.test.tsx
-- PluginHostError
+- selection-toolbar.tsx
 - tex-runner.ts
-- chain-table.tsx
+- layout.tsx
 - subscriptions.cjs
 - .mount
 - claude-code/transcript.ts
@@ -211,8 +210,8 @@
 - pdf-ops.ts
 - agent/models.ts
 - compilerOptions
-- sheet.ts
-- plugin-question-tools.ts
+- pdf-conversion-cancellation.test.ts
+- plugin-question-grading-core.test.ts
 - src/settings.ts
 - file-generation.cjs
 - rich-code-blocks/tests/frontend.test.ts
@@ -226,54 +225,54 @@
 - question-layout-dock.test.tsx
 - plugin-submission-runner.ts
 - plan-block.tsx
-- desktop-ui-preferences.test.ts
+- plugin-background-tools.ts
 - desktop-entry.cjs
 - notify
 - generation-prompts.test.cjs
 - isolated.mjs
-- store/settings.ts
-- verifyCommunityPluginPackage
-- subscription-connection-ui.test.tsx
+- keyValue
+- core/plugins.ts
+- .requestRemembered
 - transcript-math.ts
 - subagents/runner.ts
-- store/graph.ts
-- question-dock.tsx
+- antigravity-acp.test.ts
+- practice.ts
 - antigravity-annotated-question-host.test.ts
 - components.json
-- SubscriptionRequestCycle
+- side-chat-delivery.test.ts
 - notify-website
 - coding-questions/package.json
-- jobs-context.ts
+- AcpClient
 - antigravity-host-settlement.test.ts
-- quoteFilePath
+- file-path-drop-zone.test.tsx
 - createQuestionProbe
-- plugin-question-lifecycle.test.tsx
+- session-grep.test.ts
 - ResizeObserverStub
 - use-question-layout.ts
 - FakeWindow
 - job-delivery-recovery.test.ts
 - tex-source.ts
-- steer-card.tsx
-- WorkerRequestStream
+- plugin-outcome-badges.test.tsx
+- ChainTableOverlay
 - community-plugin-updates.ts
 - automatic-updates.test.ts
 - claude-code-harness.test.ts
-- ci.yml
+- session-notes/src/backend.ts
 - observeSelectionActions
-- fakeJobStore
+- web-search.test.ts
 - backend.test.cjs
 - cli-events.ts
-- local-stt/runtime.ts
+- claude-code-tool-bridge.test.ts
 - drawing-pad-sheet.test.ts
 - custom-provider-key-clear.test.tsx
 - TooltipState
 - compilerOptions
 - appearance-chrome.test.ts
 - range
-- plugin-submission-native.test.ts
+- plugin-editor-width.test.tsx
 - createDockMorph
 - body
-- plan-tree.test.ts
+- install.ps1
 - compilerOptions
 - compilerOptions
 - compilerOptions
@@ -289,19 +288,19 @@
 - fonts.ts
 - flashcards/package.json
 - h
-- deepgramSession
-- keyboard-shortcuts.tsx
+- session-query/runtime.ts
+- antigravity/diagnostics.ts
 - citation-source.ts
-- chatgpt-auth.test.ts
+- ref_node_crypto
 - plugin-editor-tab.ts
 - side-chat.test.ts
 - scripts
-- render-stats-bar.test.tsx
+- evidence.ts
 - Reader
-- mount
+- mermaid-render.ts
 - ChatGPTUIProvider
 - inline
-- sync-community-catalog.ts
+- subscription-ipc.cjs
 - verify
 - with
 - local-stt/worker.cjs
@@ -320,25 +319,25 @@
 - draft
 - env
 - use-side-thread.ts
-- question-preview.tsx
-- .getState
-- chatgpt-connection.tsx
+- mime.mjs
+- agent-image-paths.test.ts
+- tool-call-card.tsx
 - extraction.ts
-- chat-markdown-streaming.test.tsx
+- plugin-frontend.test.tsx
 - dmg
 - mac
-- themes-api.test.tsx
+- [section]/route.ts
 - fixture
 - refreshFixture
 - statistics.test.cjs
 - ui-showcase/manifest.json
 - panelIdentityKey
 - desktop-api.test.ts
-- build-server.mjs
-- steps
-- ContextWindowProbe
+- stored-read-images.ts
+- uninstall.sh
+- session-query-runtime.test.ts
 - makeRange
-- createLocalTranscriber
+- .registerTranscriptEntryAction
 - package
 - steps
 - GithubSyncClient
@@ -346,45 +345,45 @@
 - fixture
 - vendor.d.ts
 - mountNotes
-- web-subscription-client.test.tsx
+- DirectMcpServer
 - subscription-client.ts
-- plugin-shortcut-integration.test.tsx
+- session-query-tool.test.ts
 - practice-queue.test.cjs
-- fixture
-- plan-tree.ts
+- chat-list-isolation.test.ts
+- delete-node-dialog.tsx
 - right-panel-layout-codec.d.cts
 - include
 - fixture
-- preparingFixture
+- plugin-problem-components.test.tsx
 - fixture
 - SkillFolderTest
-- md-nobreak.ts
+- GraphCostPanel
 - contact_links
 - ui-showcase/package.json
 - dev-fresh.sh
-- ChatGPTControlBridge
-- sanitizeRenderSettings
+- visit
+- StaticRangeLike
 - fixture
-- Pt
+- core/graph.ts
 - extraResources
 - linux
 - target
 - publish
 - win
 - PcmCaptureProcessor
-- compaction-divider.tsx
-- plan-window.test.tsx
-- fixture
+- sync-status-badge.tsx
+- buildSessionTree
+- plugin-contributions.test.ts
 - fakeSDK
 - runner.test.ts
 - gemini-thought-signature.test.ts
 - Socket
-- fixture
-- PanelLayoutStore
+- fakeAgy
+- plugin-submission-ordering.test.ts
 - side-thread.tsx
-- retire
-- plugin-question-canonical-order.test.ts
-- headless-png.test.ts
+- nsis
+- publish
+- fixture
 - fixture
 - MAX_BYTES
 - MAX_INTENTS
@@ -393,52 +392,51 @@
 - RIGHT_PANEL_LAYOUT_KEY
 - SUFFIX
 - IMAGE_RESIZE_WORKER_RESPONSE_TYPE
-- renderLevel
+- OverlayScrollArea
 - Socket
 - Socket
 - passive-tooltip.test.tsx
-- createEditorLease
+- Controller
 - solveWithFloors
-- noChromeHeadless
-- keyboard-interaction-routing.test.tsx
-- source-folder-tree.tsx
-- citation-comment-popover.tsx
+- PluginQuestionDockProps
+- question-dock.tsx
+- dev-server-readiness.cjs
+- CitationCommentPopover
 - fixture
-- fixture
+- connect
 - Worklet
-- DictationSession
+- Uncooperative
 - captureFrom
-- plan-layout-node-ids.test.ts
-- EditorKeyOwner
+- plugin-loader.cjs
+- PluginProblemEditorHandle
 - on
 - mountAnswerEditor
 - PluginInputFocusHandlers
-- openEventsChannel
-- electron
+- antigravityInstallationResponse
 - fixture
 - .createMediaStreamSource
 - Worklet
 - .createMediaStreamSource
-- headless-isolation.test.ts
+- Worklet
 - connect
 - .createMediaStreamSource
 - .createMediaStreamSource
 - mountAnswerEditor
-- connect
+- paths
 - bridge
-- value
+- theme-live.test.tsx
 - SurfaceRuntime
-- ProviderState
-- Worklet
+- tooltip.tsx
+- open-linux.sh
 - start-linux.sh
 
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 344 edges
 2. `@earendil-works/pi-ai` - 182 edges
 3. `react-dom` - 182 edges
-4. `LhMessage` - 140 edges
-5. `cn()` - 131 edges
-6. `Chat()` - 125 edges
+4. `LhMessage` - 159 edges
+5. `Chat()` - 147 edges
+6. `cn()` - 131 edges
 7. `useInteractionLayers()` - 115 edges
 8. `InteractionLayersProvider()` - 105 edges
 9. `createPluginHost()` - 101 edges
@@ -447,24 +445,24 @@
 ## Surprising Connections (you probably didn't know these)
 - `PathInput` --indirect_call--> `startComposition()`  [INFERRED]
   components/path-input.tsx → scripts/smoke-opening-prompt.mjs
-- `render()` --calls--> `QuestionDock()`  [EXTRACTED]
-  tests/question-layout-dock.test.tsx → components/question-dock.tsx
-- `Fields()` --calls--> `useFieldCycle()`  [EXTRACTED]
-  tests/keyboard-interaction-routing.test.tsx → components/field-cycle.ts
-- `fixture()` --calls--> `PluginFrontendManager`  [EXTRACTED]
-  tests/plugin-frontend.test.tsx → components/plugin-manager.ts
-- `fixture()` --calls--> `PluginFrontendManager`  [EXTRACTED]
-  tests/plugin-placements.test.ts → components/plugin-manager.ts
+- `showKeyboard()` --indirect_call--> `KeyboardSection()`  [INFERRED]
+  plugins/drawing-pad/tests/browser-fixture.mjs → components/settings/keyboard-section.tsx
+- `FeedUsage` --references--> `CallUsage`  [EXTRACTED]
+  components/activity-dock.tsx → src/core/contracts/chat.ts
+- `mount()` --calls--> `ChainTableBody()`  [EXTRACTED]
+  tests/source-tree-drag.test.tsx → components/chain-table.tsx
+- `overlay()` --indirect_call--> `ChainTableOverlay()`  [INFERRED]
+  tests/render-chain-table.test.tsx → components/chain-table.tsx
 
 ## Import Cycles
-- 2-file cycle: `components/disclosure-store.ts -> components/settings/appearance.tsx -> components/disclosure-store.ts`
 - 2-file cycle: `components/extraction-coverage.tsx -> components/sidebar.tsx -> components/extraction-coverage.tsx`
+- 2-file cycle: `components/disclosure-store.ts -> components/settings/appearance.tsx -> components/disclosure-store.ts`
 - 2-file cycle: `components/plugin-chrome.tsx -> components/sidebar.tsx -> components/plugin-chrome.tsx`
 - 2-file cycle: `components/plugin-renderers.tsx -> components/plugins.tsx -> components/plugin-renderers.tsx`
 - 2-file cycle: `components/notes-import-queue.ts -> components/notes-import.tsx -> components/notes-import-queue.ts`
 - 2-file cycle: `src/core/plugin-questions.ts -> src/core/plugin-submissions.ts -> src/core/plugin-questions.ts`
-- 2-file cycle: `src/core/compaction.ts -> src/core/native-messages.ts -> src/core/compaction.ts`
 - 2-file cycle: `src/server/antigravity-config.ts -> src/server/keys.ts -> src/server/antigravity-config.ts`
+- 2-file cycle: `src/core/compaction.ts -> src/core/native-messages.ts -> src/core/compaction.ts`
 - 3-file cycle: `src/core/plugin-questions.ts -> src/core/plugins.ts -> src/core/plugin-submissions.ts -> src/core/plugin-questions.ts`
 - 3-file cycle: `components/artifacts/dispatch-card.tsx -> components/chat.tsx -> components/plugin-renderers.tsx -> components/artifacts/dispatch-card.tsx`
 - 3-file cycle: `components/artifacts/demo-card.tsx -> components/chat.tsx -> components/artifacts/steer-card.tsx -> components/artifacts/demo-card.tsx`
@@ -478,275 +476,275 @@
 - 4-file cycle: `components/artifacts/index.ts -> components/artifacts/visual-card.tsx -> components/chat.tsx -> components/plugin-renderers.tsx -> components/artifacts/index.ts`
 - 4-file cycle: `components/artifacts/steer-card.tsx -> components/artifacts/visual-card.tsx -> components/artifacts/use-image-snapshot.ts -> components/chat.tsx -> components/artifacts/steer-card.tsx`
 
-## Communities (427 total, 76 thin omitted)
+## Communities (427 total, 65 thin omitted)
 
-### Community 0 - "server/side-chat.ts"
-Cohesion: 0.04
-Nodes (44): SideThreadList, createAssistantSnapshot(), StoredSideChatThread, ChatRecord, NEXT_PROBLEM_TEXT, ShowImageDetails, SideChatAnchor, SideChatMessage (+36 more)
+### Community 0 - "antigravity-conversation-continuation.test.ts"
+Cohesion: 0.13
+Nodes (18): createAssistantSnapshot(), SideStreamEvent, assertCurrentInput(), earlierEngine(), fixture(), nativeEngine(), newSideChat(), original (+10 more)
 
 ### Community 1 - "ref_node_assert"
 Cohesion: 0.02
-Nodes (105): SCOPES, plugin, assert, fs, os, path, { randomUUID }, { test } (+97 more)
+Nodes (109): dockStateKey(), plugin, root, fs, path, output, ROOT, stage (+101 more)
 
-### Community 2 - "core/themes.ts"
-Cohesion: 0.08
-Nodes (34): DELETE(), dynamic, dynamic, POST(), taken(), AppearanceContextValue, ThemeStore, builtin() (+26 more)
+### Community 2 - "settings-body.ts"
+Cohesion: 0.04
+Nodes (90): dynamic, POST(), taken(), RootLayout(), AppearanceContext, AppearanceContextValue, AppearanceProvider(), appearanceVars() (+82 more)
 
 ### Community 3 - "react-dom"
-Cohesion: 0.01
-Nodes (202): AbortMode, AbortTurnBody(), AbortTurnDialog(), COPY, Anchor, AnchorRect, computePopupPlacement(), PopupAlign (+194 more)
-
-### Community 4 - "core/index.ts"
 Cohesion: 0.02
-Nodes (115): PluginPage(), artifactTranscriptEntryKind(), pluginJobCallIds(), MENU_CLOSE_EVENT, MENU_OPEN_EVENT, ActionButton(), ActionIcon(), fitPluginTopBarActions() (+107 more)
+Nodes (104): InteractionLayersProvider(), scheduleOpeningSubmission(), createPluginUiStore(), focusable(), mount(), dispose(), entry(), protect() (+96 more)
 
-### Community 5 - "keyboard.ts"
-Cohesion: 0.12
-Nodes (21): SCOPES, HintProps, actionForBinding(), bindingForAction(), effectiveKeymap(), eventBinding(), IS_MAC, KEY_GLYPH (+13 more)
+### Community 4 - "plugins.tsx"
+Cohesion: 0.02
+Nodes (75): artifactTranscriptEntryKind(), pluginJobCallIds(), ActionButton(), ActionIcon(), fitPluginTopBarActions(), GRAPH_CONTEXT, placedPluginActions(), placedPluginTopBarItems() (+67 more)
+
+### Community 5 - "keyboard-shortcuts.tsx"
+Cohesion: 0.06
+Nodes (52): CheatSheet(), isComposingKey(), KeyboardShortcuts(), physicalKey(), coreShortcutBindings(), dispatchPluginActionShortcut(), pluginShortcutCandidates(), pluginShortcutScopeLabel() (+44 more)
 
 ### Community 6 - "plugin-manager.ts"
 Cohesion: 0.05
-Nodes (36): CatalogOperation, CodeBlockRegistration, FrontendPlugin, Lifecycle, PluginRendererRegistration, RegisteredPageWindowSource, RegisteredTopBarItem, SavedRendererRegistration (+28 more)
+Nodes (33): PlacedPluginAction, FrontendPlugin, Lifecycle, PluginRendererRegistration, RegisteredPageWindowSource, RegisteredSidePanelSource, RegisteredTopBarItem, SavedRendererRegistration (+25 more)
 
-### Community 7 - "native-messages.ts"
-Cohesion: 0.02
-Nodes (137): readTranscriptEntryText(), walk(), antigravityPoseErrorId(), ChatInput, dismissalConclusion(), DismissInput, DismissPluginQuestionInput, endsInFailedTurn() (+129 more)
+### Community 7 - "input-events.ts"
+Cohesion: 0.04
+Nodes (83): POST(), POST(), assertNativeSubmissionTarget(), assertPluginQuestionInputAllowed(), ChatInputError, dismissalConclusion(), dismissAppends(), DismissInput (+75 more)
 
-### Community 8 - "plugin-outcome-badges.test.tsx"
+### Community 8 - "plugin-question-header.test.tsx"
+Cohesion: 0.11
+Nodes (8): PluginQuestionRenderer, PluginCleanup, Activation, answer, AnsweredContext, card(), harness(), snapshot
+
+### Community 9 - "plugin-ui-controls.tsx"
 Cohesion: 0.05
-Nodes (20): PluginProblemRenderer, PluginQuestionRenderer, PluginBadgeProps, PluginCleanup, answerRecord, BadgeFormatter, cards, fixture() (+12 more)
-
-### Community 9 - "plugin-ui-host.tsx"
-Cohesion: 0.03
-Nodes (101): anchorContentScope(), validatePluginTree(), visit(), bool(), bounds(), ChoiceLabel(), choices(), content() (+93 more)
+Nodes (78): CONFIDENCE_COLORS, ConfidenceControl(), ConfidenceRail(), confidenceRailStyle(), ConfidenceReadout(), nearestConfidenceStop(), QC_CONFIDENCE_LABEL, QC_CONFIDENCE_ROW (+70 more)
 
 ### Community 10 - "core/side-chat.ts"
-Cohesion: 0.04
-Nodes (99): POST(), Ctx, PATCH(), validAnnotatedResult(), nativeSideLessonHandoff(), citationsToReadableText(), serializeForSummary(), userContentToSummaryText() (+91 more)
+Cohesion: 0.03
+Nodes (96): POST(), Ctx, PATCH(), closeLiveAcpSession(), nativeSideLessonHandoff(), sideNativeMessages(), streamSideAnswer(), JobRunnerDeps (+88 more)
 
 ### Community 11 - "subscription-bridge.ts"
 Cohesion: 0.07
-Nodes (50): accept(), bridge(), desktopConnected(), invalidate(), KEY, nativeAdmissionCurrent(), nativeSubscriptionBackgroundAllowed(), nativeSubscriptionConnected() (+42 more)
+Nodes (53): backgroundCaptureDir, accept(), bridge(), desktopConnected(), invalidate(), KEY, nativeAdmissionCurrent(), nativeSubscriptionBackgroundAllowed() (+45 more)
 
-### Community 12 - "core/plugin-questions.ts"
-Cohesion: 0.03
-Nodes (132): readOutcomeBadge(), validateBadge(), EditorWidthPreference, useEditorWidthPreference(), ProblemRendererRegistration, PluginProblemDockProps, problemMountContext(), PluginProblemSubmitted() (+124 more)
+### Community 12 - "plugin-history-performance.test.ts"
+Cohesion: 0.06
+Nodes (37): container(), copyImmutableData(), copy(), epoch, formats, immutable, ImmutableReadCache, immutableValue() (+29 more)
 
 ### Community 13 - "extraction-coverage.tsx"
-Cohesion: 0.12
-Nodes (25): useActivity(), AnchoredPopover(), hasCover(), hasOrigin(), originAvailable(), track(), coveredByHost(), originRetired() (+17 more)
+Cohesion: 0.16
+Nodes (19): useActivity(), CoverageMenuBlock(), CoverageMenuBody(), CoverageRing(), CoverageRingDetail(), CoverageRingGlyph(), fetchCoverage(), fetchGraphRead() (+11 more)
 
-### Community 14 - "chatgpt-connection-ui.test.tsx"
-Cohesion: 0.11
-Nodes (14): account(), accountDropdown(), begin(), byTest(), click(), confirmDisconnect(), connected(), disconnected() (+6 more)
+### Community 14 - "useInteractionLayers"
+Cohesion: 0.03
+Nodes (72): AbortMode, AbortTurnBody(), AbortTurnDialog(), COPY, useBackdropDismiss(), CitationActions, CitationActionsContext, CitationChip() (+64 more)
 
 ### Community 15 - "pdf-reader.ts"
-Cohesion: 0.03
-Nodes (96): PATHS, AcpFrontendOptions, closeLiveAcpSession(), AntigravityError, AcpHistoryHandoffOptions, createAppAgent(), BackgroundCapture, backgroundCaptureEnabled() (+88 more)
+Cohesion: 0.06
+Nodes (48): RunAcpBinary, createAppAgent(), backgroundCaptureStream(), piEngineFor(), encodeEvent(), fileFor(), files, ProviderEventModel (+40 more)
 
-### Community 16 - "side-thread-dock.test.tsx"
-Cohesion: 0.22
-Nodes (4): ack, explanation, problem, quiz
+### Community 16 - "selection-toolbar-integration.test.tsx"
+Cohesion: 0.08
+Nodes (30): CitationEditTarget, createCiteAction(), CitationChipProps, CitationInsertedRange, INSERT_CITATION_EVENT, InsertCitationDetail, SelectionActionAvailability, nativeSelectionAction() (+22 more)
 
 ### Community 17 - "chat.tsx"
-Cohesion: 0.01
-Nodes (230): dynamic, NewSessionPage(), dynamic, HomePage(), Conversation(), ConversationContent(), ConversationEmptyState(), Chat() (+222 more)
+Cohesion: 0.02
+Nodes (152): PluginPage(), Conversation(), ConversationContent(), ConversationEmptyState(), Chat(), actionContext(), builtinTarget(), captureActionContext() (+144 more)
 
 ### Community 18 - "path-input.tsx"
-Cohesion: 0.09
-Nodes (42): Controller, adjacentPathRange(), atomicPathRange(), caretPlaceholder(), childIndex(), ChipHost, chipHosts, ChipToken (+34 more)
+Cohesion: 0.08
+Nodes (48): adjacentPathRange(), atomicPathRange(), caretPlaceholder(), childIndex(), ChipHost, chipHosts, ChipToken, clampPathSelection() (+40 more)
 
-### Community 19 - "chat-handler.ts"
+### Community 19 - "chat-flow.test.ts"
 Cohesion: 0.03
-Nodes (120): POST(), POST(), GET(), dynamic, GET(), buildAcpPromptBlocks(), COMPACTION_RESERVE_TOKENS, ANTIGRAVITY_POSE_UNSYNCHRONIZED (+112 more)
+Nodes (65): POST(), GET(), dynamic, GET(), ChatPage(), dynamic, serializeSessionSeed(), releaseOwnership() (+57 more)
 
 ### Community 20 - "floating-window-geometry.ts"
-Cohesion: 0.14
-Nodes (21): start(), track(), cleanup(), end(), clampDragged(), fitFloatingFrame(), fitFloatingHeight(), fitFloatingHeightAt() (+13 more)
+Cohesion: 0.10
+Nodes (33): floatingViewport(), FloatingWindow(), start(), track(), cleanup(), end(), clampDragged(), fitFloatingFrame() (+25 more)
 
 ### Community 21 - "keys-section.tsx"
-Cohesion: 0.02
-Nodes (113): DictationLanguagePicker(), DictationLanguageSetting(), LanguagePreference, INITIAL, store, subscribe(), useDictationLanguage(), isDictationActive() (+105 more)
+Cohesion: 0.03
+Nodes (75): DEEPGRAM_KEY_ID, DICTATION_KEYLESS, DictationLanguagePicker(), DictationLanguageSetting(), LanguagePreference, useDictationLanguage(), listeners, setDictationActive() (+67 more)
 
-### Community 22 - "headless.ts"
-Cohesion: 0.05
-Nodes (39): SvgImage(), svgImageSource(), browserServiceBinary(), browserServiceSpawnEnv(), checkPdfCrop(), CHROME_CANDIDATES, chunk(), connectBrowserService() (+31 more)
+### Community 22 - "pdf-figure-annotation.test.tsx"
+Cohesion: 0.02
+Nodes (87): SvgImage(), svgImageSource(), @silvia-odwyer/photon-node, browserServiceBinary(), browserServiceSpawnEnv(), checkPdfCrop(), CHROME_CANDIDATES, chunk() (+79 more)
 
 ### Community 23 - "documents/markdown/route.ts"
-Cohesion: 0.07
-Nodes (19): dynamic, runtime, dynamic, runtime, DELETE, dynamic, GET, handlers (+11 more)
+Cohesion: 0.18
+Nodes (10): DELETE, dynamic, GET, handlers, HEAD, OPTIONS, PATCH, POST (+2 more)
 
 ### Community 24 - "pdf-markdown.ts"
-Cohesion: 0.07
-Nodes (33): pdfjs-dist@^6.3.289, pdfjs-dist, Block, bodySize(), clean(), documentToMarkdown(), drawsImage(), gapsIn() (+25 more)
+Cohesion: 0.13
+Nodes (25): pdfjs-dist@^6.3.289, pdfjs-dist, Block, bodySize(), clean(), documentToMarkdown(), drawsImage(), gapsIn() (+17 more)
 
 ### Community 25 - "LhMessage"
 Cohesion: 0.04
-Nodes (75): activeCompactionOf(), assistantContextTokens(), buildCompactionPrompt(), calculateContextTokens(), compactionCutIndex(), ContextTokenEstimate, cutMessage(), DEFAULT_COMPACTION_THRESHOLD_TOKENS (+67 more)
+Nodes (87): POST(), @earendil-works/pi-ai, ACP_HANDOFF_MAX_BYTES, acpHistoryTurnStarts(), assistantEntry(), byteCap(), Content, HEADER_BYTES (+79 more)
 
 ### Community 26 - "question-dock.tsx"
 Cohesion: 0.03
-Nodes (98): answeredOptionLetters(), answerForPresentation(), PresentableAnswer, PROBE_DONE_ACK_TEXT, ProbeAssessment, ProbeDoneInput, probeDoneInputSchema, ProbeDoneResult (+90 more)
+Nodes (105): AnsweredCard(), AnsweredCardProps, AnsweredQuestion(), scrollParent(), DismissedNativeQuestionCard(), DismissedOption, DismissedQuestionCard(), questionCardLabel() (+97 more)
 
 ### Community 27 - "read-images.test.tsx"
-Cohesion: 0.07
-Nodes (30): headlineArg(), outputText(), ToolCallCard(), ToolCallPart, ToolCallTrace(), ToolPayload(), toolTraceKey(), OverlayScrollArea() (+22 more)
+Cohesion: 0.13
+Nodes (10): call, content, Foreground(), gif, Harness(), onChange(), png, readParts() (+2 more)
 
 ### Community 28 - "fixture"
-Cohesion: 0.11
-Nodes (9): restorePathSelection(), fixture(), fixture(), draw(), Harness(), fixture(), draw(), event() (+1 more)
+Cohesion: 0.25
+Nodes (3): fixture(), draw(), Harness()
 
 ### Community 29 - "activate"
 Cohesion: 0.05
-Nodes (80): RFC-4122, count(), dateLabels(), element(), mountDashboard(), chart(), renderChart(), update() (+72 more)
+Nodes (79): RFC-4122, count(), dateLabels(), element(), mountDashboard(), chart(), renderChart(), update() (+71 more)
 
-### Community 30 - "ports.ts"
-Cohesion: 0.04
-Nodes (43): ActivityBlob, AuditorCandidateBatch, CandidateLookup, GraphToolContext, listPropositionsInput, listSessionsInput, prepareAuditorReview(), lookup() (+35 more)
+### Community 30 - "getGraph"
+Cohesion: 0.11
+Nodes (24): main(), main(), AuditorCandidateBatch, CandidateLookup, listPropositionsInput, listSessionsInput, prepareAuditorReview(), lookup() (+16 more)
 
-### Community 31 - "server/jobs.ts"
-Cohesion: 0.09
-Nodes (52): buildJobFailureSteer(), steerDelivered(), UserSteerInput, abortJob(), AbortOutcome, automaticFollowUpAllowed(), chatIdOf(), completeEntry() (+44 more)
+### Community 31 - "chat-handler.ts"
+Cohesion: 0.03
+Nodes (128): dynamic, defaultThinkingLevel(), piEngineForSpec(), permitImages(), isJobLive(), connectionBackgroundAllowed(), isSubscriptionProvider(), composeInstructions() (+120 more)
 
 ### Community 32 - "react"
 Cohesion: 0.02
-Nodes (218): ConversationContentProps, ConversationDownload(), ConversationDownloadProps, ConversationEmptyStateProps, ConversationProps, ConversationScrollButton(), ConversationScrollButtonProps, defaultFormatMessage() (+210 more)
+Nodes (225): ConversationContentProps, ConversationDownload(), ConversationDownloadProps, ConversationEmptyStateProps, ConversationProps, ConversationScrollButton(), ConversationScrollButtonProps, defaultFormatMessage() (+217 more)
 
 ### Community 33 - "smoke-learner-images.mjs"
 Cohesion: 0.02
-Nodes (69): codeAndAnchor(), dragAcrossInlineWidgets(), dragSubstring(), home, openWithShortcut(), plugin, replaceNote(), root (+61 more)
+Nodes (56): codeAndAnchor(), dragAcrossInlineWidgets(), dragSubstring(), home, openWithShortcut(), plugin, replaceNote(), root (+48 more)
 
 ### Community 34 - "contracts.ts"
-Cohesion: 0.06
-Nodes (62): AbortState, ActivityBlobRow(), ActivityContext, ActivityFeed, ActivitySection(), EMPTY_FEED, FeedExtraction, FeedJob (+54 more)
+Cohesion: 0.08
+Nodes (37): dynamic, GET(), CallUsage, ExtractionRunUsage, accumulateJobUsage(), CostSummaryInput, emptyStage(), graphCostSummary() (+29 more)
 
 ### Community 35 - "package.json"
 Cohesion: 0.03
-Nodes (106): author, email, name, dependencies, aria-hidden@1.2.6, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1 (+98 more)
+Nodes (94): author, email, name, dependencies, aria-hidden@1.2.6, clsx@^2.1.1, cmdk@^1.1.1, d3-force@^3.0.0 (+86 more)
 
 ### Community 36 - "core/settings.ts"
-Cohesion: 0.05
-Nodes (90): retryFailedTurn(), parseModelsRefusal(), parseProviderKeyRefusal(), retryFailedResponse(), ChatSettings, DictationEngineId, DictationLanguage, GroqDictationModel (+82 more)
+Cohesion: 0.06
+Nodes (61): CustomStatus, toggleDisclosure(), save(), SettingsWriteOrder, FileAccessSettings, FileAccessSettingsResult, isFileAccessFolder(), parseFileAccessSettings() (+53 more)
 
 ### Community 37 - "right-panel-layout.ts"
-Cohesion: 0.09
-Nodes (8): documents, EMPTY, filterLayout(), intentCount(), keepRecent(), UIPreference, uiPreference(), UIPreferenceKey
+Cohesion: 0.05
+Nodes (16): documents, EMPTY, filterLayout(), intentCount(), keepRecent(), PanelLayoutStore, DesktopUIPreferences, UIPreference (+8 more)
 
 ### Community 38 - "ref_node_url"
-Cohesion: 0.05
-Nodes (57): concurrency, cancel-in-progress, group, env, NEXT_TELEMETRY_DISABLED, name, on, push (+49 more)
+Cohesion: 0.04
+Nodes (79): concurrency, cancel-in-progress, group, env, NEXT_TELEMETRY_DISABLED, NODE_OPTIONS, name, permissions (+71 more)
 
-### Community 39 - "learner-images.test.tsx"
-Cohesion: 0.07
-Nodes (24): baseName(), ImageCard(), imageDownloadName(), ImagePresentation(), save(), imageSvgDocument(), isShowImageDetails(), showsImageArtifact() (+16 more)
+### Community 39 - "core/plugin-questions.ts"
+Cohesion: 0.11
+Nodes (47): readProblemSubmission(), annotations, answers, boundAnnotations, buildParameters(), builtinFormats, cancellations, cloneJson() (+39 more)
 
 ### Community 40 - "plugin-document-proxy.test.ts"
-Cohesion: 0.10
-Nodes (28): GET(), DELETE(), dynamic, GET(), PUT(), proxy(), antigravityInstallationResponse(), authorized() (+20 more)
+Cohesion: 0.16
+Nodes (19): DELETE(), dynamic, GET(), PUT(), clearCustomSttKey(), currentBaseUrl(), customSttKey(), customSttKeyGet() (+11 more)
 
 ### Community 41 - "acp-agent.ts"
 Cohesion: 0.04
-Nodes (98): ACP_ARGS, acpStopReason(), acpUsage(), annotatedBindings(), beforeTrailingPlanBlocks(), CANDIDATES_KEY, canonicalMessages(), commitLiveAcpSession() (+90 more)
+Nodes (71): PluginQuestionDismissalTarget, ACP_ARGS, AcpFrontendOptions, annotatedBindings(), beforeTrailingPlanBlocks(), CANDIDATES_KEY, canonicalMessages(), commitLiveAcpSession() (+63 more)
 
 ### Community 42 - "store/chats.ts"
-Cohesion: 0.06
-Nodes (53): dynamic, GET(), PUT(), GRAPH_FORMAT_FILE, PROMPTS_OVERRIDE_DIR, RENDER_SETTINGS_FILE, SOURCE_ORGANIZATION_FILE, THEMES_DIR (+45 more)
+Cohesion: 0.03
+Nodes (115): dynamic, GET(), PUT(), AUTH_FILE, GRAPH_FORMAT_FILE, LEDGER_FILES, PATHS, POSITIONS_FILE (+107 more)
 
 ### Community 43 - "ref_node_http"
 Cohesion: 0.04
-Nodes (35): http, waitForBrowserService(), env, freePort(), model, models, preload, require (+27 more)
+Nodes (42): http, waitForBrowserService(), files, home, profile, require, root, run() (+34 more)
 
 ### Community 44 - "ref_node_url"
 Cohesion: 0.03
-Nodes (54): common, files, output, packages, root, built, evidence, root (+46 more)
+Nodes (58): common, files, output, packages, root, built, evidence, root (+50 more)
 
-### Community 45 - "retry-failed-turn.test.ts"
-Cohesion: 0.04
-Nodes (54): probeConcluded(), probeDoneTool(), HANDOFF_TEXT, buildProbeHandoffSteer(), TurnInput, hasProbeDone(), hasUnresolvedQuestion(), newHandoffMessage() (+46 more)
+### Community 45 - "plugin-view-context.ts"
+Cohesion: 0.16
+Nodes (11): PluginProblemInput, capturePluginSessionView(), EditorState, freeze(), Immutable, ImmutableJson, ProblemInput, QuestionInput (+3 more)
 
 ### Community 46 - "demos.test.tsx"
-Cohesion: 0.07
-Nodes (45): toBlobs(), buildDemoSrcDoc(), DEMO_BRIDGE_SCRIPT, DemoBridgeState, DemoCard(), DemoErrorChip(), DemoFrame(), DemoHeading() (+37 more)
+Cohesion: 0.04
+Nodes (68): buildDemoSrcDoc(), DEMO_BRIDGE_SCRIPT, DemoCard(), DemoErrorChip(), DemoFrame(), INITIAL_DEMO_BRIDGE_STATE, reduceDemoBridgeState(), DispatchActivityCard() (+60 more)
 
-### Community 47 - "contracts.ts"
-Cohesion: 0.05
-Nodes (59): dynamic, PUT(), depthArg, main(), formatChainLine(), AuditVerdicts, Cluster, ExtractedChain (+51 more)
+### Community 47 - "session-clusters.test.ts"
+Cohesion: 0.10
+Nodes (17): dynamic, PUT(), dynamic, GET(), depthArg, main(), deriveView(), graphSnapshot() (+9 more)
 
 ### Community 48 - "rich-code-blocks/src/contract.ts"
 Cohesion: 0.15
 Nodes (18): activate(), commit(), updateInstructions(), CACHE_BYTES, CACHE_ENTRIES, checkSource(), DEFAULT_SETTINGS, FAMILIES (+10 more)
 
 ### Community 49 - "PluginFrontendManager"
-Cohesion: 0.10
-Nodes (13): message(), PluginFrontendManager, listen(), register(), registerRenderer(), rejectRenderer(), failed(), isRegistered() (+5 more)
+Cohesion: 0.11
+Nodes (12): message(), PluginFrontendManager, listen(), registerRenderer(), rejectRenderer(), failed(), isRegistered(), isCurrent() (+4 more)
 
 ### Community 50 - "sidebar.tsx"
-Cohesion: 0.02
-Nodes (125): metadata, prose, RootLayout(), ui, viewport, ActivityProvider(), count(), DeleteDialogCopy (+117 more)
+Cohesion: 0.05
+Nodes (51): count(), DeleteDialogCopy, DeleteFolderDialog(), DeleteSessionBody(), DeleteSessionDialog(), folderDeleteCopy(), SESSION_DELETE_COPY, TRACES_COPY (+43 more)
 
 ### Community 51 - "context-menu.test.ts"
 Cohesion: 0.02
-Nodes (41): dismissalStore(), mainFile, mainRequire, mainSource, prepareDraft(), Release, require, Step (+33 more)
+Nodes (40): allEdits, { contextMenuTemplate, attachContextMenu }, FakeWebContents, FakeWindow, Item, mainFile, mainRequire, mainSource (+32 more)
 
 ### Community 52 - "keys.ts"
-Cohesion: 0.03
-Nodes (73): DELETE(), dynamic, Params, PUT(), dynamic, GET(), AUTH_FILE, SETTINGS_FILE (+65 more)
+Cohesion: 0.06
+Nodes (39): DELETE(), dynamic, Params, PUT(), dynamic, GET(), AuthBoot, BOOT_KEY (+31 more)
 
 ### Community 53 - "createPluginHost"
-Cohesion: 0.11
-Nodes (53): compareCommunityVersions(), compatibleCommunityRelease(), verifyCommunityUpdate(), createPluginHost(), activate(), applyPendingUpdate(), settle(), attestedUpdate() (+45 more)
+Cohesion: 0.09
+Nodes (65): compareCommunityVersions(), compatibleCommunityRelease(), verifyCommunityUpdate(), createPluginHost(), activate(), cleanup(), requireLive(), agentContributions() (+57 more)
 
-### Community 54 - "agent/prompt-segments.ts"
-Cohesion: 0.16
-Nodes (18): dynamic, GET(), DELETE(), dynamic, PUT(), segmentPathFrom(), allSegmentPaths(), effectivePromptSegments() (+10 more)
+### Community 54 - "prompt-overrides.test.ts"
+Cohesion: 0.14
+Nodes (12): overrideFileFor(), PRACTICE_SHARED_FRAGMENTS, PROMPTS_DIR, SAVED_SESSION_EVIDENCE_SEGMENT, FRAGMENT_RE, PromptAgent, PromptSegmentInfo, REAL_PROMPTS_BEFORE (+4 more)
 
 ### Community 55 - "plugin-frontend.test.tsx"
-Cohesion: 0.05
-Nodes (11): bindPluginContentScope(), bindBadgeFormatter(), pluginAssetUrl(), ownedEditorMount(), PluginHost, pluginViewPath(), validateSettingsSchema(), PluginPageActionContext (+3 more)
+Cohesion: 0.09
+Nodes (9): bindPluginContentScope(), bindBadgeFormatter(), ownedEditorMount(), PluginHost, validateSettingsSchema(), PluginContent(), PluginPageActionContext, PluginPageWindowRegistration (+1 more)
 
 ### Community 56 - "file-access.test.ts"
-Cohesion: 0.05
-Nodes (71): comparisonPath(), currentPolicy(), FileAccessPolicy, fileAccessPolicy(), guardSourcePath(), isWithin(), OPEN_POLICY, realSourcePath() (+63 more)
+Cohesion: 0.04
+Nodes (70): comparisonPath(), currentPolicy(), FileAccessPolicy, fileAccessPolicy(), guardSourcePath(), isWithin(), OPEN_POLICY, realSourcePath() (+62 more)
 
-### Community 57 - "@earendil-works/pi-agent-core"
-Cohesion: 0.03
-Nodes (98): @earendil-works/pi-agent-core, pluginProblemTools(), ResearcherAgent, ResearcherRunOptions, runResearcherAgent(), runSubmitAgent(), concludeResult(), ImageFileResult (+90 more)
+### Community 57 - "tools.ts"
+Cohesion: 0.06
+Nodes (50): bareQuestionTools(), concludeResult(), ImageFileResult, invalidInputResult(), isImageResult(), questionResult(), runWithAbortGuard(), serverExecute() (+42 more)
 
 ### Community 58 - "question-layout.test.ts"
 Cohesion: 0.14
 Nodes (14): ColumnSpec, curveHeight(), curveWidths(), heightCurve(), fill(), column(), solveColumns(), spec() (+6 more)
 
 ### Community 59 - "plugin-transport.ts"
-Cohesion: 0.13
-Nodes (12): isPluginHostError(), createPluginTransport(), catalog(), guarded(), InputError, json(), objectBody(), PluginTransportHost (+4 more)
+Cohesion: 0.14
+Nodes (9): createPluginTransport(), catalog(), guarded(), InputError, json(), objectBody(), PluginTransportHost, fixture() (+1 more)
 
 ### Community 60 - "session-find.tsx"
-Cohesion: 0.09
-Nodes (32): clearSessionFindHighlights(), BLOCK_DISPLAYS, DisplayCharacter, displayedRoot(), DisplayRun, displayRuns(), append(), flush() (+24 more)
+Cohesion: 0.13
+Nodes (25): hasLegacyInteractionForeground(), clearSessionFindHighlights(), BLOCK_DISPLAYS, DisplayCharacter, DisplayRun, EXCLUDED, sameSessionRange(), sessionFindRanges() (+17 more)
 
-### Community 61 - "fixture"
-Cohesion: 0.17
-Nodes (3): fixture(), FixtureFileReader, ThinkingCapture
+### Community 61 - "chat-dev-render.test.tsx"
+Cohesion: 0.07
+Nodes (33): AbortState, ActivityBlob, ActivityContext, ActivityFeed, ActivityProvider(), ActivitySection(), EMPTY_FEED, FeedExtraction (+25 more)
 
 ### Community 62 - "plugin-submissions.ts"
-Cohesion: 0.07
-Nodes (45): builtinAnswer(), comparePluginSubmissionInterceptors(), content(), freeze(), imageList(), imageMimeTypes, Immutable, ImmutableJson (+37 more)
+Cohesion: 0.09
+Nodes (33): builtinAnswer(), comparePluginSubmissionInterceptors(), content(), freeze(), imageList(), imageMimeTypes, Immutable, ImmutableJson (+25 more)
 
 ### Community 63 - "createRightPanelState"
-Cohesion: 0.08
-Nodes (35): createRightPanelState(), activeFor(), anchoredToPanel(), belongs(), attach(), beginMotion(), expire(), stopTracking() (+27 more)
+Cohesion: 0.09
+Nodes (28): createRightPanelState(), anchoredToPanel(), belongs(), attach(), beginMotion(), expire(), stopTracking(), canPresentPin() (+20 more)
 
-### Community 64 - "session-core.ts"
-Cohesion: 0.05
-Nodes (18): absorbed(), delay(), NativeQuestionDraft, PluginProblemAvailability, PluginQuestionAvailability, sameDetails(), SessionModelDeps, SessionModelOptions (+10 more)
+### Community 64 - "observability.ts"
+Cohesion: 0.08
+Nodes (19): POST(), dynamic, GET(), PluginWorkerActivityMetadata, ExtractionPhase, StartChatExtractionResult, ActivityExtraction, activityFeed() (+11 more)
 
 ### Community 65 - "custom-provider.ts"
-Cohesion: 0.06
-Nodes (62): DELETE, dynamic, GET, PATCH, POST, configureProviderSource(), CUSTOM_PROVIDER, CustomAuthBinding (+54 more)
+Cohesion: 0.07
+Nodes (53): DELETE, dynamic, GET, PATCH, POST, configureProviderSource(), authEnvRecord(), CUSTOM_PROVIDER (+45 more)
 
 ### Community 66 - "http.ts"
-Cohesion: 0.15
-Nodes (17): DELETE(), dynamic, POST(), dynamic, GET(), DICTATION_MODELS_DIR, GLOBAL_KEY, headers (+9 more)
+Cohesion: 0.05
+Nodes (50): DELETE(), dynamic, POST(), dynamic, GET(), DICTATION_MODELS_DIR, LOCAL_STT_MAX_BYTES, LOCAL_STT_MAX_SECONDS (+42 more)
 
 ### Community 67 - "build-plugin-authoring.mjs"
 Cohesion: 0.09
@@ -756,65 +754,65 @@ Nodes (26): AUTHORING_DOCS, AUTHORING_EXAMPLES, AUTHORING_PROJECTS, AUTHORING_ZI
 Cohesion: 0.12
 Nodes (34): canParseTex(), ContentSpan, decodeEscapedCodeFence(), escaped(), escapedFenceRanges(), protect(), knownCommands, knownTexCommand() (+26 more)
 
-### Community 69 - "pdf-figure-annotation.test.tsx"
+### Community 69 - "ports.ts"
 Cohesion: 0.06
-Nodes (26): PdfCrop, renderOpenPdfPage(), VisualMakerInput, LearnerImage, checkPdfFile(), checkPdfPage(), CropBox, cropFraction() (+18 more)
+Nodes (34): GET(), checkPdfPath(), DemoInput, demoInputSchema, dispatch(), JobToolContext, PdfInput, pdfInputSchema (+26 more)
 
 ### Community 70 - "drawing-pad/package.json"
 Cohesion: 0.09
 Nodes (27): dependencies, html-to-image@1.11.13, devDependencies, esbuild@0.28.2, learnharness-plugin-api@file:.sdk, puppeteer-core@25.16.0, tsx@4.23.12, @types/node@24.13.3 (+19 more)
 
 ### Community 71 - "coding-questions/tests/contract.test.ts"
-Cohesion: 0.10
-Nodes (20): activate(), definition, instructions, isReady(), practiceInstructions, problemDefinition, readTests(), capture() (+12 more)
+Cohesion: 0.16
+Nodes (13): activate(), CodingQuestionPayload, definition, instructions, isReady(), practiceInstructions, problemDefinition, readTests() (+5 more)
 
 ### Community 72 - "browser-fixture.mjs"
-Cohesion: 0.05
-Nodes (38): ack(), attempts, bindPage(), calls, cleanup, clone(), controller, ctx (+30 more)
+Cohesion: 0.04
+Nodes (41): ack(), attempts, bindPage(), calls, cleanup, clone(), controller, ctx (+33 more)
 
 ### Community 73 - "community-plugin-catalog.test.ts"
-Cohesion: 0.07
-Nodes (44): COMMUNITY_FEED_URL, COMMUNITY_README_IMAGE_COUNT, COMMUNITY_README_IMAGE_LIMIT, COMMUNITY_README_LIMIT, COMMUNITY_README_MARKDOWN_LIMIT, CommunityFeed, CommunityListing, CommunityOffer (+36 more)
+Cohesion: 0.05
+Nodes (66): PluginReadme(), args, artifacts, bytes, config, contract, generated(), mapImport() (+58 more)
 
 ### Community 74 - "server/model-catalog.ts"
 Cohesion: 0.07
-Nodes (60): PUT(), GET(), headers, POST(), AnySectionParser, dynamic, PUT(), antigravityModel() (+52 more)
+Nodes (52): PUT(), GET(), headers, POST(), PUT(), antigravityModel(), antigravityModels(), piModels() (+44 more)
 
 ### Community 75 - "notes-import.test.tsx"
-Cohesion: 0.09
-Nodes (25): NotesImportResult, parseNotesImportResults(), postNotesImport(), createNotesImportQueue(), ordered(), publish(), pump(), send() (+17 more)
+Cohesion: 0.06
+Nodes (35): dynamic, ImportResult, NotesFile, PDF_MAGIC, POST(), readNotesFile(), parseNotesImportResults(), postNotesImport() (+27 more)
 
 ### Community 76 - "PluginUi"
 Cohesion: 0.06
-Nodes (3): PluginUi, mountChoiceEditor(), selected()
+Nodes (3): PluginUi, PluginUiContent, Fixture
 
 ### Community 77 - "plugin-host.ts"
-Cohesion: 0.08
-Nodes (37): NativePluginProblemContribution, NativePluginProblemDefinition, PluginAgentKind, PluginBackendModule, PluginInstructions, PluginTools, CatalogRecovery, CatalogRollbackError (+29 more)
+Cohesion: 0.10
+Nodes (32): PluginAgentKind, PluginBackendModule, PluginTools, CatalogRecovery, CatalogRollbackError, catalogTreeDigest(), visit(), cleanStage() (+24 more)
 
 ### Community 78 - "render-plan-block.test.tsx"
-Cohesion: 0.09
-Nodes (24): blockLayout(), edgeLine, edgePathD(), faceNormal(), GAP_X, GAP_Y, HEAD_H, HEAD_W (+16 more)
+Cohesion: 0.06
+Nodes (36): blockLayout(), chartMeasure, edgeLine, edgePathD(), faceNormal(), GAP_X, GAP_Y, HEAD_H (+28 more)
 
 ### Community 79 - "stores.ts"
-Cohesion: 0.05
-Nodes (63): dynamic, GET(), DELETE(), DELETE(), dynamic, DELETE(), dynamic, POST() (+55 more)
+Cohesion: 0.08
+Nodes (44): DELETE(), DELETE(), dynamic, DELETE(), dynamic, POST(), dynamic, GET() (+36 more)
 
 ### Community 80 - "svg.ts"
 Cohesion: 0.11
 Nodes (20): NEUTRALS, prepareInk(), inherited(), TIKZ_BLUE, Language, checkReferenceBudget(), size(), CSS_TRANSFORM (+12 more)
 
 ### Community 81 - "main.cjs"
-Cohesion: 0.08
-Nodes (46): normalizeAppearance(), readAppearance(), attachChatGPTChild(), attachContextMenu(), contextMenuTemplate(), http, https, waitForDevServer() (+38 more)
+Cohesion: 0.10
+Nodes (41): attachChatGPTChild(), attachContextMenu(), contextMenuTemplate(), { app, BrowserWindow, Menu, ipcMain, nativeTheme, session, shell, dialog, screen }, appearance, applyZoom(), AUTH_FILE(), automaticUpdatesEnabled() (+33 more)
 
 ### Community 82 - "claude-code-stream.test.ts"
 Cohesion: 0.06
-Nodes (40): createClaudeCodeProvider(), createCollection(), abandonedAttempt(), admittedClaude(), assertCleanedUp(), bareToolUse(), callTool(), collectEvents() (+32 more)
+Nodes (40): ClaudeCodeError, CliNotFound, NotSignedIn, abandonedAttempt(), assertCleanedUp(), bareToolUse(), callTool(), collectEvents() (+32 more)
 
 ### Community 83 - "source-folder-tree.tsx"
-Cohesion: 0.14
-Nodes (27): ChainSort, ChainTableBody(), Expander(), RowCheckbox(), Content(), renderRows(), classes(), Layout (+19 more)
+Cohesion: 0.09
+Nodes (50): POST(), ChainSort, ChainSortCol, ChainTableBody(), ClusterGroup, Expander(), RowCheckbox(), Content() (+42 more)
 
 ### Community 84 - "gallery.ts"
 Cohesion: 0.13
@@ -825,28 +823,28 @@ Cohesion: 0.04
 Nodes (44): AllNewControlsHaveFocus, AnsweredChoicesOnlyPresent, Assert, BackgroundIsAnOptionalProperty, BackgroundUpdatesStayPublic, BadgeColorIsOptional, BadgeHasOnlyTextAndColor, BadgeTextStaysRequired (+36 more)
 
 ### Community 86 - "graph.test.ts"
-Cohesion: 0.07
-Nodes (34): dynamic, GET(), DELETE(), dynamic, GET(), LEDGER_FILES, POSITIONS_FILE, CURRENT_GRAPH_FORMAT_VERSION (+26 more)
+Cohesion: 0.11
+Nodes (20): DELETE(), CURRENT_GRAPH_FORMAT_VERSION, deleteGraphNode(), answer(), askPart(), assistant(), backups, buildTwoSessionScenario() (+12 more)
 
-### Community 87 - "demo-panel.test.tsx"
-Cohesion: 0.09
-Nodes (24): DemoTranscriptRow, noIntents, noSavedDemos(), useRestoredDemoPanels(), adoptedAssistantMounts, assistantMount(), hasUnchangedTranscriptPrefix(), isPlayableDemoSteer() (+16 more)
+### Community 87 - "interaction-layers.tsx"
+Cohesion: 0.02
+Nodes (167): AnchoredPopover(), hasCover(), hasOrigin(), originAvailable(), track(), coveredByHost(), originRetired(), Anchor (+159 more)
 
 ### Community 88 - "worker-request-admission.test.ts"
 Cohesion: 0.06
-Nodes (28): acquire(), acquireNativeWorkerRequest(), configureWorkerRequestAdmission(), continuationGlobal, CONTINUATIONS_KEY, drain(), Pool, pool() (+20 more)
+Nodes (31): acquire(), configureWorkerRequestAdmission(), Continuation, continuationGlobal, CONTINUATIONS_KEY, drain(), offerWorkerContinuation(), Pool (+23 more)
 
 ### Community 89 - "smoke-session-scroll.mjs"
 Cohesion: 0.10
 Nodes (17): checkMicPaint(), checkNarrowComposer(), closeTo(), geometry(), menus(), openPanel(), paneState(), recording() (+9 more)
 
 ### Community 90 - "tool-bridge.ts"
-Cohesion: 0.07
-Nodes (23): @modelcontextprotocol/sdk@1.32.1, @modelcontextprotocol/sdk, BRIDGE_SERVER_NAME, BridgeCallbacks, closeHttpServer(), createHttpServer(), createMcpServer(), createToolBridge() (+15 more)
+Cohesion: 0.11
+Nodes (15): BridgeCallbacks, closeHttpServer(), createHttpServer(), createMcpServer(), createToolBridge(), isAuthorized(), listen(), MCP_IDENTITY_ERROR (+7 more)
 
 ### Community 91 - "coding-questions/src/editor.ts"
-Cohesion: 0.06
-Nodes (39): @codemirror/language@6.13.1, CodingPayload, CodingQuestionPayload, normalizeLineEndings(), PROBLEM_TYPE_ID, QUESTION_TYPE_ID, supportedLanguages, supportsSyntaxDiagnostics() (+31 more)
+Cohesion: 0.09
+Nodes (19): @codemirror/language@6.13.1, CodingPayload, normalizeLineEndings(), supportedLanguages, supportsSyntaxDiagnostics(), syntaxDiagnostics(), syntaxDiagnosticsExtension(), CodeEditorProps (+11 more)
 
 ### Community 92 - "frontend.test.cjs"
 Cohesion: 0.06
@@ -857,15 +855,15 @@ Cohesion: 0.09
 Nodes (39): checkVersion(), DraftSelection, ExpectedAssets, expectedAssets(), fail(), Failures, FeedExpectation, feedExpectations() (+31 more)
 
 ### Community 94 - "store/settings.ts"
-Cohesion: 0.10
-Nodes (31): dynamic, POST(), createDictationLanguageStore(), confirmRecordingConfig(), getConfig(), loadConfig(), publish(), savePatch() (+23 more)
+Cohesion: 0.06
+Nodes (46): dynamic, POST(), createDictationLanguageStore(), confirmRecordingConfig(), getConfig(), loadConfig(), publish(), savePatch() (+38 more)
 
 ### Community 95 - "server/index.ts"
 Cohesion: 0.03
-Nodes (83): GET(), GET(), slugify(), GET(), POST(), dynamic, runtime, dynamic (+75 more)
+Nodes (90): GET(), dynamic, GET(), dynamic, runtime, dynamic, runtime, dynamic (+82 more)
 
 ### Community 96 - "remote-model-catalog.ts"
-Cohesion: 0.07
+Cohesion: 0.06
 Nodes (40): register(), setModelCatalogOverlay(), ModelCatalogRefreshOutcome, anthropicCompat, bedrockCompat, builtins, byteLimit, cacheKeyMode (+32 more)
 
 ### Community 97 - "coding-questions/tests/native.mjs"
@@ -873,60 +871,60 @@ Cohesion: 0.06
 Nodes (40): assertAnsweredTests(), assertAnsweredThinking(), assertCompositionGuard(), assertHealthyFrame(), assertKeyboardRecovery(), auth, built, checkout (+32 more)
 
 ### Community 98 - "strokes.ts"
-Cohesion: 0.10
-Nodes (29): inView(), bounds, erase(), eraserBounds(), extendsLast(), ids, inkSignature(), liveBounds() (+21 more)
+Cohesion: 0.08
+Nodes (44): abortable(), frame(), captureBackground(), exportSheet(), hasVisibleInk(), loadEmbeddedFonts(), waitForReference(), cloneStyleProperties() (+36 more)
 
 ### Community 99 - "activate"
-Cohesion: 0.13
-Nodes (20): activate(), activeInk(), applySettings(), close(), closeOpening(), dispose(), editingPad(), livePagePad() (+12 more)
+Cohesion: 0.11
+Nodes (23): activate(), activeInk(), applySettings(), close(), closeOpening(), dispose(), editingPad(), livePagePad() (+15 more)
 
 ### Community 100 - "claude-code/installation.ts"
 Cohesion: 0.09
-Nodes (31): GET(), BinaryLookup, getClaudeBinary(), getClaudeBinaryCandidates(), getClaudeLookup(), getPosixSearchSpec(), getWindowsSearchSpec(), isExecutableFile() (+23 more)
+Nodes (32): GET(), ReadAntigravityVersion, readAntigravityVersion(), BinaryLookup, getClaudeBinary(), getClaudeBinaryCandidates(), getClaudeLookup(), getPosixSearchSpec() (+24 more)
 
 ### Community 101 - "citations.ts"
-Cohesion: 0.10
-Nodes (30): CitationEditTarget, CitationInsertedRange, INSERT_CITATION_EVENT, SidePassage, CITATION_CONTEXT_LENGTH, CITATION_LABEL, CITATION_MAX_TEXT_LENGTH, citationLabel() (+22 more)
+Cohesion: 0.14
+Nodes (17): CITATION_CONTEXT_LENGTH, CITATION_LABEL, CITATION_MAX_COMMENT_LENGTH, CITATION_MAX_TEXT_LENGTH, CitationOccurrence, createTextSelector(), encodePart(), escapeJson() (+9 more)
 
 ### Community 102 - "graph-canvas.ts"
 Cohesion: 0.06
-Nodes (26): Pt, applyClusterLabels(), ArrowGeom, arrowGeometry(), boxBlurRound(), CanvasCluster, CanvasColors, CanvasEdge (+18 more)
+Nodes (42): clusterHue(), Pt, applyClusterLabels(), ArrowGeom, arrowGeometry(), boxBlurRound(), CanvasCluster, CanvasColors (+34 more)
 
 ### Community 103 - "graph-view.tsx"
-Cohesion: 0.11
-Nodes (34): DepthAnchorMode, ARROW_LENGTH_LADDER, CHARGE_RANGE, clamp(), clampToLadder(), CLUSTER_LABEL_SIZE_LADDER, CLUSTER_PULL_RANGE, DEFAULT_REGION_TUNING (+26 more)
+Cohesion: 0.12
+Nodes (42): GraphChromeRow(), GraphSettingsControl(), RenderSettings, sizeDisplay(), ARROW_LENGTH_LADDER, CHARGE_RANGE, clamp(), clampToLadder() (+34 more)
 
 ### Community 104 - "learner-image.ts"
-Cohesion: 0.06
-Nodes (53): @silvia-odwyer/photon-node@0.3.4, @silvia-odwyer/photon-node, convertImageBytesToPng(), encodePng(), applyExifOrientation(), findJpegTiffOffset(), findWebpTiffOffset(), getExifOrientation() (+45 more)
+Cohesion: 0.10
+Nodes (30): convertImageBytesToPng(), encodePng(), applyExifOrientation(), findJpegTiffOffset(), findWebpTiffOffset(), getExifOrientation(), hasExifHeader(), readOrientationFromTiff() (+22 more)
 
 ### Community 105 - "server/search.ts"
-Cohesion: 0.08
-Nodes (28): dynamic, GET(), formatConnectFailures(), formatTokenGrantError(), GET(), NETWORK_CODES, SearchHit, SearchStatus (+20 more)
+Cohesion: 0.10
+Nodes (25): dynamic, GET(), isSearchEngineId(), SEARCH_ENGINES, SearchEngineId, SearchStatus, braveProvider(), deepseekAbortError() (+17 more)
 
 ### Community 106 - "createInteractionLayers"
 Cohesion: 0.14
 Nodes (25): createInteractionLayers(), activeModal(), belongsTo(), changed(), closestPanel(), elementEligible(), eligible(), emit() (+17 more)
 
-### Community 107 - "jobs.test.ts"
+### Community 107 - "background-capture.ts"
 Cohesion: 0.10
-Nodes (19): SteerInput, abortableFactory(), createdChats, createdJobs, fakeDeliver(), fauxEngine(), hangingModel(), JOBS_DIR (+11 more)
+Nodes (19): BackgroundCapture, backgroundCaptureEnabled(), captureGlobal, CaptureModel, createBackgroundCapture(), modelIdentity(), write(), describeError() (+11 more)
 
 ### Community 108 - "NoteDocument"
-Cohesion: 0.23
-Nodes (6): appendParagraph(), message(), NoteDocument, write(), read(), NoteStorage
+Cohesion: 0.26
+Nodes (5): appendParagraph(), message(), NoteDocument, write(), read()
 
 ### Community 109 - "highlighting.test.ts"
 Cohesion: 0.16
 Nodes (9): codeHighlighting(), request(), schedule(), CodeSource, keyOf(), noColors, deferredHost(), edited (+1 more)
 
 ### Community 110 - "chatgpt-bridge.ts"
-Cohesion: 0.06
-Nodes (64): backgroundCaptureDir, capturePreparedBackgroundPayload(), acceptStatus(), bridge(), BridgeState, chatGPTAbortController(), chatGPTBackgroundAllowed(), chatGPTConnected() (+56 more)
+Cohesion: 0.07
+Nodes (54): capturePreparedBackgroundPayload(), acceptStatus(), bridge(), BridgeState, chatGPTAbortController(), chatGPTBackgroundAllowed(), chatGPTConnected(), chatGPTDenial() (+46 more)
 
 ### Community 111 - "session-evidence.ts"
-Cohesion: 0.13
-Nodes (25): SEND_TO_USER_TOOL, OptionOrder, Assistant, Choice, EvidenceKind, GrepField, GrepRow, nativeShape() (+17 more)
+Cohesion: 0.04
+Nodes (84): GET(), slugify(), closesEarlierEmphasis(), endsWithGap(), gapBlanksHandlers(), parseMarkdown(), validAnnotatedResult(), citationsToReadableText() (+76 more)
 
 ### Community 112 - "smoke-file-paths.mjs"
 Cohesion: 0.06
@@ -934,35 +932,35 @@ Nodes (20): blocked, browsers, checks, children, consoleErrors, coverageFailures
 
 ### Community 113 - "sheet.ts"
 Cohesion: 0.08
-Nodes (17): OpenPad, PagePad, Reference, DEFAULT_DARK_INK_COLOR, DEFAULT_IMAGE_SCALE, MountedSheet, Capture, Draft (+9 more)
+Nodes (15): Reference, referenceFor(), DEFAULT_DARK_INK_COLOR, DEFAULT_IMAGE_SCALE, Capture, Draft, PublishReason, Tool (+7 more)
 
 ### Community 114 - "mcp-server.ts"
-Cohesion: 0.06
-Nodes (41): LiveAcpChatSession, AcpClient, wait(), ACP_MCP_SERVER_NAME, AcpMcpServerConfig, createDirectMcpServer(), endTurn(), failSetup() (+33 more)
+Cohesion: 0.11
+Nodes (36): ACP_MCP_SERVER_NAME, AcpMcpServerConfig, createDirectMcpServer(), endTurn(), failSetup(), handleRequest(), handleRpc(), callError() (+28 more)
 
-### Community 115 - "agent/plugin-agents.ts"
-Cohesion: 0.04
-Nodes (66): AcpPendingExternalInput, canonicalHistory(), clone(), createPluginAgentService(), accept(), accepted(), assertCurrentRecord(), cancel() (+58 more)
+### Community 115 - "createPluginAgentService"
+Cohesion: 0.12
+Nodes (30): canonicalHistory(), clone(), createPluginAgentService(), accept(), accepted(), assertCurrentRecord(), cancel(), clearResume() (+22 more)
 
 ### Community 116 - "engine.ts"
 Cohesion: 0.15
 Nodes (25): absPathForRel(), buildFilesShaMap(), deleteLocalFileAndPrune(), extractChatId(), INCLUDED_TOP_LEVEL_DIRS, isGraphJsonlPath(), isLocalSameAsState(), parseRepoMetadata() (+17 more)
 
-### Community 117 - "PluginHostError"
-Cohesion: 0.16
-Nodes (14): createPluginProblemParameters(), createPluginQuestionParameters(), cleanup(), requireLive(), agentContributions(), assertOpen(), requireCurrent(), get() (+6 more)
+### Community 117 - "core/plugin-problems.ts"
+Cohesion: 0.07
+Nodes (40): isPluginProblemPoseAcknowledgment(), NativePluginProblemContribution, pluginProblemTools(), problemResult(), admitPracticeProblem(), PluginProblemSubmissionInput, createPluginProblemParameters(), failed() (+32 more)
 
 ### Community 118 - "graph.py"
-Cohesion: 0.11
-Nodes (22): data_root(), DataError, read_json(), _reject_constant(), safe_path(), birth_session(), load_graph(), load_metadata() (+14 more)
+Cohesion: 0.10
+Nodes (23): add_common_arguments(), data_root(), DataError, read_json(), _reject_constant(), safe_path(), birth_session(), load_graph() (+15 more)
 
 ### Community 119 - "catalog.ts"
-Cohesion: 0.07
-Nodes (52): AcpRequestOptions, BinaryLookup, getAntigravityBinary(), getPosixSearchSpec(), getWindowsSearchSpec(), isExecutableFile(), resolveAntigravityBinary(), SearchSpec (+44 more)
+Cohesion: 0.16
+Nodes (26): AcpRequestOptions, ADMISSION_KEY, AntigravityCatalogRetirementError, CATALOG_KEY, catalogGlobal, modelFromAntigravityOffer(), probeAntigravityModels(), RunCatalogCli (+18 more)
 
 ### Community 120 - "ClaudeProcess"
-Cohesion: 0.17
-Nodes (7): addLiveProcess(), LiveProcess, removeLiveProcess(), conversationForReuse(), ClaudeProcess, PendingToolCall, ToolBridge
+Cohesion: 0.15
+Nodes (7): ContextWindowProbe, addLiveProcess(), removeLiveProcess(), conversationForReuse(), ClaudeProcess, PendingToolCall, setup()
 
 ### Community 121 - "community-catalog-v0.8.0/community-catalog.ts"
 Cohesion: 0.08
@@ -977,16 +975,16 @@ Cohesion: 0.07
 Nodes (23): registerCalculator(), FAMILY_IDS, activate(), missingCapabilities(), REQUIRED_UI_METHODS, openSurfaceDemo(), registerPanelDemos(), ShowcasePanels (+15 more)
 
 ### Community 124 - "PluginFrontendContext"
-Cohesion: 0.08
-Nodes (5): PluginFrontendContext, fixture(), info, result, tick()
+Cohesion: 0.06
+Nodes (9): PluginFrontendContext, fixture(), info, result, tick(), importModule(), messages, occurrence (+1 more)
 
 ### Community 125 - "sessions.py"
 Cohesion: 0.13
-Nodes (19): add_common_arguments(), configure_utf8_stdio(), read_chat(), _answer_snapshot(), _blocks(), _call_statuses(), _covered(), _fields() (+11 more)
+Nodes (19): configure_utf8_stdio(), print_json(), read_chat(), _answer_snapshot(), _blocks(), _call_statuses(), _covered(), _fields() (+11 more)
 
 ### Community 126 - "selection-text.ts"
 Cohesion: 0.07
-Nodes (45): checkInlineBoundaries(), visit(), coalesceProseRuns(), visit(), selectedHtml(), clone(), selectedHtmlToMarkdown(), selectionToMarkdown() (+37 more)
+Nodes (46): checkInlineBoundaries(), visit(), coalesceProseRuns(), visit(), selectedHtml(), clone(), selectedHtmlToMarkdown(), selectionToMarkdown() (+38 more)
 
 ### Community 127 - "session-notes/package.json"
 Cohesion: 0.08
@@ -997,28 +995,28 @@ Cohesion: 0.15
 Nodes (34): activate(), applyOutcome(), change(), counts(), createManualCard(), deleteContent(), finishBatch(), finishSourceCleanup() (+26 more)
 
 ### Community 129 - "stream.ts"
-Cohesion: 0.08
-Nodes (29): ClaudeCodeError, CliNotFound, NotSignedIn, getLiveProcess(), hasSameIds(), LIVE_PROCESS_IDLE_TIMEOUT_MS, liveProcesses, liveProcessIdleTimeoutMs (+21 more)
+Cohesion: 0.11
+Nodes (24): getLiveProcess(), hasSameIds(), LIVE_PROCESS_IDLE_TIMEOUT_MS, LiveProcess, liveProcesses, liveProcessIdleTimeoutMs, configurationForReuse(), ClaudeArgsInput (+16 more)
 
-### Community 130 - "contracts/plan.ts"
-Cohesion: 0.18
-Nodes (12): Endpoint, ParsedPlan, parseEndpoint(), parseMermaidPlan(), PlanParseResult, planInitInput, planTools(), DerivedPlanStatuses (+4 more)
+### Community 130 - "contracts.ts"
+Cohesion: 0.17
+Nodes (16): Endpoint, ParsedPlan, parseEndpoint(), parseMermaidPlan(), PlanParseResult, planInitInput, PlanEdge, PlanNode (+8 more)
 
-### Community 131 - "worker-admission-integration.test.ts"
-Cohesion: 0.06
-Nodes (29): BuilderState, createDemoBuilderTools(), DemoBuilderInput, DemoBuilderOptions, failureSummary(), formatRunResult(), runDemoBuilder(), runDemoInput (+21 more)
+### Community 131 - "demo-builder.ts"
+Cohesion: 0.24
+Nodes (10): BuilderState, createDemoBuilderTools(), DemoBuilderInput, failureSummary(), formatRunResult(), runDemoBuilder(), runDemoInput, summarizeCounts() (+2 more)
 
 ### Community 132 - "scheduler.ts"
 Cohesion: 0.17
 Nodes (21): dynamic, json(), POST(), getMutex(), isSyncInProgress(), runSync(), withSyncMutex(), applyPostPullRefresh() (+13 more)
 
 ### Community 133 - "createChatGPT"
-Cohesion: 0.15
-Nodes (38): allowedAuthEndpoint(), createChatGPT(), accountGroups(), authorized(), cancelLogin(), close(), consent(), credential() (+30 more)
+Cohesion: 0.20
+Nodes (32): createChatGPT(), accountGroups(), authorized(), cancelLogin(), close(), consent(), credential(), denyStorage() (+24 more)
 
-### Community 134 - "handoff.ts"
-Cohesion: 0.11
-Nodes (26): ACP_HANDOFF_MAX_BYTES, acpHistoryTurnStarts(), assistantEntry(), byteCap(), Content, HEADER_BYTES, historyBlocks(), historyContent() (+18 more)
+### Community 134 - "coding-questions/src/main.ts"
+Cohesion: 0.12
+Nodes (21): PROBLEM_TYPE_ID, QUESTION_TYPE_ID, mountDisclosure(), close(), dispose(), toggle(), mountAnswered(), mountAnswerEditor() (+13 more)
 
 ### Community 135 - "GraphTests"
 Cohesion: 0.18
@@ -1026,111 +1024,115 @@ Nodes (5): chain(), GraphTests, node(), point(), snapshot()
 
 ### Community 136 - "native-panel-restoration.test.tsx"
 Cohesion: 0.09
-Nodes (13): NATIVE_PLAN_IDENTITY, blankIntent, current, earlier, messages, nativeIntent, nativeRoot(), planLayout (+5 more)
+Nodes (12): blankIntent, current, earlier, messages, nativeIntent, nativeRoot(), planLayout, planMessages (+4 more)
 
-### Community 137 - "SessionModel"
-Cohesion: 0.11
-Nodes (8): localId(), pendingCallTool(), SessionModel, refused(), settleDelivery(), sseEvents(), StreamReadError, model()
+### Community 137 - "LhMessage"
+Cohesion: 0.03
+Nodes (93): EscAbortTarget, DemoTranscriptRow, capturePluginQuestionDismissal(), confirmPluginQuestionDismissal(), absorbed(), activeMarkdownPartId(), delay(), localId() (+85 more)
 
 ### Community 138 - "dock-height.test.tsx"
 Cohesion: 0.08
-Nodes (22): DOCK_HEIGHT_REGION, dockHeightBudget(), DockHeightElements, DockHeightMeasurements, DockHeightRefs, edges(), MIN_VISIBLE_LINES, minContentHeight() (+14 more)
+Nodes (21): DOCK_HEIGHT_REGION, dockHeightBudget(), DockHeightElements, DockHeightMeasurements, DockHeightRefs, edges(), MIN_VISIBLE_LINES, minContentHeight() (+13 more)
 
 ### Community 139 - "plugin-transcript-entry-actions.test.ts"
-Cohesion: 0.07
-Nodes (16): registerSurfaceBoundary(), PluginTranscriptEntryActionContext, action(), fixture(), list(), plugins(), info(), tick() (+8 more)
+Cohesion: 0.11
+Nodes (9): PluginTranscriptEntryActionContext, action(), eligible, fixture(), page(), row(), get(), info (+1 more)
 
 ### Community 140 - "documents.ts"
-Cohesion: 0.09
-Nodes (22): activate(), ordered(), requireActive(), requireSession(), args(), Context, missing(), readFile() (+14 more)
+Cohesion: 0.10
+Nodes (15): AUTOSAVE_MS, CONFLICT_MESSAGE, createDocuments(), changed(), open(), DocumentState, Listener, Schedule (+7 more)
 
 ### Community 141 - "server/source-organization.ts"
-Cohesion: 0.11
-Nodes (26): ChatKind, SourceOrganizationStore, sourceFileLabel(), applyOrganizationAction(), canMoveFolder(), chainSourceDirectory(), emptySourceOrganization(), folderIsEmpty() (+18 more)
+Cohesion: 0.15
+Nodes (21): ChatKind, SourceOrganizationStore, sourceFileLabel(), applyOrganizationAction(), canMoveFolder(), chainSourceDirectory(), emptySourceOrganization(), folderIsEmpty() (+13 more)
 
-### Community 142 - "render-update-settings.test.tsx"
-Cohesion: 0.14
-Nodes (14): APP_VERSION, AUTO_UPDATE_HINT, MANUAL_UPDATE_HINT, UpdateSettings(), UpdateState, updateStatusText(), useUpdateState(), UpdateBanner() (+6 more)
+### Community 142 - "core/index.ts"
+Cohesion: 0.02
+Nodes (192): MENU_CLOSE_EVENT, MENU_OPEN_EVENT, loadIcon(), PluginIcon(), PluginIdentityIcon(), CatalogOperation, PluginSettingsRows(), SchemaRow() (+184 more)
 
 ### Community 143 - "code-highlighting.ts"
-Cohesion: 0.10
-Nodes (22): afterPaint(), aliases, codeRuntime, exceedsSourceBudget(), getRuntime(), GrammarLoad, highlightPluginCode(), Language (+14 more)
+Cohesion: 0.09
+Nodes (26): afterPaint(), aliases, codeRuntime, exceedsSourceBudget(), getRuntime(), GrammarLoad, highlightPluginCode(), Language (+18 more)
 
 ### Community 144 - "mountSheet"
-Cohesion: 0.17
-Nodes (30): mountSheet(), applyScheduledInk(), cancelInk(), canClear(), canUndo(), canUseEditingShortcuts(), changed(), commitHistory() (+22 more)
+Cohesion: 0.16
+Nodes (31): mountSheet(), applyScheduledInk(), cancelInk(), canClear(), canUndo(), canUseEditingShortcuts(), changed(), commitHistory() (+23 more)
 
 ### Community 145 - "markdown.ts"
 Cohesion: 0.10
 Nodes (26): CaretText, codeLines(), codeRows(), completeFence(), contextual, delimiters(), dependsOnContext(), EditableLine (+18 more)
 
-### Community 146 - "plan-chip-toggle.test.tsx"
-Cohesion: 0.12
-Nodes (12): PlanBlockData, derivePlanStatusesLh(), PlanNodeStatus, emittedPlanBlockCalls(), PlanBlockPart, planBlocksFor(), snapshot(), projectAfter() (+4 more)
+### Community 146 - "native-messages.ts"
+Cohesion: 0.02
+Nodes (106): statusOf(), statusOf(), expandCitationsForModel(), ANTIGRAVITY_POSE_METADATA_UNAVAILABLE, ANTIGRAVITY_POSE_UNSYNCHRONIZED, ANTIGRAVITY_TOOL_REQUEST_UNANSWERED, ChatSummary, CONCLUDE_ACK_TEXT (+98 more)
 
-### Community 147 - "core/plugins.ts"
-Cohesion: 0.03
-Nodes (93): RunAcpBinary, PluginAgentServiceDeps, abortable(), acceptedOptions(), clone(), createPluginWorkerService(), commit(), execute() (+85 more)
+### Community 147 - "agent/plugin-workers.ts"
+Cohesion: 0.05
+Nodes (47): PluginAgentServiceDeps, abortable(), acceptedOptions(), clone(), createPluginWorkerService(), commit(), execute(), active() (+39 more)
 
 ### Community 148 - "fixture"
 Cohesion: 0.08
-Nodes (11): automaticClock(), backend(), build(), fixture(), newHost(), request(), flushUpdates(), manifest() (+3 more)
+Nodes (12): communityReadmeAsset(), automaticClock(), backend(), build(), fixture(), newHost(), request(), flushUpdates() (+4 more)
 
 ### Community 149 - "plugin-document-integration.test.ts"
-Cohesion: 0.11
-Nodes (14): createPluginDocumentConverter(), MAX_DOCUMENT_BODY_BYTES, createPluginDocumentRoute(), refusal(), unsupported(), files(), fixture(), tick() (+6 more)
+Cohesion: 0.10
+Nodes (15): config, proxy(), createPluginDocumentConverter(), createPluginDocumentRoute(), refusal(), unsupported(), files(), fixture() (+7 more)
 
 ### Community 150 - "GraphCanvasRenderer"
-Cohesion: 0.14
-Nodes (3): fitTransform(), GraphCanvasRenderer, pickNearest()
+Cohesion: 0.13
+Nodes (5): fitTransform(), GraphCanvasRenderer, GraphRenderSettings, PhysicsTuning, RegionTuning
 
 ### Community 151 - "session-folders.ts"
-Cohesion: 0.07
-Nodes (37): childrenOf(), renderLevel(), graphVisibleIds(), isNodeVisible(), pickFont(), composeFontFamily(), CURATED_FALLBACK_FONTS, DEFAULT_READING_FONT (+29 more)
+Cohesion: 0.12
+Nodes (17): childrenOf(), renderLevel(), graphVisibleIds(), isNodeVisible(), collator, folderAndDescendants(), graphFolderCheck(), graphFolderIds() (+9 more)
 
-### Community 152 - "subscription-connections.tsx"
-Cohesion: 0.17
-Nodes (18): ChatGPTConnection(), ConnectionDialog(), ConnectionFooter(), ConnectionRow(), useNativeSubscriptionBridge(), Context, emptySubscriptionStatus(), NativeSubscriptionConnection() (+10 more)
+### Community 152 - "createExtractionPipeline"
+Cohesion: 0.16
+Nodes (30): POST(), callUsage(), createExtractionPipeline(), aggregateJobs(), audit(), chunkNotes(), clearChatRunningEntries(), executeChatBatches() (+22 more)
 
-### Community 153 - "smoke-desktop-ui-preferences.mjs"
-Cohesion: 0.08
-Nodes (21): comments(), createPluginApiReference(), declarationKind(), guides, members(), visit(), printer, sdkFiles() (+13 more)
+### Community 153 - "build-plugin-api-reference.mjs"
+Cohesion: 0.19
+Nodes (11): comments(), createPluginApiReference(), declarationKind(), guides, members(), visit(), printer, sdkFiles() (+3 more)
 
 ### Community 154 - "web-subscriptions.ts"
-Cohesion: 0.08
-Nodes (30): dynamic, GET, POST, runtime, dynamic, GET, POST, runtime (+22 more)
+Cohesion: 0.14
+Nodes (19): dynamic, GET, POST, runtime, dynamic, GET, POST, runtime (+11 more)
 
 ### Community 155 - "standalone"
-Cohesion: 0.15
-Nodes (13): run, os, platform, standalone, include, shell, defaults, name (+5 more)
+Cohesion: 0.08
+Nodes (29): run, ELECTRON_RUN_AS_NODE, NODE_ENV, os, platform, jobs, quality, standalone (+21 more)
 
 ### Community 156 - "ClaudeTurn"
-Cohesion: 0.17
-Nodes (5): CliBlock, ClaudeTurn, createOutput(), diagnosticIdentifier(), toolNameFromMcp()
+Cohesion: 0.15
+Nodes (8): CliBlock, ClaudeTurn, createOutput(), diagnosticIdentifier(), formatRefusalMessage(), getAssistantErrorMessage(), isParsableToolInput(), toolNameFromMcp()
 
 ### Community 157 - "smoke-plan-labels.mjs"
 Cohesion: 0.13
 Nodes (28): check(), checkFontInvalidation(), consoleErrors, expectLayout(), failures, FONTS, freePort(), HARD_TITLES (+20 more)
 
 ### Community 158 - "chatgpt-request-cycle.test.ts"
-Cohesion: 0.08
-Nodes (19): chatWithSideResume(), holdChatRename(), reference, scratch, userMessage(), engine, scratch, modelWindows() (+11 more)
+Cohesion: 0.04
+Nodes (29): chatWithSideResume(), holdChatRename(), reference, scratch, userMessage(), engine, scratch, session() (+21 more)
 
-### Community 160 - "context-menu.test.ts"
-Cohesion: 0.07
-Nodes (5): allEdits, { contextMenuTemplate, attachContextMenu }, FakeWebContents, FakeWindow, Item
+### Community 160 - "antigravity-config.ts"
+Cohesion: 0.13
+Nodes (24): BinaryLookup, getAntigravityBinary(), getPosixSearchSpec(), getWindowsSearchSpec(), isExecutableFile(), resolveAntigravityBinary(), SearchSpec, setAntigravityModels() (+16 more)
 
 ### Community 161 - "right-panel-layout.test.ts"
-Cohesion: 0.09
-Nodes (11): a, b, browserStorage(), c, empty, HOME, native, PRACTICE (+3 more)
+Cohesion: 0.08
+Nodes (12): a, b, browserStorage(), c, empty, HOME, native, open() (+4 more)
 
 ### Community 162 - "@earendil-works/pi-ai"
-Cohesion: 0.03
-Nodes (90): @earendil-works/pi-ai, addEventListener(), markRejectedSendToUser(), rejectedSendToUser, rejectedSendToUserReason(), SendToUserRejection, APP_IDENTITY, PiEngine (+82 more)
+Cohesion: 0.02
+Nodes (136): @earendil-works/pi-agent-core, addEventListener(), AcpPendingExternalInput, buildAcpPromptBlocks(), ANTIGRAVITY_API, CLAUDE_CODE_API, createClaudeCodeProvider(), SHARED_MODEL_FIELDS (+128 more)
 
 ### Community 163 - "session-query-fixtures.ts"
-Cohesion: 0.03
-Nodes (79): SessionEvidence, SessionGrepHit, SessionGrepInput, SessionGrepResult, SessionQueryCoverage, SessionQueryResult, asIso(), flag() (+71 more)
+Cohesion: 0.08
+Nodes (23): check, checkStart, conclusion, currentStart, iso(), legacyStart, partial, pending (+15 more)
+
+### Community 164 - "memoryLedgers"
+Cohesion: 0.08
+Nodes (8): flush(), headless, memoryLedgers(), scratch, scripted(), submit(), tick(), until()
 
 ### Community 165 - "createPanelLayoutStore"
 Cohesion: 0.15
@@ -1140,29 +1142,29 @@ Nodes (26): createPanelLayoutStore(), apply(), boundViews(), change(), loaded(),
 Cohesion: 0.09
 Nodes (19): key(), built, builtDigest, catalog, data, digest(), visit(), env (+11 more)
 
-### Community 167 - "graph-view.tsx"
-Cohesion: 0.03
-Nodes (39): ChainTableOverlay(), applySelection(), toggleNodes(), CanvasData, useGraphFolderSelection(), cssColorToHex(), displayCostTotals(), fmtRunCost() (+31 more)
+### Community 167 - "GraphView"
+Cohesion: 0.10
+Nodes (11): useGraphFolderSelection(), cssColorToHex(), GraphEmptyState(), GraphView(), NodeCardText(), observeNodeCardPosition(), renameSessionsPatch(), seedMissingNodePositions() (+3 more)
 
 ### Community 168 - "devDependencies"
-Cohesion: 0.07
-Nodes (31): devDependencies, concurrently@^10.0.5, electron-builder@26.16.1, eslint@^9.39.5, eslint-import-resolver-typescript@^4.4.5, eslint-plugin-import@^2.32.0, @next/eslint-plugin-next@^16.4.6, tailwindcss@^4.3.3 (+23 more)
+Cohesion: 0.06
+Nodes (34): { contextBridge, ipcRenderer, webUtils }, devDependencies, concurrently@^10.0.5, electron@^44.9.3, electron-builder@26.16.1, eslint@^9.39.5, eslint-import-resolver-typescript@^4.4.5, eslint-plugin-import@^2.32.0 (+26 more)
 
 ### Community 169 - "Sheets"
 Cohesion: 0.14
 Nodes (3): Sheets, endsInClear(), fixture()
 
 ### Community 170 - "dictation-engines.ts"
-Cohesion: 0.12
-Nodes (12): batchSession(), completion(), createWarmMinter(), DictationSetupError, mintFreshToken(), SessionEvents, startDictationSession(), WARM_TOKEN_TTL_MS (+4 more)
+Cohesion: 0.08
+Nodes (19): batchSession(), completion(), createWarmMinter(), deepgramSession(), close(), closeStream(), open(), settle() (+11 more)
 
 ### Community 171 - "SessionsTest"
 Cohesion: 0.24
 Nodes (7): assistant(), call(), marker(), record(), result(), SessionsTest, snapshot()
 
-### Community 172 - "selection-markdown.test.ts"
-Cohesion: 0.31
-Nodes (4): closesEarlierEmphasis(), endsWithGap(), gapBlanksHandlers(), parseMarkdown()
+### Community 172 - "run"
+Cohesion: 0.14
+Nodes (28): acpStopReason(), acpUsage(), createAcpFrontendAgent(), context(), drain(), run(), acquire(), append() (+20 more)
 
 ### Community 173 - "rich-code-blocks/package.json"
 Cohesion: 0.09
@@ -1172,57 +1174,61 @@ Nodes (30): dependencies, abcjs@6.7.2, buffer@6.0.3, isomorphic-tikzjax@0.1.1, s
 Cohesion: 0.14
 Nodes (21): afterChar(), beforeChar(), charBoundary(), compile(), createGrep(), scanRows(), excerpt(), fields() (+13 more)
 
-### Community 175 - "model.ts"
-Cohesion: 0.15
-Nodes (14): localSttDeps(), ActiveDownload, createLocalSttModel(), download(), fetchFile(), installed(), run(), DOWNLOAD_CANCELLED (+6 more)
+### Community 175 - "GraphStore"
+Cohesion: 0.13
+Nodes (15): Selection, CoverageEntry, GraphNode, NotesSource, Position, SessionCheckpoint, chainLinesOf(), ChatDeletionStats (+7 more)
 
-### Community 177 - "startup-messages.cjs"
-Cohesion: 0.27
-Nodes (11): fetchFeed(), fs, meetsMinimum(), path, { randomUUID }, selectMessage(), startMessages(), text() (+3 more)
+### Community 176 - "install.sh"
+Cohesion: 0.21
+Nodes (25): check_source_prereqs(), compute_sha512_base64(), confirm(), detect_linux_method(), detect_platform(), die(), download_file(), extract_sha512_from_yml() (+17 more)
+
+### Community 177 - "startup-messages.test.ts"
+Cohesion: 0.07
+Nodes (31): dismissalStore(), fetchFeed(), fs, meetsMinimum(), path, { randomUUID }, selectMessage(), startMessages() (+23 more)
 
 ### Community 178 - "plugin-question-frontend.test.ts"
-Cohesion: 0.06
-Nodes (6): PluginQuestionEditorHandle, handle(), importModule(), props(), record, snapshot
+Cohesion: 0.05
+Nodes (15): controlledPluginAnswer(), createEditorLease(), dispose(), fail(), createQuestionEditorLease(), EditorHandle, ProblemEditorLease, PluginQuestionEditorHandle (+7 more)
 
 ### Community 179 - "config/route.ts"
 Cohesion: 0.14
 Nodes (25): dynamic, GET(), json(), PUT(), toPublicConfig(), dynamic, POST(), dynamic (+17 more)
 
-### Community 180 - "sidebar-folders.tsx"
-Cohesion: 0.21
-Nodes (20): NewFolderRow(), SIDEBAR_COMPACT_ROW, SIDEBAR_TREE_INDENT, sidebarFolderBox(), SidebarFolderRow(), SidebarFolderRule(), sidebarNameFont(), sidebarRail() (+12 more)
+### Community 180 - "provider-neutral-agents.test.ts"
+Cohesion: 0.10
+Nodes (15): providerEventsDir, assertPayload(), Call, callsFor(), closedFetch(), fakeHeadless(), FIXTURE, Loop (+7 more)
 
 ### Community 181 - "chain-navigation-ui.test.tsx"
 Cohesion: 0.14
 Nodes (17): chainRow(), useChainNavigation(), highlight(), readRows(), navigateTreeRows(), parentIndices(), TreeNavigationRow, rows (+9 more)
 
-### Community 182 - "PluginHostError"
-Cohesion: 0.30
-Nodes (13): communityReleaseAsset(), communityRepositoryFile(), boundedBytes(), createCommunityPluginCatalog(), build(), documentationKey(), download(), feed() (+5 more)
+### Community 182 - "selection-toolbar.tsx"
+Cohesion: 0.19
+Nodes (19): isSelectionRectVisible(), RectLike, resolveSelectionActionPosition(), SelectionActionPoint, SelectionDismissReason, captureSelection(), sameSelection(), activeTranscript() (+11 more)
 
 ### Community 183 - "tex-runner.ts"
-Cohesion: 0.12
-Nodes (12): TEX_QUEUE_LIMIT, TEX_TIMEOUT_MS, boundTexError(), TEX_ERROR_BYTES, texErrorMessage(), cancelled(), Job, TexRunner (+4 more)
+Cohesion: 0.15
+Nodes (9): TEX_QUEUE_LIMIT, TEX_TIMEOUT_MS, boundTexError(), TEX_ERROR_BYTES, texErrorMessage(), Job, WorkerLike, worker (+1 more)
 
-### Community 184 - "chain-table.tsx"
-Cohesion: 0.11
-Nodes (5): ChainSortCol, ClusterGroup, cache, LatexGlyph(), latexGlyphHtml()
+### Community 184 - "layout.tsx"
+Cohesion: 0.15
+Nodes (10): metadata, prose, ui, viewport, cache, LatexGlyph(), latexGlyphHtml(), LhMark() (+2 more)
 
 ### Community 185 - "subscriptions.cjs"
-Cohesion: 0.09
-Nodes (44): attachSubscriptionChild(), subscriptionControl(), validScope(), failure(), fileStore(), fs, nonempty(), path (+36 more)
+Cohesion: 0.12
+Nodes (34): failure(), fileStore(), fs, nonempty(), path, { randomUUID }, safeDomain(), safeHttps() (+26 more)
 
 ### Community 186 - ".mount"
-Cohesion: 0.19
-Nodes (4): checkSvgSize(), RenderCache, RenderService, smiles()
+Cohesion: 0.14
+Nodes (7): checkSvgSize(), RenderCache, RenderService, smiles(), cancelled(), TexRunner, fixture()
 
 ### Community 187 - "claude-code/transcript.ts"
-Cohesion: 0.12
-Nodes (17): toolNameToMcp(), ClaudeContentBlock, ClaudeInput, getLabelledParts(), getReplayParts(), getReplayToolNames(), ReplayPart, ReplayToolName (+9 more)
+Cohesion: 0.13
+Nodes (15): toolNameToMcp(), ClaudeContentBlock, ClaudeInput, getLabelledParts(), getReplayParts(), getReplayToolNames(), ReplayPart, ReplayToolName (+7 more)
 
 ### Community 188 - "plugin-question-transcript.test.tsx"
-Cohesion: 0.06
-Nodes (43): describeSubagentSteer(), describeEntry(), renderAssistantEntries(), add(), attachSide(), teachingCut(), entry(), renderSideAction() (+35 more)
+Cohesion: 0.08
+Nodes (29): attachSide(), renderSideAction(), TranscriptEntryActionRegistration, TranscriptEntryActionTarget, Action, bindTranscriptOverflowAction(), DockOnlyTranscriptAction, NO_OVERFLOW (+21 more)
 
 ### Community 190 - "createDockablePageWidget"
 Cohesion: 0.16
@@ -1234,23 +1240,23 @@ Nodes (21): applySteps(), clamp(), createSchedule(), dayBounds(), FACTOR, initDi
 
 ### Community 192 - "pdf-ops.ts"
 Cohesion: 0.10
-Nodes (35): renderPdfPages(), createPdfConverter(), defaultPdfConverter, escapeRegex(), isAbortError(), itemsToText(), loadBytes(), loadPdfjs() (+27 more)
+Nodes (34): renderPdfPages(), createPdfConverter(), escapeRegex(), isAbortError(), itemsToText(), loadBytes(), loadPdfjs(), mathDensity() (+26 more)
 
 ### Community 193 - "agent/models.ts"
-Cohesion: 0.05
-Nodes (46): ModelRole, rejectAntigravityStream(), CaptureRecord, CATALOG_KEY, catalogGlobal, ensureGeminiFunctionCallSignatures(), isPlainRecord(), ProviderSource (+38 more)
+Cohesion: 0.06
+Nodes (38): rejectAntigravityStream(), markUnadmittedUsage(), validAntigravityResume(), validatePluginInferenceOptions(), abortError(), bounded(), check(), createPluginInference() (+30 more)
 
 ### Community 194 - "compilerOptions"
 Cohesion: 0.09
 Nodes (22): compilerOptions, allowImportingTsExtensions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib (+14 more)
 
-### Community 195 - "sheet.ts"
-Cohesion: 0.18
-Nodes (9): ERASER, HAND, PEN, UNDO, mountReference(), referenceFor(), colors, recolorReference() (+1 more)
-
-### Community 196 - "plugin-question-tools.ts"
+### Community 195 - "pdf-conversion-cancellation.test.ts"
 Cohesion: 0.13
-Nodes (14): attemptFor(), Epoch, ledgers, NativePluginQuestionContribution, PluginQuestionLedger, Pose, snapshotFor(), ValidatedCall (+6 more)
+Nodes (8): PdfPage, content(), pdfString(), Rect, Run, TinyPage, tinyPdf(), WIN_ANSI
+
+### Community 196 - "plugin-question-grading-core.test.ts"
+Cohesion: 0.13
+Nodes (8): attemptFor(), PluginQuestionLedger, snapshotFor(), PluginQuestionTypeDefinition, preparePluginQuestionType(), graded(), occurrence, snapshot()
 
 ### Community 197 - "src/settings.ts"
 Cohesion: 0.19
@@ -1269,12 +1275,12 @@ Cohesion: 0.14
 Nodes (16): ANSWER_COLUMN_FRAME, ANSWER_COLUMN_INSET_CSS, ANSWER_OPTIONS_PAD, COLUMN_GAP_CSS, fontEpoch(), FontTracker, fontTracker(), fontTrackers (+8 more)
 
 ### Community 201 - "runPiTurn"
-Cohesion: 0.14
-Nodes (12): pluginQuestionLedgerFor(), callBlocks(), collectToolCallIds(), ToolCallIdUniquifier, runPiTurn(), armFlush(), closeAll(), coalesceKey() (+4 more)
+Cohesion: 0.23
+Nodes (9): ToolCallIdUniquifier, runPiTurn(), armFlush(), closeAll(), coalesceKey(), flushPending(), handle(), send() (+1 more)
 
 ### Community 202 - "plugin-documents.test.ts"
-Cohesion: 0.09
-Nodes (20): dynamic, ImportResult, NotesFile, PDF_MAGIC, POST(), readNotesFile(), FormBodyLimitError, readBoundedFormData() (+12 more)
+Cohesion: 0.10
+Nodes (15): FormBodyLimitError, readBoundedFormData(), joinPages(), convertPdf(), defaultPdfConverter, PdfConversion, MAX_DOCUMENT_BODY_BYTES, MAX_DOCUMENT_FILE_BYTES (+7 more)
 
 ### Community 203 - "session-notes/src/editor.ts"
 Cohesion: 0.09
@@ -1285,28 +1291,28 @@ Cohesion: 0.13
 Nodes (17): createGithubClient(), requestJson(), requestRaw(), throwForHttpError(), encodeContentPath(), encodeRefPath(), errorMessageFromResponse(), GithubApiError (+9 more)
 
 ### Community 205 - "drawing-pad/src/main.ts"
-Cohesion: 0.13
-Nodes (22): abortable(), frame(), captureBackground(), exportSheet(), hasVisibleInk(), loadEmbeddedFonts(), waitForReference(), cloneStyleProperties() (+14 more)
+Cohesion: 0.10
+Nodes (15): ERASER, HAND, PEN, UNDO, OpenPad, PagePad, SessionAction, MountedSheet (+7 more)
 
 ### Community 206 - "agent-section.tsx"
 Cohesion: 0.02
-Nodes (151): cancelGlobalDictation(), controllers, DEEPGRAM_KEY_ID, Dictation, DICTATION_ACTIVE_ELSEWHERE, DictationDestination, DICTATION_KEYLESS, warmDeepgram() (+143 more)
+Nodes (142): ActivityBlobRow(), subscribe(), acceptCatalog(), CATALOG_REFRESH_MESSAGES, catalogReaders, checkAntigravityStatus(), fetchCatalog(), MODEL_CATALOG_LOAD_ERROR (+134 more)
 
 ### Community 207 - "question-layout-dock.test.tsx"
 Cohesion: 0.12
-Nodes (11): CONFIDENCE_ROW_PAD, QUESTION_COLUMN_PAD, STACKED_AREA_PAD, STACKED_CONFIDENCE_ROW_PAD, AskToolInput, askInput, dom, input (+3 more)
+Nodes (10): CONFIDENCE_ROW_PAD, QUESTION_COLUMN_PAD, STACKED_AREA_PAD, STACKED_CONFIDENCE_ROW_PAD, askInput, dom, input, mount() (+2 more)
 
 ### Community 208 - "plugin-submission-runner.ts"
-Cohesion: 0.06
-Nodes (20): abortable(), aborted(), orderSubmissionInterceptors(), PluginSubmissionRunner, SubmissionAttempt, SubmissionInterceptorRegistration, SubmissionModelEpoch, SessionViewTargets (+12 more)
+Cohesion: 0.07
+Nodes (15): abortable(), aborted(), orderSubmissionInterceptors(), PluginSubmissionRunner, SubmissionAttempt, SubmissionModelEpoch, SessionViewTargets, copyPluginSubmissionHistory() (+7 more)
 
 ### Community 209 - "plan-block.tsx"
 Cohesion: 0.05
-Nodes (57): DockablePageWidget, off(), PageWidgetPin(), useWidgetDocked(), FloatingPinButton(), isInteractionElementVisible(), UseInteractionLayerOptions, CornerClose (+49 more)
+Nodes (54): GraphCostControl(), KnowledgeSummary(), MinimalHome(), NotesImportControl(), NotesImportErrors(), NotesImportNotices(), NotesImportResult, pageImportQueue (+46 more)
 
-### Community 210 - "desktop-ui-preferences.test.ts"
-Cohesion: 0.10
-Nodes (14): DesktopUIPreferences, codecFor(), desktopUIPreferences(), load(), fs, path, readProfile(), registerUIPreferences() (+6 more)
+### Community 210 - "plugin-background-tools.ts"
+Cohesion: 0.20
+Nodes (17): SteerMessage, PluginBackgroundTool, PluginToolContext, QueuedSteer, abortable(), acknowledge(), finish(), deliver() (+9 more)
 
 ### Community 211 - "desktop-entry.cjs"
 Cohesion: 0.23
@@ -1324,33 +1330,33 @@ Nodes (15): estimate(), fileInstructions, filePromptFor(), graphInstructions, gr
 Cohesion: 0.16
 Nodes (15): delay(), digestTree(), visit(), fixture, freePort(), listen(), runPackagedProof(), seed() (+7 more)
 
-### Community 215 - "store/settings.ts"
+### Community 215 - "keyValue"
+Cohesion: 0.16
+Nodes (16): dynamic, GET(), formatConnectFailures(), formatTokenGrantError(), GET(), NETWORK_CODES, selectedDictationEngine(), expandFolder() (+8 more)
+
+### Community 216 - "core/plugins.ts"
 Cohesion: 0.07
-Nodes (28): dynamic, GET(), selectedDictationEngine(), expandFolder(), fileAccessConfigurationError(), fileAccessPolicy(), dictationRoutingValid(), fileAccessFromRecord() (+20 more)
+Nodes (31): COMMUNITY_ZIP_LIMIT, PluginBackgroundMeta, COMMUNITY_STAGE_PREFIX, parsePluginManifest(), parsePluginManifestFields(), parsePluginManifestStructure(), PLUGIN_ID_PATTERN, PluginInstructions (+23 more)
 
-### Community 216 - "verifyCommunityPluginPackage"
-Cohesion: 0.14
-Nodes (14): COMMUNITY_ZIP_LIMIT, normalizePluginIcon(), parsePluginManifest(), parsePluginManifestFields(), parsePluginManifestStructure(), PLUGIN_ID_PATTERN, CommunityPackageChecksumError, verifyCommunityPluginPackage() (+6 more)
-
-### Community 217 - "subscription-connection-ui.test.tsx"
-Cohesion: 0.18
-Nodes (15): COPILOT_POLICY_NOTICE, State, NativeSubscriptionProviderId, NativeSubscriptionStatus, button(), click(), connectionStep(), deferred() (+7 more)
+### Community 217 - ".requestRemembered"
+Cohesion: 0.19
+Nodes (12): activeFor(), currentPage(), forgetIntent(), remove(), live(), savedMutation(), saveSelection(), entryKey() (+4 more)
 
 ### Community 218 - "transcript-math.ts"
-Cohesion: 0.18
-Nodes (10): File, hasClass(), htmlWithSource(), KatexOptions, math, RenderKatex, [renderKatex, options], transcriptMath (+2 more)
+Cohesion: 0.12
+Nodes (17): glueChildren(), isGlue(), isInlineCode(), NOBREAK_CLASS, rehypeGluePunctuation(), walk(), WRAPPERS, File (+9 more)
 
 ### Community 219 - "subagents/runner.ts"
+Cohesion: 0.06
+Nodes (62): SavedDispatchReturns, fireJobAbort(), LhAbortGlobal, registerJobAbort(), registry(), unregisterJobAbort(), PdfReaderInput, runResearcherAgent() (+54 more)
+
+### Community 220 - "antigravity-acp.test.ts"
+Cohesion: 0.18
+Nodes (13): AcpContentBlock, AcpPermissionHandler, AcpPromptResult, AcpSessionUpdate, AcpUsage, PendingRequest, appendToolResult(), appendUserContent() (+5 more)
+
+### Community 221 - "practice.ts"
 Cohesion: 0.07
-Nodes (59): fireJobAbort(), isJobLive(), LhAbortGlobal, registerJobAbort(), registry(), unregisterJobAbort(), PdfReaderInput, activityLine() (+51 more)
-
-### Community 220 - "store/graph.ts"
-Cohesion: 0.26
-Nodes (16): SOURCES_FILE, appendLine(), isCheckpoint(), isCoverageEntry(), isGraphChain(), isGraphNode(), isNotesSource(), isPosition() (+8 more)
-
-### Community 221 - "question-dock.tsx"
-Cohesion: 0.02
-Nodes (105): AnsweredCard(), AnsweredCardProps, AnsweredQuestion(), scrollParent(), renderAssistantPart(), CONFIDENCE_COLORS, ConfidenceControl(), ConfidenceRail() (+97 more)
+Nodes (27): runSubmitAgent(), healToolRecord(), withArgumentHeal(), ConcludeInput, concludeInputObject, PracticeGate, ProblemInput, problemInputObject (+19 more)
 
 ### Community 222 - "antigravity-annotated-question-host.test.ts"
 Cohesion: 0.11
@@ -1360,9 +1366,9 @@ Nodes (14): bin, codingInput, communityDefinition, dist, entries(), expireResume
 Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 more)
 
-### Community 224 - "SubscriptionRequestCycle"
-Cohesion: 0.14
-Nodes (3): idOf(), SubscriptionRequestCycle, PiTurnSpec
+### Community 224 - "side-chat-delivery.test.ts"
+Cohesion: 0.05
+Nodes (26): CycleOptions, idOf(), SubscriptionRequestCycle, USAGE_KEY, usageGlobal, PiTurnSpec, at(), answer() (+18 more)
 
 ### Community 225 - "notify-website"
 Cohesion: 0.11
@@ -1372,65 +1378,65 @@ Nodes (17): RELEASE_TAG, WEBSITE_DISPATCH_TOKEN, jobs, notify-website, name, if,
 Cohesion: 0.06
 Nodes (40): dependencies, @codemirror/commands@6.11.1, @codemirror/language-data@6.5.2, @codemirror/lint@6.9.7, @codemirror/state@6.7.6, @codemirror/theme-one-dark@6.1.3, @codemirror/view@6.43.15, devDependencies (+32 more)
 
-### Community 227 - "jobs-context.ts"
-Cohesion: 0.15
-Nodes (14): POST(), dispatchAckJobId(), DispatchOutcome, isResultFor(), pluginCallsBySnapshot, SavedDispatchReturn, SavedDispatchReturns, savedDispatchReturns() (+6 more)
-
 ### Community 228 - "antigravity-host-settlement.test.ts"
-Cohesion: 0.05
-Nodes (37): POST(), GET(), POST(), dynamic, GET(), PluginWorkerActivityMetadata, chainsForSelection(), LhEventsGlobal (+29 more)
+Cohesion: 0.12
+Nodes (14): GET(), GraphContextPick, listChats(), continueWithNative(), log, nativeSettings, path, pose() (+6 more)
 
-### Community 229 - "quoteFilePath"
-Cohesion: 0.28
-Nodes (11): gap(), directoryReferencePath(), filePathLabel(), FilePathPart, isDirectoryReference(), isFilePath(), isWindowsPath(), parseFilePaths() (+3 more)
+### Community 229 - "file-path-drop-zone.test.tsx"
+Cohesion: 0.12
+Nodes (18): chooseFolder(), fileIcon(), FilePathChip(), BROWSER_NOTICE, FilePathDropZone(), directoryReferencePath(), filePathLabel(), FilePathPart (+10 more)
 
 ### Community 230 - "createQuestionProbe"
 Cohesion: 0.17
 Nodes (9): contents(), cloneWithImageSizes(), createQuestionProbe(), arrange(), height(), mediaNatural(), overflowAt(), unbreakable() (+1 more)
 
-### Community 231 - "plugin-question-lifecycle.test.tsx"
-Cohesion: 0.31
-Nodes (9): useChatSession(), deferred(), fixture(), Boundary(), render(), record, saved(), Session (+1 more)
+### Community 231 - "session-grep.test.ts"
+Cohesion: 0.14
+Nodes (13): SessionGrepHit, dismissedPractice, incompleteChecks, legacyRecall, longThinking, pluginCheck, pluginPractice, project() (+5 more)
 
 ### Community 233 - "use-question-layout.ts"
-Cohesion: 0.27
-Nodes (15): createProbeHost(), measureQuestionLayout(), onFontsLoaded(), questionContentFingerprint(), questionContentReady(), QuestionParts, solveMeasured(), arrangement() (+7 more)
+Cohesion: 0.25
+Nodes (16): createProbeHost(), measureQuestionLayout(), onFontsLoaded(), questionContentFingerprint(), questionContentReady(), QuestionLayout, QuestionParts, solveMeasured() (+8 more)
 
 ### Community 235 - "job-delivery-recovery.test.ts"
-Cohesion: 0.13
-Nodes (11): SteerMessage, QueuedSteer, chats, delay(), directory, question, result, until() (+3 more)
+Cohesion: 0.14
+Nodes (10): chats, delay(), directory, pending(), question, result, until(), ./src/server/jobs.ts (+2 more)
 
 ### Community 236 - "tex-source.ts"
 Cohesion: 0.25
 Nodes (15): commentEnd(), completeTikzEnvironment(), group(), isLiteralTikzPreamble(), optionalGroupEnd(), prepareTexSource(), Span, TEX_DECLARATIONS (+7 more)
 
-### Community 237 - "steer-card.tsx"
-Cohesion: 0.29
-Nodes (12): DemoOutputCard(), PdfBriefCard(), ResearchBriefCard(), AbortedBadge(), PdfCompleteBadge(), ResearchCompleteBadge(), SubagentSteerCard(), parseSources() (+4 more)
+### Community 237 - "plugin-outcome-badges.test.tsx"
+Cohesion: 0.12
+Nodes (11): answerRecord, BadgeFormatter, cards, fixture(), clear(), set(), problem, question (+3 more)
 
-### Community 238 - "WorkerRequestStream"
-Cohesion: 0.24
-Nodes (4): Continuation, WorkerRequestStream, wrapped(), complete()
+### Community 238 - "ChainTableOverlay"
+Cohesion: 0.18
+Nodes (9): ChainTableOverlay(), applySelection(), toggleEntries(), toggleNodes(), folderEntries(), folderEntryCheck(), SourceEntrySelection, toggleSourceEntries() (+1 more)
 
 ### Community 239 - "community-plugin-updates.ts"
-Cohesion: 0.32
-Nodes (10): catalogUpdateId(), createCommunityUpdateStore(), checkRoot(), filename(), publish(), fingerprint(), parseBinding(), parseHeader() (+2 more)
+Cohesion: 0.25
+Nodes (13): REPOSITORY_PATTERN, SHA256_PATTERN, catalogUpdateId(), createCommunityUpdateStore(), checkRoot(), filename(), publish(), fingerprint() (+5 more)
 
 ### Community 240 - "automatic-updates.test.ts"
 Cohesion: 0.15
 Nodes (7): emitRename(), fixture(), run(), mainFile, mainRequire, mainSource, updaterForRename()
 
 ### Community 241 - "claude-code-harness.test.ts"
-Cohesion: 0.05
-Nodes (35): CLAUDE_CODE_API, ClaudeInstallationResolution, CLAUDE_CODE_MODELS, SHARED_MODEL_FIELDS, RunClaude, CLAUDE_CODE_MODEL_ALIASES, CLAUDE_CODE_PROVIDER, ClaudeCodeStatus (+27 more)
+Cohesion: 0.06
+Nodes (27): RunClaude, LiveTurnState, collectEvents(), FAKE_CLAUDE, READ_TOOL, runFakeScenario(), USER_MESSAGE, ASK_INPUT (+19 more)
 
-### Community 242 - "ci.yml"
-Cohesion: 0.13
-Nodes (14): concurrency, cancel-in-progress, group, env, NEXT_TELEMETRY_DISABLED, NODE_OPTIONS, jobs, quality (+6 more)
+### Community 242 - "session-notes/src/backend.ts"
+Cohesion: 0.19
+Nodes (10): activate(), ordered(), requireActive(), requireSession(), args(), Context, missing(), readFile() (+2 more)
 
 ### Community 243 - "observeSelectionActions"
-Cohesion: 0.16
-Nodes (18): observeSelectionActions(), cancel(), clearPending(), clearScroll(), contextMenu(), dismiss(), focusIn(), mouseUp() (+10 more)
+Cohesion: 0.29
+Nodes (12): observeSelectionActions(), cancel(), clearPending(), clearScroll(), contextMenu(), dismiss(), focusIn(), mouseUp() (+4 more)
+
+### Community 244 - "web-search.test.ts"
+Cohesion: 0.09
+Nodes (18): ResearcherAgent, ResearcherRunOptions, createWebTools(), fetchAndExtract(), fetchViaJina(), htmlToMarkdown(), truncate(), turndown (+10 more)
 
 ### Community 245 - "backend.test.cjs"
 Cohesion: 0.14
@@ -1440,9 +1446,13 @@ Nodes (10): assert, fs, graph(), harness(), node(), os, path, { randomUUID } (+2
 Cohesion: 0.16
 Nodes (18): CliEvent, CliStopDetails, CliUsage, getResultErrorText(), getText(), parseBlockEvent(), parseCliLine(), parseDelta() (+10 more)
 
-### Community 247 - "local-stt/runtime.ts"
-Cohesion: 0.15
-Nodes (13): DICTATION_MAX_PCM_BYTES, DICTATION_SAMPLE_RATE, LOCAL_STT_MAX_BYTES, LOCAL_STT_MAX_SECONDS, LOCAL_STT_SAMPLE_RATE, LocalSttModelState, LocalSttStatus, LOCAL_STT_CRASHED (+5 more)
+### Community 247 - "claude-code-tool-bridge.test.ts"
+Cohesion: 0.13
+Nodes (7): BRIDGE_SERVER_NAME, ToolBridge, BridgeServerConfig, connectClient(), getServerConfig(), READ_TOOL, SCREENSHOT_TOOL
+
+### Community 248 - "drawing-pad-sheet.test.ts"
+Cohesion: 0.12
+Nodes (3): MutationObserver, ResizeObserver, value()
 
 ### Community 249 - "custom-provider-key-clear.test.tsx"
 Cohesion: 0.16
@@ -1453,12 +1463,12 @@ Cohesion: 0.13
 Nodes (14): compilerOptions, allowImportingTsExtensions, customConditions, lib, module, moduleResolution, noEmit, noUncheckedIndexedAccess (+6 more)
 
 ### Community 252 - "appearance-chrome.test.ts"
-Cohesion: 0.21
-Nodes (11): chromeColors(), COLOR_KEYS, fs, luminance(), path, PRESET_APPEARANCE, serverDataDir(), themeSourceFor() (+3 more)
+Cohesion: 0.20
+Nodes (13): chromeColors(), COLOR_KEYS, fs, luminance(), normalizeAppearance(), path, PRESET_APPEARANCE, readAppearance() (+5 more)
 
-### Community 254 - "plugin-submission-native.test.ts"
-Cohesion: 0.12
-Nodes (10): answerInput(), contexts, faux, image(), model, occurrence, registerModels(), root (+2 more)
+### Community 254 - "plugin-editor-width.test.tsx"
+Cohesion: 0.16
+Nodes (11): deferred(), fixture(), Overlay(), register(), tree(), occurrence, owner, problem (+3 more)
 
 ### Community 255 - "createDockMorph"
 Cohesion: 0.18
@@ -1468,9 +1478,9 @@ Nodes (9): createDockMorph(), cancel(), live(), createDockWidthMorph(), live(), 
 Cohesion: 0.14
 Nodes (13): description, label, render, value, body, attributes, id, type (+5 more)
 
-### Community 257 - "plan-tree.test.ts"
-Cohesion: 0.16
-Nodes (10): statusOf(), statusOf(), derivedNodeStatus(), emptyTree(), createdChats, E(), N(), Part (+2 more)
+### Community 257 - "install.ps1"
+Cohesion: 0.31
+Nodes (13): Assert-SourcePrereqs(), Get-HttpStatusCode(), Get-ReleaseTag(), Get-Sha512Base64(), Get-Sha512FromYml(), Install-FromRelease(), Install-FromSource(), Invoke-InstallerExe() (+5 more)
 
 ### Community 258 - "compilerOptions"
 Cohesion: 0.14
@@ -1493,8 +1503,8 @@ Cohesion: 0.06
 Nodes (37): Anchor, captureReadingPosition(), firstVisible(), holdAcrossSwitch(), signature(), stop(), tick(), INPUT_EVENTS (+29 more)
 
 ### Community 263 - "fake-claude.mjs"
-Cohesion: 0.15
-Nodes (12): cancelled, controllers, lastSend, lines, mcpConfig, parentMessages, pendingResults, results (+4 more)
+Cohesion: 0.13
+Nodes (14): @modelcontextprotocol/sdk@1.32.1, @modelcontextprotocol/sdk, cancelled, controllers, lastSend, lines, mcpConfig, parentMessages (+6 more)
 
 ### Community 264 - "harness"
 Cohesion: 0.19
@@ -1517,8 +1527,8 @@ Cohesion: 0.15
 Nodes (12): description, label, value, body, attributes, id, type, validations (+4 more)
 
 ### Community 269 - "scripts"
-Cohesion: 0.14
-Nodes (14): scripts, build, desktop:dev, desktop:dist, desktop:linux, dev, dev:fresh, lint (+6 more)
+Cohesion: 0.12
+Nodes (17): scripts, build, desktop:dev, desktop:dist, desktop:linux, desktop:mac, desktop:open, desktop:win (+9 more)
 
 ### Community 270 - "fonts.ts"
 Cohesion: 0.27
@@ -1532,25 +1542,25 @@ Nodes (13): description, devDependencies, esbuild@0.28.2, esbuild, license, name
 Cohesion: 0.29
 Nodes (3): flush(), h, result()
 
-### Community 273 - "deepgramSession"
-Cohesion: 0.29
-Nodes (7): deepgramSession(), close(), closeStream(), open(), settle(), DictationTransportError, deepgramListenUrl()
-
-### Community 274 - "keyboard-shortcuts.tsx"
+### Community 273 - "session-query/runtime.ts"
 Cohesion: 0.15
-Nodes (13): CheatSheet(), isComposingKey(), KeyboardShortcuts(), physicalKey(), hasLegacyInteractionForeground(), pluginShortcutScopeLabel(), closeFocusedRightPanel(), cycleRightPanelTabs() (+5 more)
+Nodes (11): SessionEvidence, SessionGrepInput, SessionQueryCoverage, SessionQueryResult, Initialize, Request, runEvidenceWorker(), SessionSqlSetup (+3 more)
+
+### Community 274 - "antigravity/diagnostics.ts"
+Cohesion: 0.24
+Nodes (9): ActionKind, actionKind(), actionKinds, agyDiagnostic(), agyDiagnosticEnabled(), createAgyActionDiagnostics(), createAcpScratchDirectory(), errorCode() (+1 more)
 
 ### Community 275 - "citation-source.ts"
-Cohesion: 0.14
-Nodes (21): citationPulseSteps(), citationSourceHref(), highlightRange(), HighlightRegistry, injectStyles(), pulse(), registry(), revealCitationSource() (+13 more)
+Cohesion: 0.15
+Nodes (19): planNodeLink(), citationPulseSteps(), citationSourceHref(), highlightRange(), HighlightRegistry, injectStyles(), pulse(), registry() (+11 more)
 
-### Community 276 - "chatgpt-auth.test.ts"
-Cohesion: 0.26
-Nodes (8): deferred(), fixture(), initial(), jwk, loggedIn(), require, signed(), completedWithin()
+### Community 276 - "ref_node_crypto"
+Cohesion: 0.03
+Nodes (43): allowedAuthEndpoint(), crypto, fileStore(), fs, http, path, SCOPES, TRANSIENT_TRANSPORT_CODES (+35 more)
 
 ### Community 277 - "plugin-editor-tab.ts"
-Cohesion: 0.22
-Nodes (9): contentScopes, PluginMountScope, pluginMountScope(), claimEditorTab(), editors, isEditable(), registerEditorTabHandler(), inMount() (+1 more)
+Cohesion: 0.20
+Nodes (10): anchorContentScope(), contentScopes, PluginMountScope, pluginMountScope(), claimEditorTab(), editors, isEditable(), registerEditorTabHandler() (+2 more)
 
 ### Community 278 - "side-chat.test.ts"
 Cohesion: 0.21
@@ -1560,29 +1570,29 @@ Nodes (8): assistant(), call(), Ndjson, QUIZ_ARGS, result(), setup(), text(), TM
 Cohesion: 0.33
 Nodes (6): scripts, build, sdk, test, test:browser, typecheck
 
-### Community 280 - "render-stats-bar.test.tsx"
-Cohesion: 0.31
-Nodes (5): catalog(), fixture(), model(), q(), search()
+### Community 280 - "evidence.ts"
+Cohesion: 0.26
+Nodes (11): asIso(), flag(), grepSavedSessions(), json(), querySavedSessions(), savedEvidence(), savedSessionMemory, setup (+3 more)
 
-### Community 282 - "mount"
-Cohesion: 0.21
-Nodes (7): focusable(), mount(), dispose(), entry(), protect(), publish(), WidgetErrorBoundary
+### Community 282 - "mermaid-render.ts"
+Cohesion: 0.26
+Nodes (10): CLUSTER_LIGHTNESS, DiagramRenderResult, estimateMathSize(), measureWithProbe(), MERMAID_FONT_SIZE, PELE_RENDER_OPTIONS, renderMermaid(), sanitizeIdPrefix() (+2 more)
 
 ### Community 283 - "ChatGPTUIProvider"
-Cohesion: 0.46
-Nodes (13): ChatGPTUIProvider(), close(), complete(), control(), finish(), login(), openConnect(), owns() (+5 more)
+Cohesion: 0.39
+Nodes (12): close(), complete(), control(), finish(), login(), openConnect(), owns(), publishStatus() (+4 more)
 
 ### Community 284 - "inline"
 Cohesion: 0.21
 Nodes (15): escapeEntityText(), escapeMarkdownText(), fencedMarkdown(), getFence(), markdownDestination(), markdownTableMath(), markdownTitle(), tableNodeToMarkdown() (+7 more)
 
-### Community 285 - "sync-community-catalog.ts"
-Cohesion: 0.17
-Nodes (11): args, artifacts, bytes, config, contract, generated(), mapImport(), visit() (+3 more)
+### Community 285 - "subscription-ipc.cjs"
+Cohesion: 0.21
+Nodes (7): attachSubscriptionChild(), subscriptionControl(), validScope(), PROVIDERS, publicError(), createWebSubscriptionOwner(), loadSDK()
 
 ### Community 286 - "verify"
 Cohesion: 0.18
-Nodes (11): jobs, quality, verify, name, runs-on, timeout-minutes, if, name (+3 more)
+Nodes (11): permissions, verify, permissions, contents, permissions, if, name, needs (+3 more)
 
 ### Community 287 - "with"
 Cohesion: 0.18
@@ -1597,8 +1607,8 @@ Cohesion: 0.18
 Nodes (10): apiVersion, backend, description, icon, id, main, minAppVersion, name (+2 more)
 
 ### Community 290 - "plugin-shortcuts.ts"
-Cohesion: 0.23
-Nodes (16): coreShortcutBindings(), dispatchPluginActionShortcut(), pluginShortcutCandidates(), useKeymapRevision(), usePluginShortcutRows(), isPluginShortcutBinding(), PluginShortcutCandidate, pluginShortcutId() (+8 more)
+Cohesion: 0.27
+Nodes (9): register(), PluginShortcutCandidate, pluginShortcutId(), pluginShortcutScopesOverlap(), PluginShortcutViewScope, preparePluginShortcut(), ResolvedPluginShortcut, candidate() (+1 more)
 
 ### Community 291 - "drawing-pad/manifest.json"
 Cohesion: 0.18
@@ -1609,8 +1619,8 @@ Cohesion: 0.18
 Nodes (6): actions(), OrganizationAction, directory, dom, mount(), transfer()
 
 ### Community 293 - "flashcards/manifest.json"
-Cohesion: 0.18
-Nodes (10): apiVersion, backend, description, icon, id, main, minAppVersion, name (+2 more)
+Cohesion: 0.09
+Nodes (12): openEventsChannel(), apiVersion, backend, description, icon, id, main, minAppVersion (+4 more)
 
 ### Community 294 - "rich-code-blocks/manifest.json"
 Cohesion: 0.18
@@ -1621,68 +1631,68 @@ Cohesion: 0.18
 Nodes (10): apiVersion, backend, description, icon, id, main, minAppVersion, name (+2 more)
 
 ### Community 296 - ".tryRunTranscriptEntryAction"
-Cohesion: 0.13
-Nodes (10): copyTranscriptEntry(), current(), finish(), report(), sameTranscriptEntry(), TranscriptEntryActionState, TranscriptEntryActionTarget, PluginTranscriptEntry (+2 more)
+Cohesion: 0.30
+Nodes (6): copyTranscriptEntry(), current(), finish(), report(), sameTranscriptEntry(), PluginTranscriptEntry
 
 ### Community 297 - "sync-engine.test.ts"
 Cohesion: 0.15
 Nodes (10): AUTH_TMP, createMockGithub(), addCommitFromFiles(), fetchImpl(), nextId(), GithubSyncAuth, jsonResponse(), MockCommit (+2 more)
 
 ### Community 298 - "PluginTree"
-Cohesion: 0.15
-Nodes (16): PluginTree(), highlight(), inspect(), invoke(), keyDown(), ownControl(), ownRow(), pointerDown() (+8 more)
+Cohesion: 0.09
+Nodes (24): PluginTree(), highlight(), inspect(), invoke(), keyDown(), ownControl(), ownRow(), pointerDown() (+16 more)
 
 ### Community 299 - "createCodeRuntime"
 Cohesion: 0.29
 Nodes (5): createCodeRuntime(), grammarAssets(), add(), privately(), recordPatterns()
 
 ### Community 300 - "electron-builder.yml"
-Cohesion: 0.20
-Nodes (9): afterPack, appId, directories, output, files, nsis, oneClick, perMachine (+1 more)
+Cohesion: 0.22
+Nodes (8): afterPack, appId, directories, output, files, pacman, depends, productName
 
 ### Community 301 - "draft"
 Cohesion: 0.20
-Nodes (10): name, needs, permissions, runs-on, timeout-minutes, draft, permissions, permissions (+2 more)
+Nodes (10): name, needs, runs-on, timeout-minutes, jobs, draft, quality, name (+2 more)
 
 ### Community 302 - "env"
-Cohesion: 0.20
-Nodes (10): APPLE_APP_SPECIFIC_PASSWORD, APPLE_ID, APPLE_TEAM_ID, CSC_IDENTITY_AUTO_DISCOVERY, CSC_KEY_PASSWORD, CSC_LINK, ELECTRON_RUN_AS_NODE, GH_TOKEN (+2 more)
+Cohesion: 0.33
+Nodes (6): CSC_IDENTITY_AUTO_DISCOVERY, ELECTRON_RUN_AS_NODE, GH_TOKEN, NODE_ENV, PLATFORM, env
 
 ### Community 303 - "use-side-thread.ts"
 Cohesion: 0.06
-Nodes (24): preferredSideThreadMode(), readThreads(), rememberSideThreadMode(), SideThreadIdentity, sideThreadReducer(), SideThreadRestoreHistory, SideThreadRestoreResult, useSideThread() (+16 more)
+Nodes (31): FloatingFrame, RegisteredWindowPresentation, preferredSideThreadMode(), readThreads(), rememberSideThreadMode(), SidePassage, SideThreadAction, SideThreadAnchor (+23 more)
 
-### Community 304 - "question-preview.tsx"
-Cohesion: 0.26
-Nodes (9): MarkdownStrong(), MeasuredQuestionPreview(), previewComponents, PreviewNode, QuestionPreview(), remarkQuestionPreviewPrefix(), dom(), preview() (+1 more)
+### Community 304 - "mime.mjs"
+Cohesion: 0.35
+Nodes (11): detectSupportedImageMimeType(), detectSupportedImageMimeTypeFromFile(), isAnimatedPng(), isBmp(), isPng(), PNG_SIGNATURE, readUint16LE(), readUint32BE() (+3 more)
 
-### Community 305 - ".getState"
-Cohesion: 0.17
-Nodes (7): activeMarkdownPartId(), onChange(), deferred(), fixture(), adoptedThought(), emitCompleted(), projectedMounts()
+### Community 305 - "agent-image-paths.test.ts"
+Cohesion: 0.21
+Nodes (7): assertProcessedImage(), CUSTOM_RESIZE, dimensions(), images(), PDF, scratch, text()
 
-### Community 306 - "chatgpt-connection.tsx"
-Cohesion: 0.17
-Nodes (11): Account, AccountDialog(), CHATGPT_BACKGROUND_HINT, CHATGPT_DISCONNECT_COPY, CHATGPT_NOTICE, chatGPTNotice(), Context, ContinueButton() (+3 more)
+### Community 306 - "tool-call-card.tsx"
+Cohesion: 0.33
+Nodes (10): headlineArg(), outputText(), ToolCallCard(), ToolCallPart, ToolCallTrace(), ToolPayload(), toolTraceKey(), storedReadContent() (+2 more)
 
 ### Community 307 - "extraction.ts"
-Cohesion: 0.03
-Nodes (99): dynamic, POST(), main(), asSessionFindings(), auditSchema, callUsage(), chainSchema, createExtractionPipeline() (+91 more)
+Cohesion: 0.05
+Nodes (58): ModelRole, CaptureRecord, asSessionFindings(), auditSchema, chainSchema, EXTRACTION_CORE, ExtractionModels, ExtractionPipelineDeps (+50 more)
 
-### Community 308 - "chat-markdown-streaming.test.tsx"
-Cohesion: 0.22
-Nodes (3): earlierProse, settledTool, withStreamingTranscript()
+### Community 308 - "plugin-frontend.test.tsx"
+Cohesion: 0.06
+Nodes (8): pluginAssetUrl(), pluginViewPath(), importPluginModule(), Window, PluginFrontendModule, earlierProse, settledTool, fixture()
 
 ### Community 309 - "dmg"
-Cohesion: 0.22
-Nodes (9): path, type, x, y, dmg, background, contents, iconSize (+1 more)
+Cohesion: 0.20
+Nodes (10): path, type, x, y, dmg, artifactName, background, contents (+2 more)
 
 ### Community 310 - "mac"
-Cohesion: 0.22
-Nodes (9): NSMicrophoneUsageDescription, mac, category, electronLanguages, entitlements, extendInfo, hardenedRuntime, icon (+1 more)
+Cohesion: 0.18
+Nodes (11): NSMicrophoneUsageDescription, mac, artifactName, category, electronLanguages, entitlements, extendInfo, hardenedRuntime (+3 more)
 
-### Community 311 - "themes-api.test.tsx"
-Cohesion: 0.20
-Nodes (8): AppearanceSettings, ayu, json(), post(), put(), renderSection(), Theme, TMP_DATA
+### Community 311 - "[section]/route.ts"
+Cohesion: 0.08
+Nodes (32): DELETE(), dynamic, PUT(), segmentPathFrom(), AnySectionParser, dynamic, DELETE(), dynamic (+24 more)
 
 ### Community 313 - "refreshFixture"
 Cohesion: 0.25
@@ -1697,32 +1707,40 @@ Cohesion: 0.22
 Nodes (8): apiVersion, description, id, main, minAppVersion, name, styles, version
 
 ### Community 316 - "panelIdentityKey"
-Cohesion: 0.39
-Nodes (7): matches(), openWindow(), current(), failed(), select(), start(), stop()
+Cohesion: 0.33
+Nodes (9): matches(), openWindow(), current(), failed(), select(), start(), stop(), restore() (+1 more)
 
 ### Community 317 - "desktop-api.test.ts"
-Cohesion: 0.16
-Nodes (11): pickAttachmentPath(), chatGPTControl(), trustedSender(), desktopAPIHeaders(), expandAppWindow(), expansionWidth(), config, recoveryController() (+3 more)
+Cohesion: 0.13
+Nodes (17): pickAttachmentPath(), chatGPTControl(), trustedSender(), desktopAPIHeaders(), codecFor(), desktopUIPreferences(), load(), fs (+9 more)
 
-### Community 318 - "build-server.mjs"
-Cohesion: 0.10
-Nodes (26): buildCorePlugins(), directory(), exists(), publicCodePermissions(), readCoreCatalog(), safeTree(), visit(), validateCorePackages() (+18 more)
+### Community 318 - "stored-read-images.ts"
+Cohesion: 0.20
+Nodes (9): bindStoredReadContents(), canonicalIndex, Content, indexStoredReads(), Pair, RASTER_MIME_TYPES, SavedResult, storedReadContents (+1 more)
 
-### Community 319 - "steps"
+### Community 319 - "uninstall.sh"
+Cohesion: 0.45
+Nodes (10): confirm(), die(), log(), main(), parse_args(), run_privileged(), uninstall.sh script, uninstall_linux() (+2 more)
+
+### Community 320 - "session-query-runtime.test.ts"
 Cohesion: 0.22
-Nodes (11): ELECTRON_RUN_AS_NODE, NODE_ENV, steps, steps, env, name, run, uses (+3 more)
+Nodes (7): SavedEvidence, SessionSqlBatch, ask(), evidence(), grepRecord, setup, slowRegex
 
-### Community 322 - "createLocalTranscriber"
-Cohesion: 0.36
-Nodes (8): createLocalTranscriber(), clearIdle(), run(), abort(), start(), terminate(), waitForClose(), fixture()
+### Community 321 - "makeRange"
+Cohesion: 0.31
+Nodes (3): blockFixture(), makeRange(), select()
+
+### Community 322 - ".registerTranscriptEntryAction"
+Cohesion: 0.25
+Nodes (3): TranscriptEntryActionState, PluginTranscriptEntryAction, PluginTranscriptEntryActionRegistration
 
 ### Community 323 - "package"
 Cohesion: 0.25
 Nodes (8): run, package, defaults, name, needs, runs-on, timeout-minutes, shell
 
 ### Community 324 - "steps"
-Cohesion: 0.50
-Nodes (8): steps, steps, steps, if, name, run, uses, steps
+Cohesion: 0.47
+Nodes (9): steps, steps, steps, steps, if, name, run, uses (+1 more)
 
 ### Community 326 - "scheduler.test.cjs"
 Cohesion: 0.25
@@ -1736,25 +1754,29 @@ Nodes (4): abcjs/src/api/abc_tunebook_svg.js, isomorphic-tikzjax, BrowserResourc
 Cohesion: 0.50
 Nodes (7): draftDialog(), mountNotes(), button(), cancelFocus(), dispose(), focusWhenReady(), update()
 
-### Community 330 - "web-subscription-client.test.tsx"
-Cohesion: 0.18
-Nodes (4): createNotifyHub(), openWebSubscriptionBrowser(), dom, require
+### Community 330 - "DirectMcpServer"
+Cohesion: 0.25
+Nodes (4): LiveAcpChatSession, DirectMcpServer, activate(), listTools()
 
 ### Community 331 - "subscription-client.ts"
-Cohesion: 0.11
-Nodes (12): control(), createWebChatGPTBridge(), call(), createWebNativeBridge(), call(), headers, Hub, onChange() (+4 more)
+Cohesion: 0.10
+Nodes (11): control(), createWebChatGPTBridge(), call(), createWebNativeBridge(), call(), onChange(), status(), withBrowser() (+3 more)
 
-### Community 332 - "plugin-shortcut-integration.test.tsx"
-Cohesion: 0.12
-Nodes (11): KeyboardSection(), resetAll(), resetOne(), nextOverrides(), rebind(), resetBindings(), showKeyboard(), saveOverrides() (+3 more)
+### Community 332 - "session-query-tool.test.ts"
+Cohesion: 0.22
+Nodes (8): SessionGrepResult, assistedPractice, newSession, chats, fixtures, memoryTools, model, proberContext
 
 ### Community 333 - "practice-queue.test.cjs"
-Cohesion: 0.20
-Nodes (5): dockStateKey(), assert, fs, path, test
+Cohesion: 0.29
+Nodes (4): assert, fs, path, test
 
-### Community 335 - "plan-tree.ts"
-Cohesion: 0.44
-Nodes (7): assertValidEdge(), assertValidNode(), createsCycle(), createTree(), nodeMap(), PlanTreeError, requireNode()
+### Community 334 - "chat-list-isolation.test.ts"
+Cohesion: 0.25
+Nodes (6): damaged, data, file, healthy, messages, cuedCheck
+
+### Community 335 - "delete-node-dialog.tsx"
+Cohesion: 0.52
+Nodes (4): DeleteNodeBody(), DeleteNodeDialog(), EXTRACTION_RETRY_LINE, bodyAt()
 
 ### Community 336 - "right-panel-layout-codec.d.cts"
 Cohesion: 0.29
@@ -1768,13 +1790,13 @@ Nodes (7): builder_args, os, platform, include, strategy, fail-fast, matrix
 Cohesion: 0.25
 Nodes (3): fixture(), saved(), submissions()
 
-### Community 339 - "preparingFixture"
-Cohesion: 0.33
-Nodes (4): preparingFixture(), Harness(), render(), shortcut()
+### Community 339 - "plugin-problem-components.test.tsx"
+Cohesion: 0.06
+Nodes (23): readOutcomeBadge(), validateBadge(), ProblemRendererRegistration, problemMountContext(), PluginProblemSubmitted(), PluginProblemSubmittedContent(), SubmittedBody(), PluginProblemDraft (+15 more)
 
-### Community 342 - "md-nobreak.ts"
-Cohesion: 0.33
-Nodes (7): glueChildren(), isGlue(), isInlineCode(), NOBREAK_CLASS, rehypeGluePunctuation(), walk(), WRAPPERS
+### Community 342 - "GraphCostPanel"
+Cohesion: 0.38
+Nodes (7): displayCostTotals(), fmtRunCost(), fmtTokens(), GraphCostPanel(), graphProviders(), graphUsageLabel(), timeAgo()
 
 ### Community 343 - "contact_links"
 Cohesion: 0.33
@@ -1788,17 +1810,21 @@ Nodes (26): devDependencies, esbuild@0.28.2, learnharness-plugin-api@file:.sdk, 
 Cohesion: 0.40
 Nodes (5): LH_AUTH_FILE, LH_DATA_DIR, LH_IGNORE_ENV_KEYS, dev-fresh.sh script, usage()
 
-### Community 347 - "sanitizeRenderSettings"
-Cohesion: 0.25
-Nodes (7): sanitizePhysicsTuning(), sanitizeRegionTuning(), ladd(), sanitizeRenderSettings(), ladd(), snapToLadder(), snapToOption()
+### Community 346 - "visit"
+Cohesion: 0.48
+Nodes (7): displayedRoot(), displayRuns(), append(), flush(), visit(), hidden(), styleOf()
+
+### Community 349 - "core/graph.ts"
+Cohesion: 0.08
+Nodes (30): ExtractionPipeline, MIN_CLUSTER_SIZE, AuditVerdicts, Cluster, EmissionStats, ExtractedChain, ExtractedProposition, GraphChain (+22 more)
 
 ### Community 350 - "extraResources"
 Cohesion: 0.50
 Nodes (5): extraResources, filter, from, to, extraResources
 
 ### Community 351 - "linux"
-Cohesion: 0.40
-Nodes (5): linux, artifactName, category, icon, syncDesktopName
+Cohesion: 0.33
+Nodes (6): linux, artifactName, category, executableName, icon, syncDesktopName
 
 ### Community 352 - "target"
 Cohesion: 0.60
@@ -1812,97 +1838,113 @@ Nodes (5): publish, owner, provider, releaseType, repo
 Cohesion: 0.40
 Nodes (5): win, artifactName, icon, signExecutable, verifyUpdateCodeSignature
 
-### Community 356 - "compaction-divider.tsx"
-Cohesion: 0.39
-Nodes (6): CompactionCutDivider(), CompactionDividerData, CompactionMomentDivider(), CompactionDetails, data, INERT
+### Community 356 - "sync-status-badge.tsx"
+Cohesion: 0.43
+Nodes (6): BADGE_LABELS, DEBOUNCED_SYNC_EVENTS, isRecord(), parseStatus(), SyncStatusBadge(), handleSyncNow()
 
-### Community 357 - "plan-window.test.tsx"
-Cohesion: 0.25
-Nodes (5): LayoutNode, PlanTree, CHAIN, LINEAR_ALGEBRA_EDGES, LINEAR_ALGEBRA_NODES
+### Community 357 - "buildSessionTree"
+Cohesion: 0.52
+Nodes (7): buildSessionTree(), activityOf(), build(), compare(), holdsSessions(), idOf(), nameOf()
+
+### Community 358 - "plugin-contributions.test.ts"
+Cohesion: 0.03
+Nodes (33): ServerEvent, PluginAgentDefinition, PluginAgentInputOptions, PluginAgentService, PluginAgentTool, PluginPendingInput, PluginWorkerService, PluginBackendContext (+25 more)
 
 ### Community 359 - "fakeSDK"
 Cohesion: 0.60
 Nodes (3): credentials(), fakeSDK(), factory()
 
+### Community 360 - "runner.test.ts"
+Cohesion: 0.15
+Nodes (8): capture(), checkAbort(), errorMessage(), observeProcess(), runTests(), CodingTests, assertDead(), cleanupEscaped()
+
 ### Community 361 - "gemini-thought-signature.test.ts"
 Cohesion: 0.29
 Nodes (5): CapturedRequest, directory, googleSseResponse(), quizTool, withCapturedGoogleFetch()
 
+### Community 363 - "fakeAgy"
+Cohesion: 0.29
+Nodes (3): fakeAgy(), run(), text()
+
+### Community 365 - "plugin-submission-ordering.test.ts"
+Cohesion: 0.33
+Nodes (3): fixture(), info(), target
+
 ### Community 366 - "side-thread.tsx"
-Cohesion: 0.04
-Nodes (62): createCiteAction(), CitationActions, CitationActionsContext, CitationChip(), CitationChipProps, CitationQuoteCard(), ComposerCitationSource, DictationPhase (+54 more)
+Cohesion: 0.09
+Nodes (22): DictationPhase, FloatingWindowHeader(), useRightPanelChrome(), anchorPlacement(), Passage(), SideInputMeter(), SideThreadBody(), changeDraft() (+14 more)
 
-### Community 368 - "retire"
-Cohesion: 0.57
-Nodes (7): focus(), retire(), afterCommit(), cancel(), check(), current(), restoreFocus()
+### Community 368 - "nsis"
+Cohesion: 0.33
+Nodes (6): nsis, createDesktopShortcut, createStartMenuShortcut, oneClick, perMachine, shortcutName
 
-### Community 369 - "plugin-question-canonical-order.test.ts"
-Cohesion: 0.25
-Nodes (3): current, older, snapshot
+### Community 369 - "publish"
+Cohesion: 0.33
+Nodes (6): publish, if, name, needs, runs-on, timeout-minutes
 
-### Community 370 - "headless-png.test.ts"
-Cohesion: 0.38
-Nodes (5): chromeStyleMultiIdatPng(), chunk(), crc32(), PNG_SIG, start()
-
-### Community 389 - "renderLevel"
-Cohesion: 0.62
-Nodes (7): SourceFolderTree(), dropProps(), isDescendant(), nodeIds(), parentOf(), renderLevel(), visibleFolder()
+### Community 370 - "fixture"
+Cohesion: 0.53
+Nodes (4): fixture(), draw(), event(), select()
 
 ### Community 392 - "passive-tooltip.test.tsx"
 Cohesion: 0.22
 Nodes (4): fixture(), Probe(), render(), style()
 
-### Community 393 - "createEditorLease"
-Cohesion: 0.39
-Nodes (3): createEditorLease(), dispose(), fail()
-
 ### Community 394 - "solveWithFloors"
 Cohesion: 0.60
 Nodes (6): firstTrue(), solveWithFloors(), aFor(), ah(), cost(), qh()
 
-### Community 396 - "keyboard-interaction-routing.test.tsx"
-Cohesion: 0.03
-Nodes (66): DockOverlay(), expandAndReveal(), suppressFoldDuringReveal(), probeArrivalExpanded(), revealArrival(), shouldStampGeometryMute(), finishDictation(), usePluginQuestionDictationTarget() (+58 more)
+### Community 396 - "question-dock.tsx"
+Cohesion: 0.02
+Nodes (151): AttachFilesButton(), AttachmentPopup(), attachmentPopupPlacement(), noSubscribe(), pathsForFiles(), useDesktopPaths(), DockOverlay(), expandAndReveal() (+143 more)
 
-### Community 397 - "source-folder-tree.tsx"
-Cohesion: 0.33
-Nodes (5): OrganizationChange, RowEditing, SOURCE_DRAG_TYPE, sourceNameMatches(), TreeSource
-
-### Community 398 - "citation-comment-popover.tsx"
-Cohesion: 0.17
-Nodes (16): CitationCommentEditor(), CommentDismissal, commentDismissalOutcome(), commentKeyAction(), CitationCommentPopover(), cancel(), chipHost(), dismiss() (+8 more)
-
-### Community 404 - "plan-layout-node-ids.test.ts"
+### Community 397 - "dev-server-readiness.cjs"
 Cohesion: 0.40
-Nodes (4): chartMeasure, EDGES, NODES, RESERVED_IDS
+Nodes (3): http, https, waitForDevServer()
+
+### Community 398 - "CitationCommentPopover"
+Cohesion: 0.46
+Nodes (8): CitationCommentPopover(), cancel(), chipHost(), dismiss(), getAnchorRect(), save(), sourceRange(), update()
+
+### Community 399 - "fixture"
+Cohesion: 0.40
+Nodes (3): credential(), fixture(), factory()
+
+### Community 405 - "PluginProblemEditorHandle"
+Cohesion: 0.14
+Nodes (3): EditorKeyOwner, PluginProblemEditorHandle, PluginQuestionEditorKey
 
 ### Community 406 - "on"
 Cohesion: 0.40
 Nodes (5): on, pull_request, push, workflow_dispatch, branches
 
-### Community 410 - "electron"
-Cohesion: 0.50
-Nodes (3): { contextBridge, ipcRenderer, webUtils }, electron@^44.9.3, electron
+### Community 422 - "theme-live.test.tsx"
+Cohesion: 0.10
+Nodes (3): CanvasData, Probe(), value()
+
+### Community 424 - "tooltip.tsx"
+Cohesion: 0.09
+Nodes (28): MessageAction(), containsPoint(), ContentProps, ContentSlottable, emptySnapshot(), hull(), cross(), half() (+20 more)
 
 ## Knowledge Gaps
-- **19 isolated node(s):** `Runtime`, `./src/server/jobs.ts`, `./src/server/stores.ts`, `./src/server/turn-liveness.ts`, `RFC-4122` (+14 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 5495 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **76 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **19 isolated node(s):** `Runtime`, `RFC-4122`, `LH_DATA_DIR`, `LH_AUTH_FILE`, `LH_IGNORE_ENV_KEYS` (+14 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 5290 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **65 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `ref_node_assert`, `react-dom`, `core/index.ts`, `keyboard.ts`, `native-messages.ts`, `plugin-outcome-badges.test.tsx`, `plugin-ui-host.tsx`, `core/plugin-questions.ts`, `extraction-coverage.tsx`, `chatgpt-connection-ui.test.tsx`, `side-thread-dock.test.tsx`, `chat.tsx`, `path-input.tsx`, `keys-section.tsx`, `question-dock.tsx`, `read-images.test.tsx`, `contracts.ts`, `package.json`, `learner-images.test.tsx`, `demos.test.tsx`, `sidebar.tsx`, `plugin-frontend.test.tsx`, `file-access.test.ts`, `session-find.tsx`, `browser-fixture.mjs`, `render-plan-block.test.tsx`, `source-folder-tree.tsx`, `demo-panel.test.tsx`, `native-panel-restoration.test.tsx`, `dock-height.test.tsx`, `render-update-settings.test.tsx`, `plan-chip-toggle.test.tsx`, `session-folders.ts`, `subscription-connections.tsx`, `graph-view.tsx`, `sidebar-folders.tsx`, `chain-navigation-ui.test.tsx`, `chain-table.tsx`, `plugin-question-transcript.test.tsx`, `agent-section.tsx`, `question-layout-dock.test.tsx`, `plan-block.tsx`, `subscription-connection-ui.test.tsx`, `question-dock.tsx`, `jobs-context.ts`, `quoteFilePath`, `plugin-question-lifecycle.test.tsx`, `use-question-layout.ts`, `claude-code-harness.test.ts`, `custom-provider-key-clear.test.tsx`, `keyboard-shortcuts.tsx`, `citation-source.ts`, `render-stats-bar.test.tsx`, `plugin-shortcuts.ts`, `source-tree-drag.test.tsx`, `use-side-thread.ts`, `question-preview.tsx`, `chatgpt-connection.tsx`, `chat-markdown-streaming.test.tsx`, `themes-api.test.tsx`, `subscription-client.ts`, `plugin-shortcut-integration.test.tsx`, `compaction-divider.tsx`, `side-thread.tsx`, `keyboard-interaction-routing.test.tsx`, `source-folder-tree.tsx`, `citation-comment-popover.tsx`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
-- **What connects `Runtime`, `./src/server/jobs.ts`, `./src/server/stores.ts` to the rest of the system?**
+- **Why does `react` connect `react` to `ref_node_assert`, `settings-body.ts`, `react-dom`, `plugins.tsx`, `keyboard-shortcuts.tsx`, `plugin-question-header.test.tsx`, `plugin-ui-controls.tsx`, `extraction-coverage.tsx`, `useInteractionLayers`, `selection-toolbar-integration.test.tsx`, `chat.tsx`, `path-input.tsx`, `floating-window-geometry.ts`, `keys-section.tsx`, `question-dock.tsx`, `read-images.test.tsx`, `contracts.ts`, `package.json`, `demos.test.tsx`, `sidebar.tsx`, `file-access.test.ts`, `session-find.tsx`, `chat-dev-render.test.tsx`, `observability.ts`, `browser-fixture.mjs`, `render-plan-block.test.tsx`, `source-folder-tree.tsx`, `interaction-layers.tsx`, `store/settings.ts`, `graph-view.tsx`, `session-evidence.ts`, `native-panel-restoration.test.tsx`, `LhMessage`, `dock-height.test.tsx`, `core/index.ts`, `native-messages.ts`, `GraphView`, `chain-navigation-ui.test.tsx`, `selection-toolbar.tsx`, `layout.tsx`, `plugin-question-transcript.test.tsx`, `agent-section.tsx`, `question-layout-dock.test.tsx`, `plan-block.tsx`, `practice.ts`, `file-path-drop-zone.test.tsx`, `use-question-layout.ts`, `plugin-outcome-badges.test.tsx`, `custom-provider-key-clear.test.tsx`, `plugin-editor-width.test.tsx`, `mermaid-render.ts`, `source-tree-drag.test.tsx`, `PluginTree`, `use-side-thread.ts`, `tool-call-card.tsx`, `plugin-frontend.test.tsx`, `[section]/route.ts`, `delete-node-dialog.tsx`, `plugin-problem-components.test.tsx`, `sync-status-badge.tsx`, `side-thread.tsx`, `question-dock.tsx`, `theme-live.test.tsx`, `tooltip.tsx`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **What connects `Runtime`, `RFC-4122`, `LH_DATA_DIR` to the rest of the system?**
   _19 weakly-connected nodes found - possible missing edges._
-- **Should `server/side-chat.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.041264266900790166 - nodes in this community are weakly interconnected._
-- **Why does `@earendil-works/pi-ai` connect `@earendil-works/pi-ai` to `server/side-chat.ts`, `ref_node_assert`, `native-messages.ts`, `core/side-chat.ts`, `subscription-bridge.ts`, `pdf-reader.ts`, `side-thread-dock.test.tsx`, `chat.tsx`, `chat-handler.ts`, `LhMessage`, `question-dock.tsx`, `read-images.test.tsx`, `ports.ts`, `server/jobs.ts`, `smoke-learner-images.mjs`, `contracts.ts`, `package.json`, `core/settings.ts`, `ref_node_url`, `learner-images.test.tsx`, `acp-agent.ts`, `store/chats.ts`, `ref_node_http`, `retry-failed-turn.test.ts`, `demos.test.tsx`, `keys.ts`, `file-access.test.ts`, `@earendil-works/pi-agent-core`, `plugin-submissions.ts`, `session-core.ts`, `custom-provider.ts`, `pdf-figure-annotation.test.tsx`, `server/model-catalog.ts`, `claude-code-stream.test.ts`, `worker-request-admission.test.ts`, `tool-bridge.ts`, `server/index.ts`, `remote-model-catalog.ts`, `jobs.test.ts`, `chatgpt-bridge.ts`, `session-evidence.ts`, `mcp-server.ts`, `agent/plugin-agents.ts`, `catalog.ts`, `stream.ts`, `worker-admission-integration.test.ts`, `handoff.ts`, `native-panel-restoration.test.tsx`, `plan-chip-toggle.test.tsx`, `core/plugins.ts`, `web-subscriptions.ts`, `chatgpt-request-cycle.test.ts`, `session-query-fixtures.ts`, `subscriptions.cjs`, `claude-code/transcript.ts`, `agent/models.ts`, `plugin-question-tools.ts`, `agent-section.tsx`, `question-dock.tsx`, `antigravity-annotated-question-host.test.ts`, `antigravity-host-settlement.test.ts`, `job-delivery-recovery.test.ts`, `claude-code-harness.test.ts`, `cli-events.ts`, `plugin-submission-native.test.ts`, `side-chat.test.ts`, `use-side-thread.ts`, `extraction.ts`, `chat-markdown-streaming.test.tsx`, `gemini-thought-signature.test.ts`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Should `antigravity-conversation-continuation.test.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.12681159420289856 - nodes in this community are weakly interconnected._
+- **Why does `@earendil-works/pi-ai` connect `LhMessage` to `antigravity-conversation-continuation.test.ts`, `ref_node_assert`, `settings-body.ts`, `plugins.tsx`, `input-events.ts`, `core/side-chat.ts`, `subscription-bridge.ts`, `pdf-reader.ts`, `chat.tsx`, `chat-flow.test.ts`, `pdf-figure-annotation.test.tsx`, `read-images.test.tsx`, `chat-handler.ts`, `react`, `smoke-learner-images.mjs`, `contracts.ts`, `package.json`, `core/settings.ts`, `acp-agent.ts`, `store/chats.ts`, `demos.test.tsx`, `prompt-overrides.test.ts`, `file-access.test.ts`, `tools.ts`, `plugin-submissions.ts`, `observability.ts`, `custom-provider.ts`, `server/model-catalog.ts`, `notes-import.test.tsx`, `claude-code-stream.test.ts`, `worker-request-admission.test.ts`, `tool-bridge.ts`, `server/index.ts`, `remote-model-catalog.ts`, `background-capture.ts`, `chatgpt-bridge.ts`, `session-evidence.ts`, `mcp-server.ts`, `core/plugin-problems.ts`, `catalog.ts`, `stream.ts`, `demo-builder.ts`, `native-panel-restoration.test.tsx`, `LhMessage`, `core/index.ts`, `native-messages.ts`, `agent/plugin-workers.ts`, `chatgpt-request-cycle.test.ts`, `@earendil-works/pi-ai`, `session-query-fixtures.ts`, `memoryLedgers`, `provider-neutral-agents.test.ts`, `claude-code/transcript.ts`, `agent/models.ts`, `core/plugins.ts`, `antigravity-acp.test.ts`, `practice.ts`, `antigravity-annotated-question-host.test.ts`, `side-chat-delivery.test.ts`, `antigravity-host-settlement.test.ts`, `job-delivery-recovery.test.ts`, `claude-code-harness.test.ts`, `web-search.test.ts`, `cli-events.ts`, `claude-code-tool-bridge.test.ts`, `ref_node_crypto`, `side-chat.test.ts`, `subscription-ipc.cjs`, `use-side-thread.ts`, `agent-image-paths.test.ts`, `extraction.ts`, `plugin-frontend.test.tsx`, `stored-read-images.ts`, `session-query-tool.test.ts`, `plugin-contributions.test.ts`, `gemini-thought-signature.test.ts`, `question-dock.tsx`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Should `ref_node_assert` be split into smaller, more focused modules?**
-  _Cohesion score 0.016654844658816854 - nodes in this community are weakly interconnected._
-- **Why does `@earendil-works/pi-agent-core` connect `@earendil-works/pi-agent-core` to `server/side-chat.ts`, `ref_node_assert`, `native-messages.ts`, `plugin-ui-host.tsx`, `core/plugin-questions.ts`, `pdf-reader.ts`, `chat-handler.ts`, `LhMessage`, `ports.ts`, `server/jobs.ts`, `smoke-learner-images.mjs`, `package.json`, `core/settings.ts`, `acp-agent.ts`, `ref_node_http`, `retry-failed-turn.test.ts`, `file-access.test.ts`, `session-core.ts`, `server/model-catalog.ts`, `plugin-host.ts`, `claude-code-stream.test.ts`, `worker-request-admission.test.ts`, `mcp-server.ts`, `agent/plugin-agents.ts`, `catalog.ts`, `contracts/plan.ts`, `worker-admission-integration.test.ts`, `handoff.ts`, `core/plugins.ts`, `chatgpt-request-cycle.test.ts`, `@earendil-works/pi-ai`, `pdf-ops.ts`, `agent/models.ts`, `plugin-question-tools.ts`, `runPiTurn`, `agent-section.tsx`, `antigravity-host-settlement.test.ts`, `job-delivery-recovery.test.ts`, `plugin-submission-native.test.ts`, `extraction.ts`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **Should `core/themes.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08383838383838384 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0165780334273931 - nodes in this community are weakly interconnected._
+- **Why does `AcpClient` connect `AcpClient` to `acp-agent.ts`, `catalog.ts`, `run`, `antigravity-acp.test.ts`, `DirectMcpServer`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+- **Should `settings-body.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.03760330578512397 - nodes in this community are weakly interconnected._
