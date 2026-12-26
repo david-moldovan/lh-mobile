@@ -1,16 +1,15 @@
-# electron-builder config — LearnHarness desktop (macOS arm64; Windows/Linux x64).
+# electron-builder config — mLearn desktop (macOS arm64 & x64; Windows/Linux x64).
 #
-# Shape (fact-checked 2026-09-17):
+# Shape:
 #   - the app's real server (.next/standalone, curated by
 #     scripts/build-server.mjs) ships via extraResources — OUTSIDE the asar,
 #     because native .node/dylib can't dlopen from a read-only archive and
 #     server.js process.chdir()s into its own dir;
 #   - the asar holds only the shell (electron/main.cjs + package.json);
-#   - signed + notarized since 2026-10-08 (Developer ID Application cert in
-#     the login keychain; notary credentials in the LH_NOTARY keychain
-#     profile; the profile + team env vars are baked into desktop:dist).
-appId: com.learnharness.LearnHarness
-productName: LearnHarness
+#   - macOS builds use ad-hoc signing (identity: "-", hardenedRuntime: false,
+#     notarize: false) so Apple Silicon executes without Apple Developer secrets.
+appId: com.davidmoldovan.mlearn
+productName: mLearn
 directories:
   output: dist
 # Icons (owner ruling, 2026-10-13) — per-platform sources in build/:
@@ -122,9 +121,12 @@ mac:
     - target: dmg
       arch:
         - arm64
+        - x64
     - target: zip
       arch:
         - arm64
+        - x64
+  artifactName: "${productName}-${version}-${arch}-mac.${ext}"
   # Locale trim (payload wave, 2026-09-24): English-only app — cuts
   # every non-en .lproj from the frameworks (the STT/mic entitlements
   # don't depend on locales). Revisit only if localization ever lands.
@@ -134,19 +136,14 @@ mac:
   # Laid for the STT milestone (researcher-verified): the TCC mic prompt
   # reads this string; macOS asks regardless of Electron's own handlers.
   extendInfo:
-    NSMicrophoneUsageDescription: "LearnHarness uses the microphone only for speech-to-text input into your sessions."
-  hardenedRuntime: true
+    NSMicrophoneUsageDescription: "mLearn uses the microphone only for speech-to-text input into your sessions."
+  identity: "-"
+  hardenedRuntime: false
   entitlements: build/entitlements.mac.plist
-  # Signing + notarization (flipped 2026-10-08): identity auto-detects the
-  # Developer ID Application certificate from the login keychain;
-  # notarize: true makes electron-builder sign → submit to Apple's notary
-  # service → staple the ticket, all inside this one build (credentials
-  # via the LH_NOTARY keychain profile, env baked into desktop:dist).
-  # Adds minutes per build (Apple's scan queue). Verification battery:
-  # codesign --verify --deep / spctl --assess / stapler validate.
-  notarize: true
+  notarize: false
 dmg:
   title: "${productName} ${version}"
+  artifactName: "${productName}-${version}-${arch}.${ext}"
   # Owner artwork: 540×380 at 1×; the sibling background@2x.png is
   # combined into a Retina TIFF by dmg-builder. Centres use 1× coordinates.
   background: build/background.png
@@ -174,8 +171,12 @@ win:
 nsis:
   oneClick: true
   perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: mLearn
 linux:
   icon: build/icon.png
+  executableName: mlearn
   target:
     - target: AppImage
       arch:
@@ -183,21 +184,30 @@ linux:
     - target: deb
       arch:
         - x64
+    - target: rpm
+      arch:
+        - x64
+    - target: pacman
+      arch:
+        - x64
   artifactName: "${productName}-${version}-${arch}.${ext}"
   category: Education
   # Match Electron's app_id/WM_CLASS to the installed desktop launcher.
   syncDesktopName: true
-  # Both targets update via electron-updater 6.8.9. AppImage replaces its
-  # own file; deb uses dpkg/apt and may request administrator permission.
+pacman:
+  depends:
+    - gtk3
+    - nss
+    - libxss
+    - libxtst
+    - xdg-utils
+    - at-spi2-core
+    - libsecret
+    - libnotify
+    - alsa-lib
 publish:
-  # Update feed = GitHub Releases (decided 2026-10-08): latest-mac.yml +
-  # zip/blockmap live on releases; electron-updater reads them anonymously.
-  # REQUIRES THE REPO TO BE PUBLIC before 0.3.0 ships — anonymous downloads
-  # from a private repo are impossible, and a token baked into the app
-  # would be a leak. desktop:dist passes no --publish flag, so builds never
-  # upload; publishing happens at release time (GH_TOKEN + --publish).
   - provider: github
-    owner: amosblomqvist
-    repo: learnharness
-    # All three CI jobs contribute assets; only the owner publishes it.
+    owner: david-moldovan
+    repo: lh-mobile
+    # All four CI jobs contribute assets; the publish job merges mac feeds and uploads them.
     releaseType: draft

@@ -215,7 +215,7 @@ export function createGithubClient(opts: GithubClientOptions): GithubSyncClient 
 		Authorization: `Bearer ${pat}`,
 		Accept: "application/vnd.github+json",
 		"X-GitHub-Api-Version": GITHUB_API_VERSION,
-		"User-Agent": "LearnHarness-Sync",
+		"User-Agent": "mLearn-Sync",
 	};
 
 	async function requestRaw(
@@ -423,7 +423,7 @@ export function createGithubClient(opts: GithubClientOptions): GithubSyncClient 
 		async bootstrapEmptyRepo(metadata: SyncRepoMetadata): Promise<string> {
 			const content = Buffer.from(`${JSON.stringify(metadata, null, 2)}\n`, "utf-8").toString("base64");
 			const payload: Record<string, unknown> = {
-				message: "Initialize LearnHarness sync",
+				message: "Initialize mLearn sync",
 				content,
 			};
 			if (branch) {

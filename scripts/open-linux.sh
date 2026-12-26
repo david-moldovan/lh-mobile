@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-APP_BIN="$REPO_DIR/dist/linux-unpacked/learnharness"
+APP_BIN="$REPO_DIR/dist/linux-unpacked/mlearn"
 
 if [ ! -x "$APP_BIN" ]; then
   echo "Error: built app not found at $APP_BIN" >&2

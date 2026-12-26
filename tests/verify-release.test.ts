@@ -1,10 +1,8 @@
 /**
  * The final release gate (scripts/verify-release.ts) — pure-function tests
- * plus CLI end-to-end runs, all offline against fixtures. The expected asset
- * names asserted here are the ones verified against the INSTALLED
- * app-builder-lib 26.15.3 (see the script header for the derivation):
- * 11 assets — 4 installers (dmg / NSIS exe / AppImage / deb), the mac
- * updater ZIP, its/exe/dmg blockmaps, and the three latest*.yml feeds.
+ * plus CLI end-to-end runs, all offline against fixtures.
+ * 17 assets: mac arm64+x64 dmg/zip + blockmaps, win NSIS exe + blockmap,
+ * linux AppImage/deb/rpm/pacman, and the three latest*.yml feeds.
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -34,7 +32,7 @@ function asset(id: number, name: string, overrides: Partial<ReleaseAsset> = {}):
 	return { id, name, size: 5000, state: "uploaded", ...overrides };
 }
 
-/** The complete, healthy 11-asset draft for a version. */
+/** The complete, healthy 17-asset draft for a version. */
 function healthyRelease(version: string, tagForm: "v" | "bare" = "v"): ReleaseRecord {
 	const e = expectedAssets(version);
 	return {
@@ -45,7 +43,7 @@ function healthyRelease(version: string, tagForm: "v" | "bare" = "v"): ReleaseRe
 	};
 }
 
-/** The three update feeds exactly as app-builder-lib writes them. */
+/** The three update feeds as produced by electron-builder + merge-mac-feeds.mjs. */
 function healthyFeeds(version: string, release: ReleaseRecord): Record<string, string> {
 	const byName = new Map(release.assets.map((entry) => [entry.name, entry]));
 	const feeds: Record<string, string> = {};
@@ -64,16 +62,22 @@ function healthyFeeds(version: string, release: ReleaseRecord): Record<string, s
 }
 
 describe("release gate — expected asset inventory", () => {
-	it("is exactly the 11 verified builder outputs for the version", () => {
+	it("is exactly the 17 verified builder outputs for the version", () => {
 		assert.deepEqual(expectedAssets(VERSION).files, [
-			"LearnHarness-0.2.0-arm64.dmg",
-			"LearnHarness-0.2.0-arm64-mac.zip",
-			"LearnHarness-0.2.0-x64-setup.exe",
-			"LearnHarness-0.2.0-x86_64.AppImage",
-			"LearnHarness-0.2.0-amd64.deb",
-			"LearnHarness-0.2.0-arm64.dmg.blockmap",
-			"LearnHarness-0.2.0-arm64-mac.zip.blockmap",
-			"LearnHarness-0.2.0-x64-setup.exe.blockmap",
+			"mLearn-0.2.0-arm64.dmg",
+			"mLearn-0.2.0-arm64-mac.zip",
+			"mLearn-0.2.0-x64.dmg",
+			"mLearn-0.2.0-x64-mac.zip",
+			"mLearn-0.2.0-x64-setup.exe",
+			"mLearn-0.2.0-x86_64.AppImage",
+			"mLearn-0.2.0-amd64.deb",
+			"mLearn-0.2.0-x86_64.rpm",
+			"mLearn-0.2.0-x64.pacman",
+			"mLearn-0.2.0-arm64.dmg.blockmap",
+			"mLearn-0.2.0-arm64-mac.zip.blockmap",
+			"mLearn-0.2.0-x64.dmg.blockmap",
+			"mLearn-0.2.0-x64-mac.zip.blockmap",
+			"mLearn-0.2.0-x64-setup.exe.blockmap",
 			"latest-mac.yml",
 			"latest.yml",
 			"latest-linux.yml",
@@ -161,12 +165,16 @@ describe("release gate — packaging-config drift guard", () => {
 		["linux artifactName", (config) => { (config.linux as Record<string, unknown>).artifactName = "${name}-${version}-${arch}.${ext}"; }],
 		["win artifactName", (config) => { (config.win as Record<string, unknown>).artifactName = "${productName}-${version}-setup.${ext}"; }],
 		["mac artifactName", (config) => { (config.mac as Record<string, unknown>).artifactName = "${productName}-${version}.${ext}"; }],
+		["dmg artifactName", (config) => { (config.dmg as Record<string, unknown>).artifactName = "${productName}-${version}.${ext}"; }],
+		["mac identity", (config) => { (config.mac as Record<string, unknown>).identity = "Developer ID"; }],
+		["mac notarize", (config) => { (config.mac as Record<string, unknown>).notarize = true; }],
 		["top-level artifactName", (config) => { config.artifactName = "${name}-${version}.${ext}"; }],
 		["productName", (config) => { config.productName = "learnharness"; }],
 		["mac targets", (config) => { (config.mac as Record<string, unknown>).target = [{ target: "dmg", arch: ["arm64"] }]; }],
 		["win target", (config) => { (config.win as Record<string, unknown>).target = [{ target: "appx", arch: ["x64"] }]; }],
 		["linux targets", (config) => { (config.linux as Record<string, unknown>).target = [{ target: "AppImage", arch: ["x64"] }]; }],
-		["publish provider", (config) => { config.publish = [{ provider: "github", releaseType: "prerelease" }]; }],
+		["publish provider", (config) => { config.publish = [{ provider: "github", owner: "david-moldovan", repo: "lh-mobile", releaseType: "prerelease" }]; }],
+		["publish repo", (config) => { config.publish = [{ provider: "github", owner: "other", repo: "lh-mobile", releaseType: "draft" }]; }],
 		["package name", () => { /* pkg checked below */ }],
 	];
 	for (const [label, mutate] of drifts) {
@@ -176,7 +184,7 @@ describe("release gate — packaging-config drift guard", () => {
 			const pkg = label === "package name" ? { ...realPkg, name: "other" } : realPkg;
 			const verdict = verifyConfigAssumptions(config, pkg);
 			assert.ok(!verdict.ok);
-			assert.match(verdict.errors.join("\n"), /expected names no longer hold|would not land in the draft|no longer "learnharness"|productName is /);
+			assert.match(verdict.errors.join("\n"), /expected names no longer hold|would not land in the draft|no longer "mlearn"|productName is |ad-hoc signing|expected false/);
 		});
 	}
 });
@@ -185,11 +193,11 @@ describe("release gate — asset inventory", () => {
 	it("passes a complete draft and names every deviation", () => {
 		assert.ok(verifyAssets(healthyRelease(VERSION), expectedAssets(VERSION)).ok);
 		const release = healthyRelease(VERSION);
-		release.assets = release.assets.filter((entry) => entry.name !== "LearnHarness-0.2.0-x64-setup.exe.blockmap");
-		release.assets.push(asset(9999, "LearnHarness-0.2.0-x64.AppImage"));
-		release.assets.push(asset(9998, "LearnHarness-0.1.0-x64-setup.exe"));
-		release.assets.push(asset(9997, "LearnHarness-0.2.0-arm64.dmg", { size: 0 }));
-		release.assets.push(asset(9996, "LearnHarness-0.2.0-arm64.dmg", { state: "starter" }));
+		release.assets = release.assets.filter((entry) => entry.name !== "mLearn-0.2.0-x64-setup.exe.blockmap");
+		release.assets.push(asset(9999, "mLearn-0.2.0-x64.AppImage"));
+		release.assets.push(asset(9998, "mLearn-0.1.0-x64-setup.exe"));
+		release.assets.push(asset(9997, "mLearn-0.2.0-arm64.dmg", { size: 0 }));
+		release.assets.push(asset(9996, "mLearn-0.2.0-arm64.dmg", { state: "starter" }));
 		const verdict = verifyAssets(release, expectedAssets(VERSION));
 		assert.ok(!verdict.ok);
 		const joined = verdict.errors.join("\n");
@@ -204,8 +212,8 @@ describe("release gate — asset inventory", () => {
 
 describe("release gate — updater reference hygiene", () => {
 	it("accepts bare asset names only", () => {
-		assert.ok(isPlainAssetName("LearnHarness-0.2.0-arm64.dmg"));
-		for (const bad of ["", ".", "..", "../LearnHarness.zip", "dist/LearnHarness.zip", "https://evil.example/app.zip",
+		assert.ok(isPlainAssetName("mLearn-0.2.0-arm64.dmg"));
+		for (const bad of ["", ".", "..", "../mLearn.zip", "dist/mLearn.zip", "https://evil.example/app.zip",
 			"http://evil.example/app.zip", "file:///etc/passwd", "C:\\app.zip", "~x/app.zip", "app.zip?q=1", "app.zip#x"]) {
 			assert.equal(isPlainAssetName(bad), false, bad);
 		}
@@ -219,23 +227,27 @@ describe("release gate — update feeds", () => {
 		assert.ok(verdict.ok, JSON.stringify(verdict, null, 2));
 	});
 
-	it("accepts either AppImage/deb order in latest-linux.yml (builder order is not deterministic)", () => {
+	it("accepts arbitrary Linux entry order in latest-linux.yml", () => {
 		const release = healthyRelease(VERSION);
 		const e = expectedAssets(VERSION);
 		const feeds = healthyFeeds(VERSION, release);
-		// Same content, deb entry first (writeUpdateInfoFiles keeps whichever
-		// target finished first; the gate must accept both).
 		feeds["latest-linux.yml"] = [
 			`version: ${VERSION}`,
 			"files:",
+			`  - url: ${e.linux.pacman}`,
+			`    sha512: ${sha512(e.linux.pacman)}`,
+			"    size: 5000",
+			`  - url: ${e.linux.rpm}`,
+			`    sha512: ${sha512(e.linux.rpm)}`,
+			"    size: 5000",
 			`  - url: ${e.linux.deb}`,
 			`    sha512: ${sha512(e.linux.deb)}`,
 			"    size: 5000",
 			`  - url: ${e.linux.appImage}`,
 			`    sha512: ${sha512(e.linux.appImage)}`,
 			"    size: 5000",
-			`path: ${e.linux.deb}`,
-			`sha512: ${sha512(e.linux.deb)}`,
+			`path: ${e.linux.pacman}`,
+			`sha512: ${sha512(e.linux.pacman)}`,
 			"releaseDate: '2026-10-13T09:37:13.265Z'",
 		].join("\n") + "\n";
 		const verdict = verifyMetadataFiles(feeds, release, expectedAssets(VERSION));
@@ -256,36 +268,43 @@ describe("release gate — update feeds", () => {
 		}, /is not a bare asset name/],
 		["reference to an asset the release does not hold", (feeds) => {
 			const e = expectedAssets(VERSION);
-			feeds["latest.yml"] = feeds["latest.yml"]!.replace(`url: ${e.win.exe}`, "url: LearnHarness-0.1.0-x64-setup.exe");
-		}, /references "LearnHarness-0\.1\.0-x64-setup\.exe" which is not an asset/],
+			feeds["latest.yml"] = feeds["latest.yml"]!.replace(`url: ${e.win.exe}`, "url: mLearn-0.1.0-x64-setup.exe");
+		}, /references "mLearn-0\.1\.0-x64-setup\.exe" which is not an asset/],
 		["size disagreeing with the uploaded asset", (feeds) => {
 			const e = expectedAssets(VERSION);
 			feeds["latest.yml"] = feeds["latest.yml"]!.replace("size: 5000", "size: 4999");
 			void e;
 		}, /size 4999 ≠ release asset size 5000/],
-		["mac ZIP not first (legacy path/sha512 would mislead the updater)", (feeds) => {
+		["mac arm64 ZIP not first", (feeds) => {
 			const e = expectedAssets(VERSION);
 			feeds["latest-mac.yml"] = feeds["latest-mac.yml"]!.replace(
-				`files:\n  - url: ${e.mac.zip}\n    sha512: ${sha512(e.mac.zip)}\n    size: 5000\n  - url: ${e.mac.dmg}\n    sha512: ${sha512(e.mac.dmg)}\n    size: 5000\n`,
-				`files:\n  - url: ${e.mac.dmg}\n    sha512: ${sha512(e.mac.dmg)}\n    size: 5000\n  - url: ${e.mac.zip}\n    sha512: ${sha512(e.mac.zip)}\n    size: 5000\n`,
-			).replace(`path: ${e.mac.zip}\nsha512: ${sha512(e.mac.zip)}\n`, `path: ${e.mac.dmg}\nsha512: ${sha512(e.mac.dmg)}\n`);
+				`files:\n  - url: ${e.mac.zipArm64}\n    sha512: ${sha512(e.mac.zipArm64)}\n    size: 5000\n  - url: ${e.mac.zipX64}\n    sha512: ${sha512(e.mac.zipX64)}\n    size: 5000\n`,
+				`files:\n  - url: ${e.mac.zipX64}\n    sha512: ${sha512(e.mac.zipX64)}\n    size: 5000\n  - url: ${e.mac.zipArm64}\n    sha512: ${sha512(e.mac.zipArm64)}\n    size: 5000\n`,
+			).replace(`path: ${e.mac.zipArm64}\nsha512: ${sha512(e.mac.zipArm64)}\n`, `path: ${e.mac.zipX64}\nsha512: ${sha512(e.mac.zipX64)}\n`);
 		}, /files\[0\] must be/],
+		["mac x64 dmg before x64 zip (both zips must precede dmgs)", (feeds) => {
+			const e = expectedAssets(VERSION);
+			feeds["latest-mac.yml"] = feeds["latest-mac.yml"]!.replace(
+				`  - url: ${e.mac.zipX64}\n    sha512: ${sha512(e.mac.zipX64)}\n    size: 5000\n  - url: ${e.mac.dmgArm64}\n    sha512: ${sha512(e.mac.dmgArm64)}\n    size: 5000\n`,
+				`  - url: ${e.mac.dmgArm64}\n    sha512: ${sha512(e.mac.dmgArm64)}\n    size: 5000\n  - url: ${e.mac.zipX64}\n    sha512: ${sha512(e.mac.zipX64)}\n    size: 5000\n`,
+			);
+		}, /leading entries must be/],
 		["mac legacy path pointing away from files[0]", (feeds) => {
 			const e = expectedAssets(VERSION);
-			feeds["latest-mac.yml"] = feeds["latest-mac.yml"]!.replace(`path: ${e.mac.zip}`, `path: ${e.mac.dmg}`);
+			feeds["latest-mac.yml"] = feeds["latest-mac.yml"]!.replace(`path: ${e.mac.zipArm64}`, `path: ${e.mac.dmgArm64}`);
 		}, /top-level path is/],
 		["mac legacy sha512 not matching files[0]", (feeds) => {
-			feeds["latest-mac.yml"] = feeds["latest-mac.yml"]!.replace(`sha512: ${sha512("LearnHarness-0.2.0-arm64-mac.zip")}\nreleaseDate`, `sha512: ${sha512("tampered")}\nreleaseDate`);
+			feeds["latest-mac.yml"] = feeds["latest-mac.yml"]!.replace(`sha512: ${sha512("mLearn-0.2.0-arm64-mac.zip")}\nreleaseDate`, `sha512: ${sha512("tampered")}\nreleaseDate`);
 		}, /top-level sha512 does not match/],
-		["missing deb entry in latest-linux.yml", (feeds) => {
+		["missing rpm entry in latest-linux.yml", (feeds) => {
 			const e = expectedAssets(VERSION);
 			feeds["latest-linux.yml"] = feeds["latest-linux.yml"]!.replace(
-				`  - url: ${e.linux.deb}\n    sha512: ${sha512(e.linux.deb)}\n    size: 5000\n`, "",
-			).replace(`path: ${e.linux.appImage}`, `path: ${e.linux.appImage}`);
+				`  - url: ${e.linux.rpm}\n    sha512: ${sha512(e.linux.rpm)}\n    size: 5000\n`, "",
+			);
 		}, /must reference exactly/],
 		["extra entry in latest.yml", (feeds) => {
 			const e = expectedAssets(VERSION);
-			feeds["latest.yml"] = feeds["latest.yml"]!.replace("path:", `  - url: ${e.mac.zip}\n    sha512: ${sha512(e.mac.zip)}\n    size: 5000\npath:`);
+			feeds["latest.yml"] = feeds["latest.yml"]!.replace("path:", `  - url: ${e.mac.zipArm64}\n    sha512: ${sha512(e.mac.zipArm64)}\n    size: 5000\npath:`);
 		}, /must reference exactly/],
 		["garbage sha512", (feeds) => {
 			const e = expectedAssets(VERSION);
@@ -310,11 +329,22 @@ describe("release gate — update feeds", () => {
 describe("release gate — workflow wiring", () => {
 	const yaml = require("js-yaml") as { load(source: string): any };
 	const workflow = yaml.load(fs.readFileSync(path.join(repoRoot, ".github", "workflows", "release.yml"), "utf8"));
+	const publish = workflow.jobs.publish;
 	const verify = workflow.jobs.verify;
 
-	it("can see drafts after ALL packaging jobs, only on real tag pushes", () => {
+	it("publish merges mac feeds and uploads after draft + package, only on tag pushes", () => {
+		assert.ok(publish);
+		assert.deepEqual(publish.needs, ["draft", "package"]);
+		assert.equal(publish.if, "github.event_name == 'push'");
+		assert.deepEqual(publish.permissions, { contents: "write" });
+		assert.equal(workflow.jobs.package.permissions, undefined);
+		assert.ok(publish.steps.some((step: any) => step.run?.includes("merge-mac-feeds.mjs")));
+		assert.ok(publish.steps.some((step: any) => step.run?.includes("gh release upload")));
+	});
+
+	it("can see drafts after publish job, only on real tag pushes", () => {
 		assert.ok(verify);
-		assert.equal(verify.needs, "package");
+		assert.equal(verify.needs, "publish");
 		assert.equal(verify.if, "github.event_name == 'push'");
 		// GitHub's release-list API hides drafts from read-only tokens.
 		assert.deepEqual(verify.permissions, { contents: "write" });
@@ -375,7 +405,7 @@ describe("release gate — CLI (offline, repo config)", () => {
 	}
 
 	function workspace(tagForm: "v" | "bare" = "v", version = VERSION) {
-		const root = fs.mkdtempSync(path.join(os.tmpdir(), "lh-release-gate-"));
+		const root = fs.mkdtempSync(path.join(os.tmpdir(), "mlearn-release-gate-"));
 		const release = healthyRelease(version, tagForm);
 		fs.writeFileSync(path.join(root, "releases.json"), JSON.stringify([release]));
 		fs.mkdirSync(path.join(root, "metadata"));
@@ -408,7 +438,7 @@ describe("release gate — CLI (offline, repo config)", () => {
 		try {
 			const result = run(["verify", path.join(root, "releases.json"), path.join(root, "metadata"), "--tag", TAG]);
 			assert.equal(result.status, 0, String(result.stderr));
-			assert.match(result.stdout, /11\/11 expected files present/);
+			assert.match(result.stdout, /17\/17 expected files present/);
 			assert.ok(result.stdout.includes(`OK: draft for ${TAG} is complete`));
 		} finally {
 			fs.rmSync(root, { recursive: true, force: true });
@@ -419,8 +449,8 @@ describe("release gate — CLI (offline, repo config)", () => {
 		const { root } = workspace();
 		try {
 			const release = healthyRelease(VERSION);
-			release.assets = release.assets.filter((entry) => entry.name !== `LearnHarness-${VERSION}-arm64.dmg.blockmap`);
-			release.assets.push(asset(9999, "LearnHarness-0.1.0-x64-setup.exe"));
+			release.assets = release.assets.filter((entry) => entry.name !== `mLearn-${VERSION}-arm64.dmg.blockmap`);
+			release.assets.push(asset(9999, "mLearn-0.1.0-x64-setup.exe"));
 			fs.writeFileSync(path.join(root, "releases.json"), JSON.stringify([release]));
 			const result = run(["verify", path.join(root, "releases.json"), path.join(root, "metadata"), "--tag", TAG]);
 			assert.equal(result.status, 1);

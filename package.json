@@ -1,13 +1,13 @@
 {
-	"name": "learnharness",
+	"name": "mlearn",
 	"version": "0.9.3",
 	"license": "AGPL-3.0-only",
 	"author": {
-		"name": "Amos Blomqvist",
-		"email": "255718537+amosblomqvist@users.noreply.github.com"
+		"name": "David Moldovan",
+		"email": "david.moldovan2009@gmail.com"
 	},
-	"homepage": "https://github.com/amosblomqvist/learnharness",
-	"desktopName": "learnharness.desktop",
+	"homepage": "https://github.com/david-moldovan/lh-mobile",
+	"desktopName": "mlearn.desktop",
 	"description": "An agent harness for learning: adaptive teaching, practice, and a persistent knowledge graph.",
 	"type": "module",
 	"private": true,
@@ -24,9 +24,11 @@
 		"plugins:build-core": "node scripts/build-core-plugins.mjs",
 		"desktop:dev": "concurrently -k \"npm run dev\" \"LH_DEV_URL=http://localhost:3000 electron .\"",
 		"desktop:linux": "rm -rf .next/standalone dist/linux-unpacked && NODE_OPTIONS=--max-old-space-size=4096 npm run build && node scripts/build-server.mjs && electron-builder --linux --x64 --dir",
-		"desktop:open": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const bin=process.platform==='win32'?path.join('dist','win-unpacked','LearnHarness.exe'):process.platform==='linux'?path.join('dist','linux-unpacked','learnharness'):null;if(!bin){console.error('Unsupported platform:',process.platform);process.exit(1);}if(!fs.existsSync(bin)){console.error('Built app not found at',bin);process.exit(1);}cp.spawn(path.resolve(bin),[],{cwd:path.dirname(path.resolve(bin)),detached:true,stdio:'ignore'}).unref();\"",
+		"desktop:win": "node -e \"const fs=require('fs');fs.rmSync('.next/standalone',{recursive:true,force:true});fs.rmSync('dist/win-unpacked',{recursive:true,force:true});\" && npm run build && node scripts/build-server.mjs && npx electron-builder --win --x64 --dir --publish never",
+		"desktop:mac": "rm -rf .next/standalone dist/mac dist/mac-arm64 && NODE_OPTIONS=--max-old-space-size=4096 npm run build && node scripts/build-server.mjs && CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --dir --publish never -c.mac.notarize=false -c.mac.icon=build/icon.icns",
+		"desktop:open": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const bin=process.platform==='win32'?path.join('dist','win-unpacked','mLearn.exe'):process.platform==='linux'?path.join('dist','linux-unpacked','mlearn'):process.platform==='darwin'?path.join('dist',process.arch==='arm64'?'mac-arm64':'mac','mLearn.app','Contents','MacOS','mLearn'):null;if(!bin){console.error('Unsupported platform:',process.platform);process.exit(1);}if(!fs.existsSync(bin)){console.error('Built app not found at',bin);process.exit(1);}cp.spawn(path.resolve(bin),[],{cwd:path.dirname(path.resolve(bin)),detached:true,stdio:'ignore'}).unref();\"",
 		"dev:fresh": "bash scripts/dev-fresh.sh",
-		"desktop:dist": "rm -rf dist .next/standalone && npm run build && node scripts/smoke-provider-runtime.mjs && node scripts/build-server.mjs && node scripts/smoke-server.mjs && DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer} APPLE_KEYCHAIN_PROFILE=LH_NOTARY APPLE_TEAM_ID=JS6XN22HY6 electron-builder --mac --arm64"
+		"desktop:dist": "rm -rf dist .next/standalone && npm run build && node scripts/smoke-provider-runtime.mjs && node scripts/build-server.mjs && node scripts/smoke-server.mjs && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --arm64 --publish never -c.mac.notarize=false -c.mac.icon=build/icon.icns"
 	},
 	"dependencies": {
 		"@earendil-works/pi-agent-core": "1.10.0",

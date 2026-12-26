@@ -419,7 +419,7 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 					parentCommitSha: initCommitSha,
 					uploads,
 					deletions: [],
-					message: `Sync data from LearnHarness (${nowIso})`,
+					message: `Sync data from mLearn (${nowIso})`,
 					includeMetadata: true,
 				});
 			}
@@ -536,7 +536,7 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 				parentCommitSha: remoteCommitSha,
 				uploads,
 				deletions,
-				message: `Sync data from LearnHarness (${nowIso})`,
+				message: `Sync data from mLearn (${nowIso})`,
 				includeMetadata: true,
 			});
 
@@ -582,7 +582,7 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 			const metaBuf = await client.getBlob(metadataEntry.sha);
 			const remoteMeta = parseRepoMetadata(metaBuf);
 			if (remoteMeta && isRemoteSchemaNewer(remoteMeta)) {
-				const errMsg = "Update LearnHarness on this computer to sync.";
+				const errMsg = "Update mLearn on this computer to sync.";
 				const nextState: SyncStateFile = {
 					...state,
 					lastStatus: "update-required",
@@ -705,7 +705,7 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 					parentCommitSha: remoteCommitSha,
 					uploads: uploadsToPush,
 					deletions: [],
-					message: `Sync data from LearnHarness (${nowIso})`,
+					message: `Sync data from mLearn (${nowIso})`,
 					includeMetadata: true,
 				});
 			}
@@ -1046,7 +1046,7 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 				parentCommitSha: remoteCommitSha,
 				uploads: uploadsToPush,
 				deletions: deletionsToPush,
-				message: `Merge synced data from LearnHarness (${nowIso})`,
+				message: `Merge synced data from mLearn (${nowIso})`,
 				includeMetadata: true,
 			});
 		}

@@ -47,14 +47,13 @@ const path = require("node:path");
 // renderer owns the number; this is the IPC widen target).
 const SIDEBAR_AUTOCLOSE = 928;
 
-const PRODUCT_NAME = "LearnHarness";
+const PRODUCT_NAME = "mLearn";
 
-// APP NAME → userData (owner, 2026-10-10): the Application Support dir is
-// exactly "LearnHarness" in dev AND packaged. Packaged Electron would
-// otherwise derive it from package.json "name" (now lowercase
-// "learnharness"), and productName metadata alone doesn't reach app.name.
-// Must run before the LH_DEV_URL suffix below — dev becomes
-// "LearnHarness-dev".
+// APP NAME → userData: the Application Support / config dir is
+// exactly "mLearn" in dev AND packaged. Packaged Electron would
+// otherwise derive it from package.json "name" (lowercase "mlearn"),
+// and productName metadata alone doesn't reach app.name.
+// Must run before the LH_DEV_URL suffix below — dev becomes "mLearn-dev".
 app.setName(PRODUCT_NAME);
 const AUTH_FILE = () => path.join(app.getPath("userData"), "auth.json");
 const DATA_DIR = () => path.join(app.getPath("userData"), "data");
@@ -1069,13 +1068,8 @@ async function main() {
 	createWindow(url, firstWindow => {
 		const fromFirstWindow = event => !firstWindow.isDestroyed() && event.sender === firstWindow.webContents &&
 			trustedSender(event, new URL(url).origin, BrowserWindow);
-		let messages;
-		if (app.isPackaged && !devUrl) {
-			const { dismissalStore, startMessages } = require("./startup-messages.cjs");
-			messages = startMessages(firstWindow, dismissalStore(app.getPath("userData")), app.getVersion());
-		}
-		ipcMain.handle("lh:startup-message:take", event => messages && fromFirstWindow(event) ? messages.take() : null);
-		ipcMain.handle("lh:startup-message:dismiss", (event, id) => !!messages && fromFirstWindow(event) && messages.dismiss(id));
+		ipcMain.handle("lh:startup-message:take", event => fromFirstWindow(event) ? null : null);
+		ipcMain.handle("lh:startup-message:dismiss", (event, _id) => { void fromFirstWindow(event); return false; });
 	});
 	log(`window open: ${url}`);
 	// Startup + 24h checks stay main-owned and read the current preference.
