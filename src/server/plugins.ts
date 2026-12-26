@@ -26,6 +26,9 @@ import { isTurnRunning } from "./turn-liveness.ts";
 import { compactionInFlight } from "./compaction.ts";
 
 export const pluginDirectory = path.join(/* turbopackIgnore: true */ PATHS.data, "plugins");
+// Fork release version (e.g. 0.3.0) is independent from the upstream LearnHarness
+// plugin host API compatibility baseline (e.g. 0.9.3) declared in plugin manifests.
+const pluginHostVersion = packageJson.pluginHostVersion ?? packageJson.version;
 // Explicitly staged by build-server, not discovered by Next's filesystem tracer.
 const core = {
 	directory: path.join(/* turbopackIgnore: true */ PATHS.root, "core-plugins"),
@@ -52,7 +55,7 @@ function runtime(): Runtime {
 		},
 	});
 	const host = createPluginHost({
-		directory: pluginDirectory, core, appVersion: packageJson.version,
+		directory: pluginDirectory, core, appVersion: pluginHostVersion,
 		// The host first restores any interrupted build swap, then sweeps
 		// task records (including disabled packages), then discovers code.
 		recoverTaskRecords: () => Object.fromEntries(Object.entries(recoverPluginTaskRecords(pluginDirectory, coreData)).map(([id, error]) => [id, `Task recovery failed: ${error}`])),
@@ -121,4 +124,4 @@ export async function getPluginQuestionTypeResolver(): Promise<Host["resolveQues
 }
 export const pluginTransport = createPluginTransport({ getHost: getPluginHost, directory: pluginDirectory });
 
-export const communityPluginCatalog = createCommunityPluginCatalog({ getHost: getPluginHost, appVersion: packageJson.version, coreIds: core.ids });
+export const communityPluginCatalog = createCommunityPluginCatalog({ getHost: getPluginHost, appVersion: pluginHostVersion, coreIds: core.ids });
