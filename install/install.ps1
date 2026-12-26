@@ -7,7 +7,7 @@
 .PARAMETER FromSource
     Clone the repository and build mLearn locally.
 .PARAMETER Version
-    Install a specific release tag (e.g. v0.9.3).
+    Install a specific release tag (e.g. v0.3.0).
 .PARAMETER Branch
     Git branch, tag, or ref for -FromSource (default: main).
 .PARAMETER Silent
@@ -53,7 +53,7 @@ Usage:
 
 Options:
   -FromSource       Clone the repository and build mLearn locally (requires git and Node.js >= $MinNodeMajor).
-  -Version <tag>    Install a specific GitHub Release tag (e.g. v0.9.3).
+  -Version <tag>    Install a specific GitHub Release tag (e.g. v0.3.0).
   -Branch <ref>     Git branch, tag, or ref for -FromSource (default: main).
   -Silent           Run installer silently without interactive prompts.
   -Help             Show this help message and exit.

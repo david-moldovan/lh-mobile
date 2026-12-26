@@ -31,7 +31,7 @@ building from source if no release has been published yet).
 
 Options:
   --from-source              Clone the repo and build mLearn locally
-  --version <tag>            Install a specific release tag (e.g. v0.9.3)
+  --version <tag>            Install a specific release tag (e.g. v0.3.0)
   --branch <ref>             Git branch/tag/ref for --from-source (default: main)
   --method <mode>            Linux install method: auto, deb, rpm, pacman, appimage
                              (default: auto)
@@ -42,7 +42,7 @@ Examples:
   curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.sh | bash
   bash install/install.sh --method appimage
   bash install/install.sh --from-source --branch main
-  bash install/install.sh --version v0.9.3
+  bash install/install.sh --version v0.3.0
 EOF
 }
 

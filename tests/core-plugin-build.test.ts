@@ -80,6 +80,9 @@ test("Core Session Notes is staged at 0.9.0, not before the app version bump", (
 	fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ version: "0.9.0" }));
 	buildCorePlugins(root, { run() {} });
 	assert.equal(fs.readFileSync(path.join(root, "core-plugins", id, "manifest.json"), "utf8"), manifest);
+	fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ version: "0.3.0", pluginHostVersion: "0.9.3" }));
+	buildCorePlugins(root, { run() {} });
+	assert.equal(fs.readFileSync(path.join(root, "core-plugins", id, "manifest.json"), "utf8"), manifest);
 }));
 
 test("all supported development/build entry points stage core packages", () => {
