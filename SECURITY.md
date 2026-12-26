@@ -7,7 +7,7 @@ mLearn stores API keys, sign-in tokens, chats, and learning records on your mach
 **Do not open a public issue or pull request for a security problem.**
 
 Report it through GitHub's private vulnerability reporting:
-[Security → Report a vulnerability](https://github.com/david-moldovan/lh-mobile/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/david-moldovan/mlearn/security/advisories/new).
 
 Use the same private route for suspected malicious community plugins or security problems in the community catalog or installer. Include the plugin ID, author repository, and version if known. For ordinary plugin bugs, contact the author; for ordinary listing problems, use the catalog’s listing report link.
 

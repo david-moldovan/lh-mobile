@@ -308,7 +308,7 @@ describe("desktop packaging policy", () => {
 		const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 		assert.equal(pkg.author.name, "David Moldovan");
 		assert.equal(pkg.author.email, "david.moldovan2009@gmail.com");
-		assert.equal(pkg.homepage, "https://github.com/david-moldovan/lh-mobile");
+		assert.equal(pkg.homepage, "https://github.com/david-moldovan/mlearn");
 		assert.equal(pkg.desktopName, "mlearn.desktop");
 	});
 });

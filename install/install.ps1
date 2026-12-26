@@ -35,7 +35,7 @@ try {
     # Ignore on runtimes where SecurityProtocol is managed automatically.
 }
 
-$Repo = "david-moldovan/lh-mobile"
+$Repo = "david-moldovan/mlearn"
 $AppName = "mLearn"
 $MinNodeMajor = 24
 $GitUrl = "https://github.com/$Repo.git"

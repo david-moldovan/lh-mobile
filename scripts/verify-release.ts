@@ -305,10 +305,10 @@ export function verifyConfigAssumptions(config: unknown, pkg: unknown): { ok: tr
 		!isPlainObject(publish) ||
 		publish.provider !== "github" ||
 		publish.owner !== "david-moldovan" ||
-		publish.repo !== "lh-mobile" ||
+		publish.repo !== "mlearn" ||
 		publish.releaseType !== "draft"
 	) {
-		bad(`publish[0] must be github david-moldovan/lh-mobile with releaseType "draft" (${JSON.stringify(config.publish)}) — uploads would not land in the draft`);
+		bad(`publish[0] must be github david-moldovan/mlearn with releaseType "draft" (${JSON.stringify(config.publish)}) — uploads would not land in the draft`);
 	}
 	if (errors.length > 0) {
 		errors.push("packaging config drifted from the verified shapes — re-derive the expected assets in scripts/verify-release.ts");

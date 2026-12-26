@@ -7,7 +7,7 @@
 		"name": "David Moldovan",
 		"email": "david.moldovan2009@gmail.com"
 	},
-	"homepage": "https://github.com/david-moldovan/lh-mobile",
+	"homepage": "https://github.com/david-moldovan/mlearn",
 	"desktopName": "mlearn.desktop",
 	"description": "An agent harness for learning: adaptive teaching, practice, and a persistent knowledge graph.",
 	"type": "module",

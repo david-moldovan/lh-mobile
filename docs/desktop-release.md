@@ -1,6 +1,6 @@
 # Desktop builds and releases
 
-This is a maintainer reference for **mLearn** (`david-moldovan/lh-mobile`). For installation and normal use, start with [Getting started](getting-started.md).
+This is a maintainer reference for **mLearn** (`david-moldovan/mlearn`). For installation and normal use, start with [Getting started](getting-started.md).
 
 ## Platforms and prerequisites
 
@@ -109,4 +109,4 @@ On Linux AppImage installs, the updater can replace a versioned filename with th
 
 Sources: [`electron/main.cjs`](../electron/main.cjs), [`desktop-entry.cjs`](../electron/desktop-entry.cjs), [`preload.cjs`](../electron/preload.cjs), [`update-settings.tsx`](../components/settings/update-settings.tsx).
 
-The upstream `notify-website.yml` and `discord-progress.yml` workflows remain guarded to skip on `david-moldovan/lh-mobile`. Packaged `mLearn` builds do not fetch external startup announcements.
+The upstream `notify-website.yml` and `discord-progress.yml` workflows remain guarded to skip on `david-moldovan/mlearn`. Packaged `mLearn` builds do not fetch external startup announcements.

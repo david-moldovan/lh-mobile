@@ -2,9 +2,9 @@
 set -euo pipefail
 
 # mLearn cross-platform installer for Linux (x64) and macOS (arm64, x64).
-# Repo: https://github.com/david-moldovan/lh-mobile
+# Repo: https://github.com/david-moldovan/mlearn
 
-REPO="david-moldovan/lh-mobile"
+REPO="david-moldovan/mlearn"
 APP_NAME="mLearn"
 BIN_NAME="mlearn"
 DESKTOP_ID="mlearn.desktop"
@@ -39,7 +39,7 @@ Options:
   -h, --help                 Show this help message and exit
 
 Examples:
-  curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/david-moldovan/mlearn/main/install/install.sh | bash
   bash install/install.sh --method appimage
   bash install/install.sh --from-source --branch main
   bash install/install.sh --version v0.3.0

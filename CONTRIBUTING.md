@@ -14,8 +14,8 @@ Plugins are the intended home for optional capabilities that do not belong in co
 
 Check existing issues and PRs for related work before starting a parallel implementation:
 
-- [Issues](https://github.com/david-moldovan/lh-mobile/issues): concrete bugs and agreed implementation work.
-- [Pull Requests](https://github.com/david-moldovan/lh-mobile/pulls): active changes and proposals.
+- [Issues](https://github.com/david-moldovan/mlearn/issues): concrete bugs and agreed implementation work.
+- [Pull Requests](https://github.com/david-moldovan/mlearn/pulls): active changes and proposals.
 
 ## Pull requests
 
@@ -49,6 +49,6 @@ Maintainers decide project direction and what is accepted. Review may lead to re
 
 Where suitable, we build on contributors’ implementations and work through revisions with their authors. We may integrate a contribution with finishing changes while preserving authorship and appropriate credit; adopting part of a PR is not acceptance of the whole proposal.
 
-A PR does not guarantee acceptance or inclusion in a particular release. Integration and publication are separate; consult [releases](https://github.com/david-moldovan/lh-mobile/releases) for current status.
+A PR does not guarantee acceptance or inclusion in a particular release. Integration and publication are separate; consult [releases](https://github.com/david-moldovan/mlearn/releases) for current status.
 
 mLearn is licensed under [AGPL-3.0](LICENSE).

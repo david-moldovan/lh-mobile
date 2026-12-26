@@ -12,8 +12,8 @@
   <a href="#install-mlearn">Install</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="docs/README.md">Documentation</a> ·
-  <a href="https://github.com/david-moldovan/lh-mobile/releases/latest">Releases</a> ·
-  <a href="https://github.com/david-moldovan/lh-mobile/issues">Issues</a>
+  <a href="https://github.com/david-moldovan/mlearn/releases/latest">Releases</a> ·
+  <a href="https://github.com/david-moldovan/mlearn/issues">Issues</a>
 </p>
 
 mLearn uses AI agents to plan and teach lessons from your current understanding to your goal. It builds a detailed picture of what you understand and how you reason. That picture is updated as you learn.
@@ -22,20 +22,20 @@ Instead of just giving you an explanation, it uses your answers and thinking to 
 
 ## Install mLearn
 
-No external website needed — install directly from [GitHub Releases](https://github.com/david-moldovan/lh-mobile/releases/latest) or build from source.
+No external website needed — install directly from [GitHub Releases](https://github.com/david-moldovan/mlearn/releases/latest) or build from source.
 
 ### One-line install
 
 **Linux & macOS (Apple Silicon & Intel):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/david-moldovan/mlearn/main/install/install.sh | bash
 ```
 
 **Windows (x64, PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.ps1 | iex
+irm https://raw.githubusercontent.com/david-moldovan/mlearn/main/install/install.ps1 | iex
 ```
 
 Each installer downloads the latest release for your OS/architecture and verifies its Base64 SHA-512 checksum. On Linux, it automatically selects `.deb`, `.rpm`, `.pacman`, or `.AppImage` (with app-menu shortcut and icon). On macOS, it installs `mLearn.app` and clears `com.apple.quarantine` automatically. If no published release exists yet, it falls back to building from source.
@@ -47,18 +47,18 @@ Requires **Node.js >= 24** and **git**.
 **Linux & macOS:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.sh | bash -s -- --from-source
+curl -fsSL https://raw.githubusercontent.com/david-moldovan/mlearn/main/install/install.sh | bash -s -- --from-source
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.ps1))) -FromSource
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/david-moldovan/mlearn/main/install/install.ps1))) -FromSource
 ```
 
 ### Direct downloads
 
-Latest packages are published on [GitHub Releases](https://github.com/david-moldovan/lh-mobile/releases/latest):
+Latest packages are published on [GitHub Releases](https://github.com/david-moldovan/mlearn/releases/latest):
 
 | Platform | Package | Notes |
 | --- | --- | --- |
@@ -77,17 +77,17 @@ User data in the `mLearn` directory (`~/.config/mLearn`, `~/Library/Application 
 **Linux & macOS:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/david-moldovan/mlearn/main/install/uninstall.sh | bash
 # Optional: also delete learning data and settings
-curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/uninstall.sh | bash -s -- --purge-data
+curl -fsSL https://raw.githubusercontent.com/david-moldovan/mlearn/main/install/uninstall.sh | bash -s -- --purge-data
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/uninstall.ps1 | iex
+irm https://raw.githubusercontent.com/david-moldovan/mlearn/main/install/uninstall.ps1 | iex
 # Optional: also delete learning data and settings
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/uninstall.ps1))) -PurgeData
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/david-moldovan/mlearn/main/install/uninstall.ps1))) -PurgeData
 ```
 
 ![mLearn teaching session](docs/assets/teaching-session.png)
@@ -143,7 +143,7 @@ See the [documentation index](docs/README.md) for all guides, [development](docs
 
 For trusted local plugins, start with the [authoring guide and capability map](docs/plugin-authoring.md), or open **Settings → Community plugins → Download authoring skill** for the guide, examples and SDK in one ZIP. To publish a release ZIP for automatic Community catalog discovery, see [Get your plugin discovered](docs/plugin-authoring.md#get-your-plugin-discovered). Use [`examples/plugins/`](examples/plugins/) for small runnable templates, [`plugins/`](plugins/) for feature source projects, and the [host architecture](docs/plugin-architecture.md) for internals.
 
-Questions, bug reports, and feature requests: [GitHub Issues](https://github.com/david-moldovan/lh-mobile/issues).
+Questions, bug reports, and feature requests: [GitHub Issues](https://github.com/david-moldovan/mlearn/issues).
 
 Security vulnerabilities: report privately as described in [SECURITY.md](SECURITY.md), not in public issues.
 

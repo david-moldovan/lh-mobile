@@ -208,6 +208,6 @@ pacman:
 publish:
   - provider: github
     owner: david-moldovan
-    repo: lh-mobile
+    repo: mlearn
     # All four CI jobs contribute assets; the publish job merges mac feeds and uploads them.
     releaseType: draft

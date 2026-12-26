@@ -173,8 +173,8 @@ describe("release gate — packaging-config drift guard", () => {
 		["mac targets", (config) => { (config.mac as Record<string, unknown>).target = [{ target: "dmg", arch: ["arm64"] }]; }],
 		["win target", (config) => { (config.win as Record<string, unknown>).target = [{ target: "appx", arch: ["x64"] }]; }],
 		["linux targets", (config) => { (config.linux as Record<string, unknown>).target = [{ target: "AppImage", arch: ["x64"] }]; }],
-		["publish provider", (config) => { config.publish = [{ provider: "github", owner: "david-moldovan", repo: "lh-mobile", releaseType: "prerelease" }]; }],
-		["publish repo", (config) => { config.publish = [{ provider: "github", owner: "other", repo: "lh-mobile", releaseType: "draft" }]; }],
+		["publish provider", (config) => { config.publish = [{ provider: "github", owner: "david-moldovan", repo: "mlearn", releaseType: "prerelease" }]; }],
+		["publish repo", (config) => { config.publish = [{ provider: "github", owner: "other", repo: "mlearn", releaseType: "draft" }]; }],
 		["package name", () => { /* pkg checked below */ }],
 	];
 	for (const [label, mutate] of drifts) {
