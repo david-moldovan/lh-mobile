@@ -260,7 +260,7 @@ function extractSourceIdsFromSourcesJson(jsonText: string | null | undefined): S
 		return ids;
 	}
 
-	// Standard LearnHarness graph/sources.json is a map: { [sourceId]: NotesSource }.
+	// Standard mLearn graph/sources.json is a map: { [sourceId]: NotesSource }.
 	for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
 		if (value && typeof value === "object" && typeof (value as { id?: unknown }).id === "string") {
 			ids.add((value as { id: string }).id);

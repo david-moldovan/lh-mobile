@@ -647,7 +647,7 @@ for (const kind of ["denied", "denied then reply", "different session", "denied 
 			const setups = fixture.observed.filter(req => req.method === "session/new" || req.method === "session/resume");
 			assert.deepEqual(setups.map(req => req.method), ["session/new", "session/resume"]);
 			assert.deepEqual(setups[0]?.params?._meta, setups[1]?.params?._meta);
-			assert.match(JSON.stringify(setups[0]?.params?._meta), /Tutor.*For learner files, use the LearnHarness file tools/);
+			assert.match(JSON.stringify(setups[0]?.params?._meta), /Tutor.*For learner files, use the mLearn file tools/);
 		}
 	} finally { await closeLiveAcpSession(chatId); }
 });

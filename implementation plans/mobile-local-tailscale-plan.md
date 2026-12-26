@@ -2,7 +2,7 @@
 
 ## Goal
 
-Make LearnHarness cleanly usable on a phone as an **installed PWA (standalone web app)** connecting over Tailscale to a single backend local server running on the user's computer, covering all core learning flows (sidebar navigation, teaching & practice chats, question answering, side questions, knowledge graph & chains overlay, and model selector) without adding extra features or altering desktop behavior. Opening the URL in a mobile browser tab prompts the user to add LearnHarness to their Home Screen rather than running inside browser chrome.
+Make mLearn cleanly usable on a phone as an **installed PWA (standalone web app)** connecting over Tailscale to a single backend local server running on the user's computer, covering all core learning flows (sidebar navigation, teaching & practice chats, question answering, side questions, knowledge graph & chains overlay, and model selector) without adding extra features or altering desktop behavior. Opening the URL in a mobile browser tab prompts the user to add mLearn to their Home Screen rather than running inside browser chrome.
 
 ## Context & Decisions
 
@@ -101,12 +101,12 @@ Make LearnHarness cleanly usable on a phone as an **installed PWA (standalone we
 Update `docs/development.md`:
 - Add `LH_PUBLIC_ORIGINS` to the configuration env table (exact comma-separated origins, no wildcards, browser-only mode).
 - Add a **"Tailscale (mobile PWA)"** subsection directly under **"Other devices on your network"**:
-  - **Single-owner warning**: Quit the Electron desktop app before starting the server if pointing `LH_DATA_DIR` / `LH_AUTH_FILE` at `~/.config/LearnHarness/{data,auth.json}`.
+  - **Single-owner warning**: Quit the Electron desktop app before starting the server if pointing `LH_DATA_DIR` / `LH_AUTH_FILE` at `~/.config/mLearn/{data,auth.json}`.
   - Build and launch commands (explicitly passing **`-H 127.0.0.1`** so `tailscale serve` reaches IPv4 even if `localhost` resolves to `::1`, and noting `NODE_OPTIONS=--max-old-space-size=4096` for low-RAM Linux builds):
     ```sh
     NODE_OPTIONS=--max-old-space-size=4096 npm run build
-    LH_DATA_DIR="$HOME/.config/LearnHarness/data" \
-    LH_AUTH_FILE="$HOME/.config/LearnHarness/auth.json" \
+    LH_DATA_DIR="$HOME/.config/mLearn/data" \
+    LH_AUTH_FILE="$HOME/.config/mLearn/auth.json" \
     LH_ALLOWED_HOSTS="<machine>.<tailnet>.ts.net" \
     LH_PUBLIC_ORIGINS="https://<machine>.<tailnet>.ts.net" \
     npm start -- -H 127.0.0.1
@@ -126,14 +126,14 @@ Update `docs/development.md`:
    - Run `node scripts/make-icons.mjs` and commit the generated PNGs (matching how `build/icon.png` and `build/icon.ico` are committed).
 2. **Web App Manifest (`app/manifest.ts`)**:
    - Export default `manifest(): MetadataRoute.Manifest`:
-     - `name: "LearnHarness"`, `short_name: "LearnHarness"`, `description: "An agent harness for learning."`
+     - `name: "mLearn"`, `short_name: "mLearn"`, `description: "An agent harness for learning."`
      - `start_url: "/"`, `scope: "/"`, `display: "standalone"`
      - `background_color: "#141414"`, `theme_color: "#141414"`
      - `icons`: `[{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }]`.
 3. **Minimal pass-through service worker (`public/sw.js`)**:
    - Write a minimal no-cache service worker (`install` → `self.skipWaiting()`, `activate` → `self.clients.claim()`, no `caches` API / no `fetch` interception that could serve stale assets) so Android Chrome reliably fires `beforeinstallprompt`.
 4. **Root metadata (`app/layout.tsx`)**:
-   - Add `appleWebApp: { capable: true, title: "LearnHarness", statusBarStyle: "black-translucent" }` and `icons: { apple: "/icons/apple-touch-icon.png" }` to `metadata` (leaving `app/icon.svg` untouched).
+   - Add `appleWebApp: { capable: true, title: "mLearn", statusBarStyle: "black-translucent" }` and `icons: { apple: "/icons/apple-touch-icon.png" }` to `metadata` (leaving `app/icon.svg` untouched).
    - Add `themeColor: "#141414"` to the `viewport` export in Step 4.
 5. **PWA-only mobile install gate (`components/pwa-install-gate.tsx`, mounted in `app/layout.tsx`)**:
    - Wrap the app shell inside `PwaInstallGate` (client component):
@@ -142,10 +142,10 @@ Update `docs/development.md`:
      - Subscribe to `change` events on both media queries and to `window` `"beforeinstallprompt"` (storing the deferred event and calling `e.preventDefault()`) and `"appinstalled"`.
      - Initialize to `false` on SSR to avoid hydration mismatch; evaluate in `useLayoutEffect` so mobile browser tabs do not flash the full app before showing the gate.
      - When `isMobileBrowserTab` is `true`, render a clean full-screen (`min-h-dvh`) gate using the app's theme tokens (`bg-background text-foreground`, `LhMark` logo, safe-area padding) instead of the app UI:
-       - Heading: **"Install LearnHarness"** and one-line explanation that mobile runs as an installed Home Screen app.
+       - Heading: **"Install mLearn"** and one-line explanation that mobile runs as an installed Home Screen app.
        - If `!window.isSecureContext`: show a clear notice that HTTPS (e.g., `tailscale serve`) is required to install.
        - Else if `beforeinstallprompt` was captured (Android Chrome/Edge): show a primary **"Add to Home Screen"** button calling `deferredPrompt.prompt()`.
-       - Else if iOS Safari (`/iPad|iPhone|iPod/.test(navigator.userAgent)`): show concise 2-step instructions (**Tap the Share button → Add to Home Screen**, then open LearnHarness from your Home Screen).
+       - Else if iOS Safari (`/iPad|iPhone|iPod/.test(navigator.userAgent)`): show concise 2-step instructions (**Tap the Share button → Add to Home Screen**, then open mLearn from your Home Screen).
        - Else (other mobile browsers): show generic fallback instructions (**Open your browser menu → Install app / Add to Home Screen**, then launch from your Home Screen).
      - When `isMobileBrowserTab` is `false` (desktop browser `>= 640px`, Electron, or installed mobile PWA), render `{children}` untouched.
 
@@ -286,7 +286,7 @@ In `components/settings/settings-dialog.tsx`:
 
 ## Edge Cases & Side Notes
 
-- **Single-process rule**: Running `npm start` against `~/.config/LearnHarness/{data,auth.json}` while Electron is open can corrupt JSON/JSONL records. Always quit Electron first.
+- **Single-process rule**: Running `npm start` against `~/.config/mLearn/{data,auth.json}` while Electron is open can corrupt JSON/JSONL records. Always quit Electron first.
 - **`LH_ALLOWED_HOSTS` vs `LH_PUBLIC_ORIGINS`**: `tailscale serve` requires **both** env vars matching the MagicDNS hostname (`LH_ALLOWED_HOSTS=<host>.ts.net` and `LH_PUBLIC_ORIGINS=https://<host>.ts.net`). `next dev` additionally reuses `LH_ALLOWED_HOSTS` via `nextConfig.allowedDevOrigins`.
 - **Streamed plugin document route**: `proxy.ts` exempts `/api/plugins/:id/documents/markdown`, which calls `apiRequestRefusal` directly inside its route handler; both share `src/server/desktop-access.ts`, so Step 1 covers all API routes uniformly.
 - **Line-number drift note**: Exact line numbers referenced above are from the commit audited during planning; locate symbols (`subscriptionRequestOrigin`, `GraphChromeRow`, `observeNodeCardPosition`, etc.) if lines have shifted slightly.
@@ -313,7 +313,7 @@ In `components/settings/settings-dialog.tsx`:
      - Home does not auto-focus the composer on coarse pointers; top chrome fits cleanly at `360px` (even with folder filter and right-panel reveal button) with search on row 2; `GraphCanvas` handles 1-finger node drag without camera pan, 2-finger pinch over nodes without thrashing/persisting positions, and `pointercancel` cleanup; node detail card clears the bottom composer dock; `ChainTableOverlay` keeps `✕` visible and statements readable.
 3. **Real-phone Tailscale Serve verification**:
    - Launch with `LH_ALLOWED_HOSTS` + `LH_PUBLIC_ORIGINS` + `npm start -- -H 127.0.0.1` + `tailscale serve --bg http://127.0.0.1:3000`.
-   - Open `https://<machine>.<tailnet>.ts.net` in the phone browser → confirm the install gate appears, install / Add to Home Screen, and launch from the Home Screen icon → confirm LearnHarness opens full-screen without browser chrome.
+   - Open `https://<machine>.<tailnet>.ts.net` in the phone browser → confirm the install gate appears, install / Add to Home Screen, and launch from the Home Screen icon → confirm mLearn opens full-screen without browser chrome.
    - Confirm `GET` pages/API load cleanly and `POST`/`PUT`/`DELETE` succeed (no 403) when creating a session, switching models, sending messages, and answering questions.
    - Confirm locking the phone / switching apps mid-turn and returning recovers automatically (reattaches if still running, or clears `STREAM_DROPPED` and adopts the settled turn).
    - Confirm dictation (`getUserMedia`) works over `https://*.ts.net` (if configured).
