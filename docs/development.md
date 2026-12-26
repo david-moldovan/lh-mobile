@@ -44,9 +44,9 @@ The API accepts `localhost` and IP addresses as the host name. To use any other 
 
 ### Tailscale (mobile PWA)
 
-To use LearnHarness on a phone over your tailnet, run one standalone Next.js server behind `tailscale serve`:
+To use mLearn on a phone over your tailnet, run one standalone Next.js server behind `tailscale serve`:
 
-- **Single-owner warning:** Quit the Electron desktop app before starting the server if you point `LH_DATA_DIR` / `LH_AUTH_FILE` at `~/.config/LearnHarness/{data,auth.json}`. JSON/JSONL storage has no cross-process locking.
+- **Single-owner warning:** Quit the Electron desktop app before starting the server if you point `LH_DATA_DIR` / `LH_AUTH_FILE` at `~/.config/mLearn/{data,auth.json}`. JSON/JSONL storage has no cross-process locking.
 - **Both env vars are required:** Set `LH_ALLOWED_HOSTS` (for the `Host` check) and `LH_PUBLIC_ORIGINS` (for the `Origin` check on writes) to match your Tailscale MagicDNS hostname. `next dev` also reuses `LH_ALLOWED_HOSTS` for `allowedDevOrigins`.
 - **Bind IPv4 loopback:** Pass `-H 127.0.0.1` so `tailscale serve` reaches the server even when `localhost` resolves to `::1`.
 
@@ -54,8 +54,8 @@ Build (with the 4 GB heap flag on low-RAM Linux machines) and start the server:
 
 ```sh
 NODE_OPTIONS=--max-old-space-size=4096 npm run build
-LH_DATA_DIR="$HOME/.config/LearnHarness/data" \
-LH_AUTH_FILE="$HOME/.config/LearnHarness/auth.json" \
+LH_DATA_DIR="$HOME/.config/mLearn/data" \
+LH_AUTH_FILE="$HOME/.config/mLearn/auth.json" \
 LH_ALLOWED_HOSTS="<machine>.<tailnet>.ts.net" \
 LH_PUBLIC_ORIGINS="https://<machine>.<tailnet>.ts.net" \
 npm start -- -H 127.0.0.1

@@ -21,20 +21,20 @@ create_desktop_shortcut() {
   local desktop_file_content
   desktop_file_content="[Desktop Entry]
 Type=Application
-Name=LearnHarness
+Name=mLearn
 Comment=An agent harness for learning
 Exec=bash -lc '\"$SCRIPT_DIR/start-linux.sh\"'
 Path=$REPO_DIR
 Icon=$REPO_DIR/build/icon.png
 Terminal=false
 Categories=Education;Development;
-StartupWMClass=learnharness
+StartupWMClass=mlearn
 "
 
   # App launcher entry
   local app_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
   mkdir -p "$app_dir"
-  local app_entry="$app_dir/learnharness-local.desktop"
+  local app_entry="$app_dir/mlearn-local.desktop"
   printf '%s' "$desktop_file_content" > "$app_entry"
   chmod +x "$app_entry"
 
@@ -48,7 +48,7 @@ StartupWMClass=learnharness
   fi
 
   if [ -n "$desktop_dir" ] && [ -d "$desktop_dir" ]; then
-    local desktop_entry="$desktop_dir/LearnHarness.desktop"
+    local desktop_entry="$desktop_dir/mLearn.desktop"
     printf '%s' "$desktop_file_content" > "$desktop_entry"
     chmod +x "$desktop_entry"
     if command -v gio >/dev/null 2>&1; then

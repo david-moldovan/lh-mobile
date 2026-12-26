@@ -31,11 +31,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$desktop = [Environment]::GetFolderPath('Desktop');" ^
   "if (Test-Path $desktop) {" ^
   "  $ws = New-Object -ComObject WScript.Shell;" ^
-  "  $sc = $ws.CreateShortcut((Join-Path $desktop 'LearnHarness.lnk'));" ^
+  "  $sc = $ws.CreateShortcut((Join-Path $desktop 'mLearn.lnk'));" ^
   "  $sc.TargetPath = '%REPO_DIR%\scripts\start-windows.bat';" ^
   "  $sc.WorkingDirectory = '%REPO_DIR%';" ^
   "  $sc.IconLocation = '%REPO_DIR%\build\icon.ico';" ^
-  "  $sc.Description = 'LearnHarness';" ^
+  "  $sc.Description = 'mLearn';" ^
   "  $sc.Save();" ^
   "}" >nul 2>&1
 

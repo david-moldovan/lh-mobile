@@ -385,7 +385,7 @@ export function SyncSettingsPage() {
 	const canSyncNow = canRunSync && !isSyncRunning && !isAppBusy;
 	const errorMessage =
 		effectiveStatus === "update-required"
-			? (status?.lastError ?? "Update LearnHarness on this computer to sync.")
+			? (status?.lastError ?? "Update mLearn on this computer to sync.")
 			: status?.lastError ?? null;
 
 	if (loading) {
@@ -416,7 +416,7 @@ export function SyncSettingsPage() {
 						type="text"
 						value={repo}
 						onChange={(e) => setRepo(e.target.value)}
-						placeholder="username/learnharness-data"
+						placeholder="username/mlearn-data"
 						aria-label="GitHub repository"
 						data-testid="sync-input-repo"
 						className="h-7 w-64 rounded-sm border-border bg-background px-2 font-ui text-xs"

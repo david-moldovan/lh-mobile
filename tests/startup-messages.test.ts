@@ -14,6 +14,7 @@ const newest = { ...first, id: "b", title: "Newest", publishedAt: "2026-11-02T00
 const releaseNotes = { ...newest, minAppVersion: "0.9.2" };
 const appVersion = "0.9.1";
 const feed = (...messages: unknown[]) => ({ schemaVersion: 1, messages });
+const TEST_FEED_URL = "https://example.test/startup-messages.json";
 const fakeWindow = () => Object.assign(new EventEmitter(), { webContents: new EventEmitter(), isFocused: (): boolean => true, isDestroyed: () => false });
 const emptyStore = () => ({ read: async () => new Set(), write: async () => assert.fail("unexpected dismissal write") });
 
@@ -67,7 +68,7 @@ it("fetches once without credentials and offers only the latest message across l
 	let messages = [first, newest];
 	const fetchImpl = async (url: string, init: RequestInit) => {
 		requests++;
-		assert.equal(url, "https://learnharness.ai/startup-messages.json");
+		assert.equal(url, TEST_FEED_URL);
 		assert.equal(init.redirect, "error");
 		assert.equal(init.credentials, "omit");
 		assert.equal(init.referrerPolicy, "no-referrer");
@@ -75,7 +76,7 @@ it("fetches once without credentials and offers only the latest message across l
 	};
 	const launch = () => {
 		const win = fakeWindow();
-		const service = startMessages(win, dismissalStore(profile), appVersion, { fetchImpl });
+		const service = startMessages(win, dismissalStore(profile), appVersion, { fetchImpl, feedUrl: TEST_FEED_URL });
 		win.emit("ready-to-show");
 		return service;
 	};
@@ -102,7 +103,7 @@ it("offers held-back notes after updating and records them only when dismissed",
 	const file = join(profile, "startup-message-dismissals.json");
 	const launch = (version: string) => {
 		const win = fakeWindow();
-		const service = startMessages(win, dismissalStore(profile), version, { fetchImpl: async () => Response.json(feed(releaseNotes)) });
+		const service = startMessages(win, dismissalStore(profile), version, { fetchImpl: async () => Response.json(feed(releaseNotes)), feedUrl: TEST_FEED_URL });
 		win.emit("ready-to-show");
 		return service;
 	};
@@ -127,7 +128,7 @@ it("returns silently for HTTP, JSON, UTF-8, and streamed oversize failures", asy
 	}), { headers: { "Content-Length": "100", "Content-Encoding": "gzip" } });
 	for (const response of [new Response("", { status: 404 }), new Response("{"), new Response(Uint8Array.of(0xff)), oversized]) {
 		const win = fakeWindow();
-		const service = startMessages(win, emptyStore(), appVersion, { fetchImpl: async () => response });
+		const service = startMessages(win, emptyStore(), appVersion, { fetchImpl: async () => response, feedUrl: TEST_FEED_URL });
 		win.emit("ready-to-show");
 		assert.equal(await service.take(), null);
 	}
@@ -156,6 +157,7 @@ it("skips and aborts when the first window is no longer quiet or the deadline el
 		let aborted = false;
 		const service = startMessages(win, emptyStore(), appVersion, {
 			windowMs: 15,
+			feedUrl: TEST_FEED_URL,
 			fetchImpl: (_url: string, { signal }: { signal: AbortSignal }) => new Promise((_resolve, reject) => signal.addEventListener("abort", () => { aborted = true; reject(signal.reason); })),
 		});
 		win.emit("ready-to-show");
@@ -170,7 +172,7 @@ it("skips and aborts when the first window is no longer quiet or the deadline el
 
 it("allows the same-URL history update during hydration without cancelling startup", async () => {
 	const win = fakeWindow();
-	const service = startMessages(win, emptyStore(), appVersion, { fetchImpl: async () => Response.json(feed(newest)) });
+	const service = startMessages(win, emptyStore(), appVersion, { fetchImpl: async () => Response.json(feed(newest)), feedUrl: TEST_FEED_URL });
 	const url = "http://127.0.0.1:9000/";
 	win.webContents.emit("did-start-navigation", { isMainFrame: true, isSameDocument: false, url });
 	win.emit("ready-to-show");
@@ -181,7 +183,7 @@ it("allows the same-URL history update during hydration without cancelling start
 it("waits for paint and first focus within the startup window without focusing the window itself", async () => {
 	const win = fakeWindow();
 	win.isFocused = () => false;
-	const service = startMessages(win, emptyStore(), appVersion, { fetchImpl: async () => Response.json(feed(newest)) });
+	const service = startMessages(win, emptyStore(), appVersion, { fetchImpl: async () => Response.json(feed(newest)), feedUrl: TEST_FEED_URL });
 	let settled = false;
 	const result = service.take().then((offer: unknown) => { settled = true; return offer; });
 	await new Promise<void>(resolve => setImmediate(resolve));
@@ -210,4 +212,19 @@ it("has exactly one publication-only, tag-only website notifier", () => {
 	assert.match(job.steps[0].run, /event_type:"desktop-release-published",client_payload:\{tag:\$tag\}/);
 	assert.equal([...job.steps[0].run.matchAll(/--request POST\b/g)].length, 1);
 	assert.match(job.steps[0].run, /https:\/\/api\.github\.com\/repos\/amosblomqvist\/learnharness-web\/dispatches/);
+});
+
+it("makes zero network requests and returns a no-op when feedUrl is omitted", async () => {
+	let requests = 0;
+	const win = fakeWindow();
+	const service = startMessages(win, emptyStore(), appVersion, {
+		fetchImpl: async () => {
+			requests++;
+			return Response.json(feed(newest));
+		},
+	});
+	win.emit("ready-to-show");
+	assert.equal(await service.take(), null);
+	assert.equal(await service.dismiss(newest.id), false);
+	assert.equal(requests, 0);
 });

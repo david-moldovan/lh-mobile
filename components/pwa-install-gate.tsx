@@ -91,16 +91,16 @@ export function PwaInstallGate({ children }: { children: ReactNode }) {
 			<div className="flex w-full max-w-sm flex-col items-center gap-6 text-center">
 				<LhMark className="size-16" />
 				<div className="flex flex-col gap-2">
-					<h1 className="font-title text-2xl tracking-tight">Install LearnHarness</h1>
+					<h1 className="font-title text-2xl tracking-tight">Install mLearn</h1>
 					<p className="text-sm text-muted-foreground">
-						Mobile runs as an installed Home Screen app. Add LearnHarness to your Home Screen to continue.
+						Mobile runs as an installed Home Screen app. Add mLearn to your Home Screen to continue.
 					</p>
 				</div>
 				{!isSecureContext ? (
 					<div className="w-full rounded-xl border border-warning/40 bg-card px-4 py-3 text-left text-sm">
 						<p className="font-medium text-foreground">HTTPS required to install</p>
 						<p className="mt-1 text-xs text-muted-foreground">
-							Open this server over HTTPS (for example via <code className="font-mono text-foreground">tailscale serve</code>) to install LearnHarness on your phone.
+							Open this server over HTTPS (for example via <code className="font-mono text-foreground">tailscale serve</code>) to install mLearn on your phone.
 						</p>
 					</div>
 				) : deferredPrompt ? (
@@ -117,12 +117,12 @@ export function PwaInstallGate({ children }: { children: ReactNode }) {
 							<span className="font-medium text-foreground">1.</span> Tap the <span className="font-medium text-foreground">Share</span> button, then choose <span className="font-medium text-foreground">Add to Home Screen</span>.
 						</li>
 						<li>
-							<span className="font-medium text-foreground">2.</span> Open <span className="font-medium text-foreground">LearnHarness</span> from your Home Screen.
+							<span className="font-medium text-foreground">2.</span> Open <span className="font-medium text-foreground">mLearn</span> from your Home Screen.
 						</li>
 					</ol>
 				) : (
 					<div className="w-full rounded-xl border bg-card px-4 py-3 text-left text-sm text-muted-foreground">
-						Open your browser menu, choose <span className="font-medium text-foreground">Install app</span> or <span className="font-medium text-foreground">Add to Home Screen</span>, then launch LearnHarness from your Home Screen.
+						Open your browser menu, choose <span className="font-medium text-foreground">Install app</span> or <span className="font-medium text-foreground">Add to Home Screen</span>, then launch mLearn from your Home Screen.
 					</div>
 				)}
 			</div>

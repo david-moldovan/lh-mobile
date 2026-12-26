@@ -3,7 +3,7 @@ setlocal
 
 set "SCRIPT_DIR=%~dp0"
 for %%I in ("%SCRIPT_DIR%..") do set "REPO_DIR=%%~fI"
-set "APP_EXE=%REPO_DIR%\dist\win-unpacked\LearnHarness.exe"
+set "APP_EXE=%REPO_DIR%\dist\win-unpacked\mLearn.exe"
 
 if not exist "%APP_EXE%" (
   echo Error: built app not found at "%APP_EXE%"

@@ -26,11 +26,11 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-	title: "Learning Harness",
+	title: "mLearn",
 	description: "A teacher agent with a memory — sessions, quizzes, and a knowledge graph of what you know.",
 	appleWebApp: {
 		capable: true,
-		title: "LearnHarness",
+		title: "mLearn",
 		statusBarStyle: "black-translucent",
 	},
 	icons: {

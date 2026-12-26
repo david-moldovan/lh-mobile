@@ -1,71 +1,40 @@
 /**
- * verify-release.ts — the final desktop-release gate (2026-10-13).
+ * verify-release.ts — the final desktop-release gate.
  *
- * Runs in the release workflow's LAST job, after all three packaging jobs
- * have uploaded to the tag's single draft GitHub Release, and fails the
- * workflow unless that draft holds exactly what end users and
- * electron-updater need. The workflow never publishes; this script only
- * reads (release list via the workflow's read-only token, update feeds
- * downloaded by the workflow's own gh steps).
+ * Runs in the release workflow's LAST job, after the publish job has merged
+ * the multi-arch macOS feed and uploaded all 17 assets to the tag's single
+ * draft GitHub Release, and fails the workflow unless that draft holds
+ * exactly what end users and electron-updater need. The workflow never
+ * publishes; this script only reads.
  *
- * Every expected file name below was verified against the INSTALLED
- * builder (app-builder-lib 26.15.3) — these are the artifacts it actually
- * emits for this repo's electron-builder.yml, not pattern guesses:
+ * Expected assets (17 files) for this repo's electron-builder.yml:
  *
- *   mac (dmg + zip, arm64; no user artifactName there):
- *     dmg    LearnHarness-<v>-arm64.dmg       + .blockmap (createBlockmap)
- *     zip    LearnHarness-<v>-arm64-mac.zip   + .blockmap (createBlockmap;
- *            Squirrel.Mac updates from the ZIP — it IS the updater payload)
- *     feed   latest-mac.yml — files[0] is the ZIP (writeUpdateInfoFiles
- *            sorts zip first) and the legacy top-level path/sha512 point
- *            at it.
- *   win (nsis x64; artifactName "${productName}-${version}-${arch}-setup.${ext}"):
- *     exe    LearnHarness-<v>-x64-setup.exe   + .blockmap (createBlockmap)
- *     feed   latest.yml — a single file entry, the exe.
- *   linux (AppImage + deb, x64; artifactName "${productName}-${version}-${arch}.${ext}"
- *            is user-forced at the linux level, so it overrides BOTH targets'
- *            default name formats, and ${arch} expands per target ext:
- *            x64→x86_64 for AppImage, x64→amd64 for deb):
- *     image  LearnHarness-<v>-x86_64.AppImage (no blockmap in 26.15.3)
- *     deb    LearnHarness-<v>-amd64.deb       (no blockmap)
- *     feed   latest-linux.yml — the AppImage and deb entries merged by
- *            writeUpdateInfoFiles (order not deterministic; checked as a set).
+ *   mac (dmg + zip, arm64 & x64):
+ *     dmgArm64  mLearn-<v>-arm64.dmg       + .blockmap
+ *     zipArm64  mLearn-<v>-arm64-mac.zip   + .blockmap
+ *     dmgX64    mLearn-<v>-x64.dmg         + .blockmap
+ *     zipX64    mLearn-<v>-x64-mac.zip     + .blockmap
+ *     feed      latest-mac.yml — merged by scripts/merge-mac-feeds.mjs:
+ *               files[0] = arm64-mac.zip, files[1] = x64-mac.zip,
+ *               files[2] = arm64.dmg, files[3] = x64.dmg, and top-level
+ *               path/sha512 point at files[0].
+ *   win (nsis x64):
+ *     exe       mLearn-<v>-x64-setup.exe   + .blockmap
+ *     feed      latest.yml — a single file entry, the exe.
+ *   linux (AppImage + deb + rpm + pacman, x64):
+ *     appImage  mLearn-<v>-x86_64.AppImage (no blockmap)
+ *     deb       mLearn-<v>-amd64.deb       (no blockmap)
+ *     rpm       mLearn-<v>-x86_64.rpm      (no blockmap)
+ *     pacman    mLearn-<v>-x64.pacman      (no blockmap)
+ *     feed      latest-linux.yml — all 4 Linux entries (checked as a set).
  *
- * GitHub asset names equal these file names (all are already "safe" GitHub
- * names, so electron-publish uploads under the plain name) and every yml
- * files[].url equals the uploaded asset name.
- *
- * Draft selection is FAIL-CLOSED and replicates the existing matching used
- * by the workflow's draft job and electron-builder's GitHub publisher:
- * tag_name equals the tag ("v0.2.0") OR the bare version ("0.2.0"). Zero
- * matches, 2+ matches, or a published match → fail. A draft matched only
- * via the bare unprefixed form is a reported hazard: electron-builder
- * matches both spellings, so a later run could create a SECOND draft under
- * the v-tag and split the assets across two releases.
+ * Draft selection is FAIL-CLOSED and matches both tag spellings:
+ * "v<version>" and bare "<version>". Zero matches, 2+ matches, or a
+ * published match -> fail.
  *
  * CLI (cwd = the checked-out tag revision):
  *   tsx scripts/verify-release.ts select <releases.json> --tag <tag>
- *     → one JSON object on stdout: {releaseId, matchedTagName, warnings,
- *       assets:[{id,name,size,state}]}; diagnostics on stderr. Used by the
- *       workflow to locate the draft and its asset ids.
  *   tsx scripts/verify-release.ts verify <releases.json> <metadata-dir> --tag <tag>
- *     → full gate; human report on stdout; exit 0 only when everything
- *       below passes.
- *
- * The gate checks, and fails closed on any of:
- *   - tag ≠ "v" + package.json version, or a malformed release list;
- *   - electron-builder.yml/package.json drifting from the shapes the
- *     expected names were derived from (update this file's expectations
- *     when the packaging config changes — deliberately strict);
- *   - draft selection problems (above);
- *   - expected assets missing, zero-size, not in state "uploaded",
- *     duplicated, or unexpected extras (stale names from an older run);
- *   - update feeds that do not parse, carry the wrong version, reference
- *     a path/URL instead of a bare asset name (traversal / untrusted
- *     origin), reference an asset the release does not hold, disagree
- *     with the API-reported asset size, lack/misplace entries (mac ZIP
- *     must be first and back the legacy path/sha512), or carry an
- *     implausible sha512.
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -87,12 +56,18 @@ export type DraftSelection =
 	| { ok: true; release: ReleaseRecord; warnings: string[] }
 	| Failures;
 
-/** The full expected asset inventory for one version (11 files). */
+/** The full expected asset inventory for one version (17 files). */
 export type ExpectedAssets = {
 	version: string;
-	mac: { dmg: string; zip: string; feed: string };
+	mac: {
+		dmgArm64: string;
+		zipArm64: string;
+		dmgX64: string;
+		zipX64: string;
+		feed: string;
+	};
 	win: { exe: string; feed: string };
-	linux: { appImage: string; deb: string; feed: string };
+	linux: { appImage: string; deb: string; rpm: string; pacman: string; feed: string };
 	/** Every asset name the draft must hold, and no others. */
 	files: string[];
 };
@@ -105,7 +80,7 @@ type Issues = Issue[];
 // ---------------------------------------------------------------------------
 
 /** Verified product name spelled into every artifact (electron-builder.yml productName). */
-const PRODUCT_NAME = "LearnHarness";
+const PRODUCT_NAME = "mLearn";
 
 const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 
@@ -116,11 +91,13 @@ export function checkVersion(version: unknown): { ok: true; version: string } | 
 	return { ok: true, version };
 }
 
-/** The exact asset set the installed builder emits for this repo's config. */
+/** The exact 17-asset set for this repo's electron-builder.yml. */
 export function expectedAssets(version: string): ExpectedAssets {
 	const mac = {
-		dmg: `${PRODUCT_NAME}-${version}-arm64.dmg`,
-		zip: `${PRODUCT_NAME}-${version}-arm64-mac.zip`,
+		dmgArm64: `${PRODUCT_NAME}-${version}-arm64.dmg`,
+		zipArm64: `${PRODUCT_NAME}-${version}-arm64-mac.zip`,
+		dmgX64: `${PRODUCT_NAME}-${version}-x64.dmg`,
+		zipX64: `${PRODUCT_NAME}-${version}-x64-mac.zip`,
 		feed: "latest-mac.yml",
 	};
 	const win = {
@@ -130,17 +107,32 @@ export function expectedAssets(version: string): ExpectedAssets {
 	const linux = {
 		appImage: `${PRODUCT_NAME}-${version}-x86_64.AppImage`,
 		deb: `${PRODUCT_NAME}-${version}-amd64.deb`,
+		rpm: `${PRODUCT_NAME}-${version}-x86_64.rpm`,
+		pacman: `${PRODUCT_NAME}-${version}-x64.pacman`,
 		feed: "latest-linux.yml",
 	};
-	// Sidecar differential-update blockmaps: emitted for dmg, mac zip and
-	// NSIS exe (createBlockmap); AppImage/deb have none in app-builder-lib 26.15.3.
-	const blockmaps = [mac.dmg, mac.zip, win.exe].map((name) => `${name}.blockmap`);
+	// Sidecar differential-update blockmaps: emitted for dmg, mac zip, and NSIS exe.
+	const blockmaps = [mac.dmgArm64, mac.zipArm64, mac.dmgX64, mac.zipX64, win.exe].map((name) => `${name}.blockmap`);
 	return {
 		version,
 		mac,
 		win,
 		linux,
-		files: [mac.dmg, mac.zip, win.exe, linux.appImage, linux.deb, ...blockmaps, mac.feed, win.feed, linux.feed],
+		files: [
+			mac.dmgArm64,
+			mac.zipArm64,
+			mac.dmgX64,
+			mac.zipX64,
+			win.exe,
+			linux.appImage,
+			linux.deb,
+			linux.rpm,
+			linux.pacman,
+			...blockmaps,
+			mac.feed,
+			win.feed,
+			linux.feed,
+		],
 	};
 }
 
@@ -259,7 +251,7 @@ export function verifyConfigAssumptions(config: unknown, pkg: unknown): { ok: tr
 	const errors: Issues = [];
 	const bad = (message: string) => errors.push(message);
 	if (!isPlainObject(pkg) || typeof pkg.version !== "string") bad("package.json has no string version");
-	if (!isPlainObject(pkg) || pkg.name !== "learnharness") bad("package.json name is no longer \"learnharness\"");
+	if (!isPlainObject(pkg) || pkg.name !== "mlearn") bad('package.json name is no longer "mlearn"');
 	if (!isPlainObject(config)) {
 		return { ok: false, errors: ["electron-builder.yml did not parse to a mapping", ...errors] };
 	}
@@ -269,10 +261,21 @@ export function verifyConfigAssumptions(config: unknown, pkg: unknown): { ok: tr
 		JSON.stringify(actual) === JSON.stringify(expected);
 	if (!isPlainObject(config.mac)) bad("mac section missing");
 	else {
-		if (config.mac.artifactName != null) bad("mac.artifactName set — expected names no longer hold");
-		if (!sameTargets(config.mac.target, [{ target: "dmg", arch: ["arm64"] }, { target: "zip", arch: ["arm64"] }])) {
+		if (config.mac.artifactName !== "${productName}-${version}-${arch}-mac.${ext}") {
+			bad(`mac.artifactName changed (${JSON.stringify(config.mac.artifactName)}) — expected names no longer hold`);
+		}
+		if (!sameTargets(config.mac.target, [{ target: "dmg", arch: ["arm64", "x64"] }, { target: "zip", arch: ["arm64", "x64"] }])) {
 			bad(`mac.target changed (${JSON.stringify(config.mac.target)}) — expected names no longer hold`);
 		}
+		if (config.mac.identity !== "-") {
+			bad(`mac.identity changed (${JSON.stringify(config.mac.identity)}) — expected "-" for ad-hoc signing`);
+		}
+		if (config.mac.notarize !== false) {
+			bad(`mac.notarize changed (${JSON.stringify(config.mac.notarize)}) — expected false`);
+		}
+	}
+	if (!isPlainObject(config.dmg) || config.dmg.artifactName !== "${productName}-${version}-${arch}.${ext}") {
+		bad(`dmg.artifactName changed (${JSON.stringify(isPlainObject(config.dmg) ? config.dmg.artifactName : undefined)}) — expected names no longer hold`);
 	}
 	if (!isPlainObject(config.win)) bad("win section missing");
 	else {
@@ -288,13 +291,24 @@ export function verifyConfigAssumptions(config: unknown, pkg: unknown): { ok: tr
 		if (config.linux.artifactName !== "${productName}-${version}-${arch}.${ext}") {
 			bad(`linux.artifactName changed (${JSON.stringify(config.linux.artifactName)}) — expected names no longer hold`);
 		}
-		if (!sameTargets(config.linux.target, [{ target: "AppImage", arch: ["x64"] }, { target: "deb", arch: ["x64"] }])) {
+		if (!sameTargets(config.linux.target, [
+			{ target: "AppImage", arch: ["x64"] },
+			{ target: "deb", arch: ["x64"] },
+			{ target: "rpm", arch: ["x64"] },
+			{ target: "pacman", arch: ["x64"] },
+		])) {
 			bad(`linux.target changed (${JSON.stringify(config.linux.target)}) — expected names no longer hold`);
 		}
 	}
 	const publish = Array.isArray(config.publish) ? config.publish[0] : undefined;
-	if (!isPlainObject(publish) || publish.provider !== "github" || publish.releaseType !== "draft") {
-		bad(`publish[0] must be the github provider with releaseType "draft" (${JSON.stringify(config.publish)}) — uploads would not land in the draft`);
+	if (
+		!isPlainObject(publish) ||
+		publish.provider !== "github" ||
+		publish.owner !== "david-moldovan" ||
+		publish.repo !== "lh-mobile" ||
+		publish.releaseType !== "draft"
+	) {
+		bad(`publish[0] must be github david-moldovan/lh-mobile with releaseType "draft" (${JSON.stringify(config.publish)}) — uploads would not land in the draft`);
 	}
 	if (errors.length > 0) {
 		errors.push("packaging config drifted from the verified shapes — re-derive the expected assets in scripts/verify-release.ts");
@@ -335,15 +349,25 @@ type FeedExpectation = {
 	file: string;
 	/** Every files[].url the feed must reference — exactly these, no more. */
 	urls: string[];
-	/** If set, files[0].url must be this entry (mac: the updater ZIP). */
+	/** If set, files[0].url must be this entry (mac: arm64 updater ZIP). */
 	first?: string;
+	/** If set, both zips must precede the dmgs (leading prefix check). */
+	leading?: string[];
 };
 
 export function feedExpectations(expected: ExpectedAssets): FeedExpectation[] {
 	return [
-		{ file: expected.mac.feed, urls: [expected.mac.zip, expected.mac.dmg], first: expected.mac.zip },
+		{
+			file: expected.mac.feed,
+			urls: [expected.mac.zipArm64, expected.mac.zipX64, expected.mac.dmgArm64, expected.mac.dmgX64],
+			first: expected.mac.zipArm64,
+			leading: [expected.mac.zipArm64, expected.mac.zipX64],
+		},
 		{ file: expected.win.feed, urls: [expected.win.exe] },
-		{ file: expected.linux.feed, urls: [expected.linux.appImage, expected.linux.deb] },
+		{
+			file: expected.linux.feed,
+			urls: [expected.linux.appImage, expected.linux.deb, expected.linux.rpm, expected.linux.pacman],
+		},
 	];
 }
 
@@ -435,6 +459,12 @@ export function verifyMetadataFiles(
 		}
 		if (expectation.first != null && urls[0] !== expectation.first) {
 			errors.push(`${expectation.file}: files[0] must be "${expectation.first}" (got "${urls[0] ?? "nothing"}")`);
+		}
+		if (expectation.leading != null) {
+			const actualLeading = urls.slice(0, expectation.leading.length);
+			if (actualLeading.join("\n") !== expectation.leading.join("\n")) {
+				errors.push(`${expectation.file}: leading entries must be [${expectation.leading.join(", ")}] (got [${actualLeading.join(", ")}])`);
+			}
 		}
 		// Legacy single-file fields electron-updater still reads on some paths:
 		// the builder backs them with files[0].

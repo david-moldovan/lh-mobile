@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
 	return {
-		name: "LearnHarness",
-		short_name: "LearnHarness",
+		name: "mLearn",
+		short_name: "mLearn",
 		description: "An agent harness for learning.",
 		start_url: "/",
 		scope: "/",

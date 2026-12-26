@@ -89,7 +89,7 @@ reported separately without changing files or blocking the legitimate core packa
 Shared corrupt enable metadata is refused rather than overwritten.
 
 Electron sets `LH_DATA_DIR` to `<Electron userData>/data`; on macOS this is
-`~/Library/Application Support/LearnHarness/data/`. Ordinary development defaults to
+`~/Library/Application Support/mLearn/data/`. Ordinary development defaults to
 repository `data/`. Backend activation and disabled-package task recovery use the same
 origin-aware writable path resolver; neither falls back to old community copies of core
 data. Recovery never executes plugin code or creates missing data directories.
@@ -102,8 +102,8 @@ restart. There is no hot replacement, separate development registration, runtime
 installation or root-manifest fallback. Build cleanup must
 never reach sibling data or follow symlinked/misplaced data inside build output.
 
-The website repository owns the public community catalog and its pinned release metadata.
-Browse reads `https://learnharness.ai/community-plugins.json` (schema version 1);
+The upstream website repository owns the public community catalog and its pinned release metadata.
+Browse reads the upstream `community-plugins.json` feed (schema version 1);
 there is no app-side listing seed. The app's parser and Core ID list define the
 consumer contract: `tsx scripts/sync-community-catalog.ts [--check] <website-checkout>`
 validates the feed in place and generates the website's `plugins/catalog-contract.js`

@@ -2,7 +2,6 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 
-const FEED_URL = "https://learnharness.ai/startup-messages.json";
 const MAX_FEED_BYTES = 2 * 1024 * 1024;
 const STARTUP_WINDOW_MS = 3000;
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/;
@@ -58,8 +57,8 @@ function selectMessage(feed, dismissed, appVersion) {
 	return newest && !dismissed.has(newest.id) ? newest : null;
 }
 
-async function fetchFeed(signal, fetchImpl) {
-	const response = await fetchImpl(FEED_URL, {
+async function fetchFeed(feedUrl, signal, fetchImpl) {
+	const response = await fetchImpl(feedUrl, {
 		credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal,
 		headers: { Accept: "application/json" },
 	});
@@ -121,7 +120,13 @@ function dismissalStore(profileDir) {
 
 // Own just the first desktop window in this launch. Observations never prevent
 // any native or web input. Closing/reopening the window is not another launch.
-function startMessages(win, store, appVersion, { fetchImpl = globalThis.fetch, windowMs = STARTUP_WINDOW_MS } = {}) {
+function startMessages(win, store, appVersion, { fetchImpl = globalThis.fetch, windowMs = STARTUP_WINDOW_MS, feedUrl = null } = {}) {
+	if (!feedUrl) {
+		return {
+			take: async () => null,
+			dismiss: async () => false,
+		};
+	}
 	const { webContents } = win;
 	const lifetime = new AbortController();
 	const stop = () => lifetime.abort();
@@ -165,7 +170,7 @@ function startMessages(win, store, appVersion, { fetchImpl = globalThis.fetch, w
 		webContents.removeListener("did-start-navigation", onNavigate);
 	}, { once: true });
 	// Let createWindow initiate the local navigation before doing any feed work.
-	const candidate = Promise.resolve().then(() => lifetime.signal.aborted ? [] : Promise.all([fetchFeed(lifetime.signal, fetchImpl), store.read(), ready]))
+	const candidate = Promise.resolve().then(() => lifetime.signal.aborted ? [] : Promise.all([fetchFeed(feedUrl, lifetime.signal, fetchImpl), store.read(), ready]))
 		.then(([feed, ids, shown]) => shown && { message: selectMessage(feed, ids, appVersion), ids })
 		.catch(() => null);
 	let requested = false;
