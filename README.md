@@ -2,25 +2,95 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lh_banner_dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/lh_banner_light.png">
-    <img src="docs/assets/lh_banner_light.png" alt="LearnHarness" width="640">
+    <img src="docs/assets/lh_banner_light.png" alt="mLearn" width="640">
   </picture>
 </p>
 
 <p align="center"><strong>An agent harness for learning.</strong></p>
 
 <p align="center">
-  <a href="https://learnharness.ai">Download</a> ·
+  <a href="#install-mlearn">Install</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="docs/README.md">Documentation</a> ·
-  <a href="https://github.com/amosblomqvist/learnharness/issues">Issues</a> ·
-  <a href="https://discord.gg/5tCHHQEB2e">Discord</a>
+  <a href="https://github.com/david-moldovan/lh-mobile/releases/latest">Releases</a> ·
+  <a href="https://github.com/david-moldovan/lh-mobile/issues">Issues</a>
 </p>
 
-LearnHarness uses AI agents to plan and teach lessons from your current understanding to your goal. It builds a detailed picture of what you understand and how you reason. That picture is updated as you learn.
+mLearn uses AI agents to plan and teach lessons from your current understanding to your goal. It builds a detailed picture of what you understand and how you reason. That picture is updated as you learn.
 
 Instead of just giving you an explanation, it uses your answers and thinking to decide what you need next. Teaching builds understanding one reasoning step at a time. Practice makes it usable. A persistent knowledge graph carries it across sessions.
 
-![LearnHarness teaching session](docs/assets/teaching-session.png)
+## Install mLearn
+
+No external website needed — install directly from [GitHub Releases](https://github.com/david-moldovan/lh-mobile/releases/latest) or build from source.
+
+### One-line install
+
+**Linux & macOS (Apple Silicon & Intel):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.sh | bash
+```
+
+**Windows (x64, PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.ps1 | iex
+```
+
+Each installer downloads the latest release for your OS/architecture and verifies its Base64 SHA-512 checksum. On Linux, it automatically selects `.deb`, `.rpm`, `.pacman`, or `.AppImage` (with app-menu shortcut and icon). On macOS, it installs `mLearn.app` and clears `com.apple.quarantine` automatically. If no published release exists yet, it falls back to building from source.
+
+### Build from source
+
+Requires **Node.js >= 24** and **git**.
+
+**Linux & macOS:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.sh | bash -s -- --from-source
+```
+
+**Windows (PowerShell):**
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/install.ps1))) -FromSource
+```
+
+### Direct downloads
+
+Latest packages are published on [GitHub Releases](https://github.com/david-moldovan/lh-mobile/releases/latest):
+
+| Platform | Package | Notes |
+| --- | --- | --- |
+| **Linux x64** | `.deb` | Debian, Ubuntu, Linux Mint, Pop!_OS |
+| **Linux x64** | `.rpm` | Fedora, RHEL, Rocky, openSUSE |
+| **Linux x64** | `.pacman` | Arch, Manjaro, EndeavourOS, CachyOS |
+| **Linux x64** | `.AppImage` | Universal fallback — make executable and run |
+| **macOS (Apple Silicon)** | `arm64` `.dmg` | Ad-hoc signed (not notarized); Gatekeeper may warn on first open (`install.sh` clears quarantine automatically) |
+| **macOS (Intel)** | `x64` `.dmg` | Ad-hoc signed (not notarized); Gatekeeper may warn on first open (`install.sh` clears quarantine automatically) |
+| **Windows x64** | NSIS `.exe` | Per-user installer; currently unsigned, so SmartScreen may show an "unknown publisher" prompt |
+
+### Uninstall
+
+User data in the `mLearn` directory (`~/.config/mLearn`, `~/Library/Application Support/mLearn`, or `%APPDATA%\mLearn`) is **preserved by default**. Pass `--purge-data` / `-PurgeData` to remove it as well.
+
+**Linux & macOS:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/uninstall.sh | bash
+# Optional: also delete learning data and settings
+curl -fsSL https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/uninstall.sh | bash -s -- --purge-data
+```
+
+**Windows (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/uninstall.ps1 | iex
+# Optional: also delete learning data and settings
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/david-moldovan/lh-mobile/main/install/uninstall.ps1))) -PurgeData
+```
+
+![mLearn teaching session](docs/assets/teaching-session.png)
 
 ## How it works
 
@@ -41,15 +111,9 @@ What you are taught accumulates as propositions and reasoning chains: individual
 
 Future teaching sessions can read the graph instead of starting from scratch. Practice sessions can draw their material from it. It stores the ideas and their connections, not ratings of your ability.
 
-![LearnHarness knowledge graph](docs/assets/knowledge-graph.png)
+![mLearn knowledge graph](docs/assets/knowledge-graph.png)
 
-## Download and get started
-
-**[Download from learnharness.ai](https://learnharness.ai)** · [GitHub Releases](https://github.com/amosblomqvist/learnharness/releases)
-
-- **macOS (Apple Silicon):** signed and notarized DMG. Drag the app to Applications.
-- **Windows (x64):** run the installer. It is currently unsigned; Windows may show an “unknown publisher” or SmartScreen warning.
-- **Linux (x64):** make the AppImage executable and open it, or install the Debian/Ubuntu `.deb`.
+## Get started
 
 Choose your models, then start a session with what you want to understand. You can use provider API keys, supported subscription connections in the desktop app, an installed [Claude Code CLI](docs/claude-code.md), or a [custom OpenAI-compatible endpoint](docs/custom-providers.md), including a local model server. Dictation supports cloud services, a custom transcription server, and on-device Parakeet with an explicitly downloaded speech model.
 
@@ -57,11 +121,11 @@ For optional web search, add a key under Settings → Providers → Search for T
 
 See [Getting started](docs/getting-started.md) for model setup, dictation, files, and notes imports, and [context, caching, and costs](docs/compaction-accounting.md) for advanced cache preferences.
 
-All three platforms support in-app updates.
+All platforms support in-app updates.
 
 ## Your keys, your data
 
-- **Your keys and models.** No LearnHarness subscription or markup. Billing depends on your provider, CLI configuration, subscription, or local setup. The live cost meter estimates known API costs, not subscription, CLI, or custom-endpoint charges.
+- **Your keys and models.** No mLearn subscription or markup. Billing depends on your provider, CLI configuration, subscription, or local setup. The live cost meter estimates known API costs, not subscription, CLI, or custom-endpoint charges.
 - **Local storage.** Your chats, graph, settings, and API keys live on your machine. Learning records are plain files you can inspect.
 - **External services.** Models run through your configured providers. Model requests send the context needed for the task; web research and dictation also contact external services. Local storage does not mean offline processing.
 - **Inspectable behavior.** System prompts are visible and editable. The app is open source under the AGPL-3.0 license.
@@ -79,7 +143,7 @@ See the [documentation index](docs/README.md) for all guides, [development](docs
 
 For trusted local plugins, start with the [authoring guide and capability map](docs/plugin-authoring.md), or open **Settings → Community plugins → Download authoring skill** for the guide, examples and SDK in one ZIP. To publish a release ZIP for automatic Community catalog discovery, see [Get your plugin discovered](docs/plugin-authoring.md#get-your-plugin-discovered). Use [`examples/plugins/`](examples/plugins/) for small runnable templates, [`plugins/`](plugins/) for feature source projects, and the [host architecture](docs/plugin-architecture.md) for internals.
 
-Questions, bug reports, and feature requests: [GitHub Issues](https://github.com/amosblomqvist/learnharness/issues).
+Questions, bug reports, and feature requests: [GitHub Issues](https://github.com/david-moldovan/lh-mobile/issues).
 
 Security vulnerabilities: report privately as described in [SECURITY.md](SECURITY.md), not in public issues.
 
@@ -87,4 +151,4 @@ Security vulnerabilities: report privately as described in [SECURITY.md](SECURIT
 
 [AGPL-3.0](LICENSE)
 
-The app is free and open forever. If we ever charge for anything, it will be for convenience — managed keys, hosting — never for features you can run locally.
+mLearn is free and open source, forked from upstream LearnHarness (by Amos Blomqvist) under the AGPL-3.0 license.
