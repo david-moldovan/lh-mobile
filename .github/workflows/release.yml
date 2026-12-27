@@ -275,6 +275,57 @@ jobs:
             exit 1
           fi
           gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+      - name: Generate release notes
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const {owner, repo} = context.repo;
+            const tag = context.ref.replace(/^refs\/tags\//, "");
+            const outPath = path.join(process.env.RUNNER_TEMP, "generated-notes.md");
+            let notes = "";
+            try {
+              const {data} = await github.rest.repos.generateReleaseNotes({
+                owner, repo, tag_name: tag,
+              });
+              notes = typeof data?.body === "string" ? data.body : "";
+            } catch (error) {
+              core.warning(`Could not generate GitHub release notes for ${tag}: ${error?.message ?? error}`);
+            }
+            fs.writeFileSync(outPath, notes, "utf8");
+      - name: Render release body
+        run: |
+          npx tsx scripts/render-release-body.ts \
+            --tag "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --notes-file "$RUNNER_TEMP/generated-notes.md" \
+            > "$RUNNER_TEMP/release-body.md"
+      - name: Update draft release body
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const {owner, repo} = context.repo;
+            const tag = context.ref.replace(/^refs\/tags\//, "");
+            const version = tag.slice(1);
+            const releases = await github.paginate(github.rest.repos.listReleases, {
+              owner, repo, per_page: 100,
+            });
+            const matches = releases.filter(release =>
+              release.tag_name === tag || release.tag_name === version);
+            if (matches.length !== 1) {
+              throw new Error(`Expected 1 release matching ${tag}, found ${matches.length}.`);
+            }
+            if (!matches[0].draft) {
+              throw new Error(`${tag} is already published; refusing to modify it.`);
+            }
+            const body = fs.readFileSync(path.join(process.env.RUNNER_TEMP, "release-body.md"), "utf8");
+            await github.rest.repos.updateRelease({
+              owner, repo, release_id: matches[0].id, draft: true, body,
+            });
+            core.info(`Updated body of draft ${matches[0].id} for ${tag}`);
 
   # The last gate before a human publishes: after the publish job has
   # uploaded all 17 verified assets (mac arm64+x64 dmg/zip + blockmaps,
@@ -332,4 +383,4 @@ jobs:
             echo "downloaded $name ($(wc -c < "$RUNNER_TEMP/metadata/$name") bytes)"
           done
       - name: Verify draft assets and update feeds
-        run: npx tsx scripts/verify-release.ts verify "$RUNNER_TEMP/releases.json" "$RUNNER_TEMP/metadata" --tag "$GITHUB_REF_NAME"
+        run: npx tsx scripts/verify-release.ts verify "$RUNNER_TEMP/releases.json" "$RUNNER_TEMP/metadata" --tag "$GITHUB_REF_NAME" --check-body --repo "$GITHUB_REPOSITORY"

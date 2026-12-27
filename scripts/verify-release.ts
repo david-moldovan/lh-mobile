@@ -49,7 +49,7 @@ const yaml = require("js-yaml") as { load(source: string): unknown };
 // ---------------------------------------------------------------------------
 
 export type ReleaseAsset = { id: number; name: string; size: number; state: string };
-export type ReleaseRecord = { id: number; tag_name: string; draft: boolean; assets: ReleaseAsset[] };
+export type ReleaseRecord = { id: number; tag_name: string; draft: boolean; body?: string | null; assets: ReleaseAsset[] };
 
 export type Failures = { ok: false; errors: string[] };
 export type DraftSelection =
@@ -89,6 +89,15 @@ export function checkVersion(version: unknown): { ok: true; version: string } | 
 		return { ok: false, errors: [`package.json version must be a plain semver string, got ${JSON.stringify(version)}`] };
 	}
 	return { ok: true, version };
+}
+
+export const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+export function checkRepo(repo: unknown): { ok: true; repo: string } | { ok: false; errors: Issues } {
+	if (typeof repo !== "string" || !REPO_PATTERN.test(repo)) {
+		return { ok: false, errors: [`repository must be "owner/repo", got ${JSON.stringify(repo)}`] };
+	}
+	return { ok: true, repo };
 }
 
 /** The exact 17-asset set for this repo's electron-builder.yml. */
@@ -136,6 +145,19 @@ export function expectedAssets(version: string): ExpectedAssets {
 	};
 }
 
+/** The 7 human-facing setup installers linked in the GitHub Release Downloads table. */
+export function userFacingInstallers(expected: ExpectedAssets): string[] {
+	return [
+		expected.win.exe,
+		expected.mac.dmgArm64,
+		expected.mac.dmgX64,
+		expected.linux.deb,
+		expected.linux.rpm,
+		expected.linux.pacman,
+		expected.linux.appImage,
+	];
+}
+
 // ---------------------------------------------------------------------------
 // Release-list parsing (fail closed on any malformed entry)
 // ---------------------------------------------------------------------------
@@ -169,10 +191,13 @@ export function parseReleases(entries: unknown[]): { ok: true; releases: Release
 		const id = entry.id;
 		const tagName = entry.tag_name;
 		const draft = entry.draft;
+		const body = entry.body;
 		const assets = entry.assets;
 		if (typeof id !== "number" || !Number.isFinite(id)) errors.push(`${label}: id is not a number`);
 		if (typeof tagName !== "string" || tagName === "") errors.push(`${label}: tag_name is not a non-empty string`);
 		if (typeof draft !== "boolean") errors.push(`${label}: draft is not a boolean`);
+		const bodyOk = body === undefined || body === null || typeof body === "string";
+		if (!bodyOk) errors.push(`${label}: body must be a string, null, or undefined`);
 		const parsedAssets: ReleaseAsset[] = [];
 		if (!Array.isArray(assets)) {
 			errors.push(`${label}: assets is not an array`);
@@ -196,8 +221,14 @@ export function parseReleases(entries: unknown[]): { ok: true; releases: Release
 				parsedAssets.push({ id: assetId, name, size, state });
 			});
 		}
-		if (typeof id === "number" && typeof tagName === "string" && tagName !== "" && typeof draft === "boolean") {
-			releases.push({ id, tag_name: tagName, draft, assets: parsedAssets });
+		if (typeof id === "number" && typeof tagName === "string" && tagName !== "" && typeof draft === "boolean" && bodyOk) {
+			releases.push({
+				id,
+				tag_name: tagName,
+				draft,
+				...(body !== undefined ? { body: body as string | null } : {}),
+				assets: parsedAssets,
+			});
 		}
 	});
 	if (errors.length > 0) return { ok: false, errors };
@@ -336,6 +367,29 @@ export function verifyAssets(release: ReleaseRecord, expected: ExpectedAssets): 
 	}
 	for (const name of expected.files) {
 		if (!seen.has(name)) errors.push(`${name}: missing from the release`);
+	}
+	if (errors.length > 0) return { ok: false, errors };
+	return { ok: true };
+}
+
+export function verifyReleaseBody(
+	release: ReleaseRecord,
+	expected: ExpectedAssets,
+	tag: string,
+	repo: string,
+): { ok: true } | { ok: false; errors: Issues } {
+	const errors: Issues = [];
+	const checkedRepo = checkRepo(repo);
+	if (!checkedRepo.ok) return checkedRepo;
+	if (typeof release.body !== "string" || release.body.trim().length === 0) {
+		return { ok: false, errors: [`release #${release.id} (${release.tag_name}) has an empty release body`] };
+	}
+	for (const name of userFacingInstallers(expected)) {
+		const url = `https://github.com/${checkedRepo.repo}/releases/download/${tag}/${name}`;
+		// Match exact markdown link target `](<url>)` to avoid prefix collisions (e.g. .dmg vs .dmg.blockmap).
+		if (!release.body.includes(`](${url})`)) {
+			errors.push(`release body is missing direct download link for ${name} (${url})`);
+		}
 	}
 	if (errors.length > 0) return { ok: false, errors };
 	return { ok: true };
@@ -490,7 +544,7 @@ function usage(): string {
 	return [
 		"usage:",
 		"  verify-release.ts select <releases.json> --tag <tag>",
-		"  verify-release.ts verify <releases.json> <metadata-dir> --tag <tag>",
+		"  verify-release.ts verify <releases.json> <metadata-dir> --tag <tag> [--repo <owner/repo>] [--check-body]",
 	].join("\n");
 }
 
@@ -540,26 +594,40 @@ function fail(errors: Issues): number {
 	return 1;
 }
 
-function parseArgs(argv: string[]): { ok: true; command: string; positional: string[]; tag?: string } | { ok: false; errors: Issues } {
+function parseArgs(argv: string[]):
+	| { ok: true; command: string; positional: string[]; tag?: string; repo?: string; checkBody: boolean }
+	| { ok: false; errors: Issues } {
 	const positional: string[] = [];
 	let tag: string | undefined;
+	let repo: string | undefined;
+	let checkBody = false;
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i]!;
 		if (arg === "--tag") {
 			tag = argv[++i];
 			if (tag == null || tag === "") return { ok: false, errors: ["--tag needs a value"] };
+		} else if (arg === "--repo") {
+			repo = argv[++i];
+			if (repo == null || repo === "") return { ok: false, errors: ["--repo needs a value"] };
+		} else if (arg === "--check-body") {
+			checkBody = true;
+		} else if (arg.startsWith("-")) {
+			return { ok: false, errors: [`unknown option: ${arg}`] };
 		} else {
 			positional.push(arg);
 		}
 	}
 	const [command] = positional;
 	if (command !== "select" && command !== "verify") return { ok: false, errors: [usage()] };
-	return { ok: true, command, positional: positional.slice(1), tag };
+	const rest = positional.slice(1);
+	if (command === "select" && rest.length !== 1) return { ok: false, errors: [usage()] };
+	if (command === "verify" && rest.length !== 2) return { ok: false, errors: [usage()] };
+	return { ok: true, command, positional: rest, tag, repo, checkBody };
 }
 
 /** Tag ↔ version agreement + release-list load, shared by both commands. */
 function startGate(argv: string[]):
-	| { ok: true; tag: string; version: string; releases: ReleaseRecord[]; config: unknown; pkg: unknown; positional: string[] }
+	| { ok: true; command: string; tag: string; repo?: string; checkBody: boolean; version: string; releases: ReleaseRecord[]; config: unknown; pkg: unknown; positional: string[] }
 	| { ok: false; errors: Issues } {
 	const parsed = parseArgs(argv);
 	if (!parsed.ok) return parsed;
@@ -578,7 +646,10 @@ function startGate(argv: string[]):
 	if (!releases.ok) return releases;
 	return {
 		ok: true,
+		command: parsed.command,
 		tag: parsed.tag,
+		repo: parsed.repo,
+		checkBody: parsed.checkBody,
 		version: versioned.version,
 		releases: releases.releases,
 		config: repo.config,
@@ -592,7 +663,7 @@ function main(argv: string[]): number {
 	if (!start.ok) return fail(start.errors);
 	const expected = expectedAssets(start.version);
 
-	if (argv[0] === "select") {
+	if (start.command === "select") {
 		const selection = selectDraft(start.releases, start.tag, start.version);
 		if (!selection.ok) return fail(selection.errors);
 		for (const warning of selection.warnings) console.error(`WARNING: ${warning}`);
@@ -629,10 +700,17 @@ function main(argv: string[]): number {
 	}
 	const metadata = verifyMetadataFiles(files, selection.release, expected);
 	if (!metadata.ok) errors.push(...metadata.errors);
+	if (start.checkBody) {
+		const body = verifyReleaseBody(selection.release, expected, start.tag, start.repo ?? "david-moldovan/mlearn");
+		if (!body.ok) errors.push(...body.errors);
+	}
 	if (errors.length > 0) return fail(errors);
 	const present = expected.files.filter((name) => selection.release.assets.some((asset) => asset.name === name));
 	console.log(`assets: ${present.length}/${expected.files.length} expected files present, non-zero size, and "uploaded"`);
 	console.log(`feeds: ${expected.mac.feed}, ${expected.win.feed}, ${expected.linux.feed} parse, carry version ${start.version}, and reference only uploaded assets by exact name`);
+	if (start.checkBody) {
+		console.log("body: release notes present and link all 7 user-facing installers");
+	}
 	console.log(`OK: draft for ${start.tag} is complete and consistent — ready for the owner to review and publish.`);
 	return 0;
 }

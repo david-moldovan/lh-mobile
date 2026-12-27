@@ -29,7 +29,10 @@
 		"desktop:mac": "rm -rf .next/standalone dist/mac dist/mac-arm64 && NODE_OPTIONS=--max-old-space-size=4096 npm run build && node scripts/build-server.mjs && CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --dir --publish never -c.mac.notarize=false -c.mac.icon=build/icon.icns",
 		"desktop:open": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const bin=process.platform==='win32'?path.join('dist','win-unpacked','mLearn.exe'):process.platform==='linux'?path.join('dist','linux-unpacked','mlearn'):process.platform==='darwin'?path.join('dist',process.arch==='arm64'?'mac-arm64':'mac','mLearn.app','Contents','MacOS','mLearn'):null;if(!bin){console.error('Unsupported platform:',process.platform);process.exit(1);}if(!fs.existsSync(bin)){console.error('Built app not found at',bin);process.exit(1);}cp.spawn(path.resolve(bin),[],{cwd:path.dirname(path.resolve(bin)),detached:true,stdio:'ignore'}).unref();\"",
 		"dev:fresh": "bash scripts/dev-fresh.sh",
-		"desktop:dist": "rm -rf dist .next/standalone && npm run build && node scripts/smoke-provider-runtime.mjs && node scripts/build-server.mjs && node scripts/smoke-server.mjs && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --arm64 --publish never -c.mac.notarize=false -c.mac.icon=build/icon.icns"
+		"desktop:dist": "rm -rf dist .next/standalone && npm run build && node scripts/smoke-provider-runtime.mjs && node scripts/build-server.mjs && node scripts/smoke-server.mjs && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --arm64 --publish never -c.mac.notarize=false -c.mac.icon=build/icon.icns",
+		"desktop:dist:linux": "node scripts/dist-desktop.mjs linux",
+		"desktop:dist:win": "node scripts/dist-desktop.mjs win",
+		"desktop:dist:mac": "node scripts/dist-desktop.mjs mac"
 	},
 	"dependencies": {
 		"@earendil-works/pi-agent-core": "1.10.0",
