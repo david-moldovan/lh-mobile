@@ -323,7 +323,7 @@ jobs:
             }
             const body = fs.readFileSync(path.join(process.env.RUNNER_TEMP, "release-body.md"), "utf8");
             await github.rest.repos.updateRelease({
-              owner, repo, release_id: matches[0].id, draft: true, body,
+              owner, repo, release_id: matches[0].id, tag_name: matches[0].tag_name, draft: true, body,
             });
             core.info(`Updated body of draft ${matches[0].id} for ${tag}`);
 

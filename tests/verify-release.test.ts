@@ -468,6 +468,7 @@ describe("release gate — workflow wiring", () => {
 		const updateScript = updateBody.with?.script ?? "";
 		assert.match(updateScript, /listReleases/);
 		assert.match(updateScript, /updateRelease/);
+		assert.match(updateScript, /tag_name:\s*matches\[0\]\.tag_name/);
 		assert.match(updateScript, /!matches\[0\]\.draft/);
 		assert.doesNotMatch(updateScript, /getReleaseByTag/);
 	});
