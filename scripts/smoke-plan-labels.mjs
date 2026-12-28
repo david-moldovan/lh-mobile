@@ -435,6 +435,9 @@ async function main() {
 	});
 	try {
 		const page = await browser.newPage();
+		await page.evaluateOnNewDocument(() => {
+			localStorage.setItem("lh.alphaNoticeDismissed", "true");
+		});
 		page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
 		page.on("pageerror", (e) => consoleErrors.push(e.message));
 		page.on("response", (r) => { if (r.status() >= 400) consoleErrors.push(`${r.status()} ${r.url()}`); });
