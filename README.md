@@ -70,6 +70,16 @@ Instead of generating one-shot explanations, mLearn uses your answers and reason
       No mLearn subscription or proxy markup. Use API keys, supported subscriptions, CLI tools, or local models with all data stored on disk.
     </td>
   </tr>
+  <tr>
+    <td valign="top">
+      <h4>Private GitHub sync</h4>
+      Optionally back up and sync your chats, knowledge graph, prompts, themes, and settings across devices through a private repository you own.
+    </td>
+    <td valign="top">
+      <h4>Plugins, flashcards &amp; more</h4>
+      Built-in plugins add FSRS-6 flashcards, coding practice, a drawing pad, session notes, and chemistry, music, and diagram rendering. Write your own with the plugin SDK.
+    </td>
+  </tr>
 </table>
 
 ## Install
@@ -192,6 +202,36 @@ Subsequent teaching sessions read from the graph instead of starting over, and p
   <img src="docs/assets/knowledge-graph.png" alt="mLearn knowledge graph" width="900">
 </p>
 
+## Sync across devices
+
+Turn on **Settings → Sync** to keep mLearn's learning data in a **private GitHub repository** that you own. There is no mLearn server: sync talks directly to the GitHub REST API from your machine.
+
+- **What syncs.** Chats, the knowledge graph, custom prompts, themes, settings, and plugin data. Your GitHub token is stored locally in `auth.json` and is never synced.
+- **When it syncs.** mLearn pulls on startup, pushes after a configurable idle delay (15 minutes by default), and flushes pending changes when you quit. **Sync now** runs it on demand, and a status badge in the sidebar shows whether you are synced, offline, or in conflict.
+- **Safe merging.** Changes are merged three-way, with the knowledge graph merged record by record. If both sides diverge on a file, your local copy is backed up to a `sync-conflicts` folder before the remote version is applied.
+- **Setup.** Create an empty private repository, generate a fine-grained personal access token with **Contents: Read & write** on that repository only, then enter `owner/repo` and the token in Settings and use **Test connection**.
+
+> [!NOTE]
+> Sync sends your learning data, including chat transcripts, to GitHub. Use a private repository and treat the token like any other credential.
+
+## Built-in plugins
+
+Enable these under **Settings → Core plugins**:
+
+| Plugin | What it adds |
+| --- | --- |
+| **Flashcards** | Generates fact-recall cards from selected graph propositions or uploaded PDF/text files and schedules reviews with FSRS-6. |
+| **Coding questions** | A code editor for teaching and practice questions, with agent-written tests that run on submission. Code runs locally and is **not sandboxed**. |
+| **Drawing pad** | Draw over a question's reference image and send your working along with your answer. |
+| **Session notes** | A Markdown notes tab beside each saved teaching or practice session, with math, tables, and diagrams. |
+| **Rich code blocks** | Renders chemical structures (SMILES), music notation (ABC), and technical diagrams (TikZ) from code blocks. |
+
+Community plugins can be installed from **Settings → Community plugins**. To build your own, see [Plugins](#plugins).
+
+## Use it on your phone
+
+Run mLearn on one machine and open it from your phone as an installable web app (PWA) over your [Tailscale](https://tailscale.com/) network, with no port forwarding. Mobile access is PWA-only and requires HTTPS. Setup steps are in [Development → Tailscale](docs/development.md#tailscale-mobile-pwa).
+
 ## Get started
 
 Select your models and start a session with what you want to understand.
@@ -199,8 +239,9 @@ Select your models and start a session with what you want to understand.
 | Capability | Supported options |
 | --- | --- |
 | **Provider API keys** | Direct API keys for your chosen model providers |
-| **Subscriptions** | Supported subscription connections in the desktop app |
+| **Subscriptions** | Sign in with ChatGPT, GitHub Copilot, or Grok in the desktop app |
 | **Claude Code CLI** | Use an installed [Claude Code CLI](docs/claude-code.md) |
+| **Antigravity CLI** | Opt in to an installed Google Antigravity CLI via [ACP](docs/antigravity-acp.md) under **Settings → Providers → External CLI** |
 | **Custom / local models** | Any [OpenAI-compatible endpoint](docs/custom-providers.md), including local servers |
 | **Dictation** | Cloud providers, custom transcription servers, or on-device Parakeet with a downloaded speech model |
 | **Web search** *(optional)* | Tavily, Brave, Exa, Firecrawl, hosted Ollama, or DeepSeek Search under **Settings → Providers → Search** |
@@ -213,7 +254,7 @@ Refer to [Getting started](docs/getting-started.md) for model setup, dictation, 
 ## Your keys, your data
 
 - **Your keys and models.** No mLearn subscription or markup. Billing follows your provider, CLI, subscription, or local setup. The live cost meter estimates known API costs and excludes subscription, CLI, and custom-endpoint charges.
-- **Local storage.** Chats, graphs, settings, and API keys are stored locally as plain files you can inspect at any time.
+- **Local storage.** Chats, graphs, settings, and API keys are stored locally as plain files you can inspect at any time. GitHub sync is off by default.
 - **External services.** Model calls route through your configured providers with the context required for the task; web search and cloud dictation also send external requests. Local storage does not mean offline processing.
 - **Inspectable behavior.** System prompts are readable and editable. Source code is published under AGPL-3.0.
 
