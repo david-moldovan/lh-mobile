@@ -35,12 +35,14 @@ const { attachSubscriptionChild, subscriptionControl } = require("./subscription
 const { desktopAPIHeaders } = require("./desktop-api.cjs");
 const { repointDesktopEntries } = require("./desktop-entry.cjs");
 const { registerUIPreferences } = require("./ui-preferences.cjs");
+const { readRedactedLogTail } = require("./log-redaction.cjs");
 const { openWebSubscriptionBrowser } = require("./web-subscription-browser.cjs");
 const { randomBytes } = require("node:crypto");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
 const net = require("node:net");
+const os = require("node:os");
 const path = require("node:path");
 
 // Mirrors SIDEBAR_AUTOCLOSE in components/sidebar.tsx — keep in sync (the
@@ -1015,6 +1017,33 @@ async function main() {
 		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Untrusted desktop request.");
 		const folder = path.join(dataDir, "plugins");
 		if (!(await fs.promises.lstat(folder)).isDirectory() || await shell.openPath(folder)) throw new Error("Could not open the plugins folder.");
+	});
+
+	ipcMain.handle("lh:diagnostics:info", (event) => {
+		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Untrusted desktop request.");
+		const osName = process.platform === "darwin" ? "macOS" : process.platform === "win32" ? "Windows" : process.platform === "linux" ? "Linux" : process.platform;
+		const installation = process.platform === "linux" && process.env.APPIMAGE ? "AppImage" : "Desktop app";
+		return { os: osName, release: os.release(), arch: process.arch, installation };
+	});
+
+	ipcMain.handle("lh:logs:read-tail", async (event) => {
+		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Untrusted desktop request.");
+		return readRedactedLogTail(path.join(app.getPath("userData"), "logs", "main.log"), { desktopAPISecret });
+	});
+
+	ipcMain.handle("lh:logs:open-folder", async (event) => {
+		if (!trustedAppWindows.has(BrowserWindow.fromWebContents(event.sender)) || !trustedSender(event, new URL(url).origin, BrowserWindow)) throw new Error("Untrusted desktop request.");
+		const folder = path.join(app.getPath("userData"), "logs");
+		let stat;
+		try {
+			stat = await fs.promises.lstat(folder);
+		} catch (error) {
+			if (error?.code === "ENOENT") throw new Error("No logs folder yet.");
+			throw error;
+		}
+		if (!stat.isDirectory()) throw new Error("No logs folder yet.");
+		const openError = await shell.openPath(folder);
+		if (openError) throw new Error(openError);
 	});
 
 	installMenu();

@@ -232,7 +232,7 @@ describe("desktop window chrome", () => {
 		runInNewContext(readFileSync(new URL("../electron/preload.cjs", import.meta.url), "utf8"), context);
 		assert.equal(bridge.platform, "win32");
 		assert.deepEqual(Object.keys(bridge).sort(), [
-			"chatgpt", "checkForUpdates", "chooseAttachmentFolder", "dismissStartupMessage", "expandWindow", "getPathForFile", "getUpdateState", "getZoom", "installUpdate", "onOpenSettings", "onUpdateStatus", "onZoom", "openPluginsFolder", "platform", "setAppearance", "subscriptions", "takeStartupMessage", "uiPreferences",
+			"chatgpt", "checkForUpdates", "chooseAttachmentFolder", "dismissStartupMessage", "expandWindow", "getDiagnosticsInfo", "getPathForFile", "getUpdateState", "getZoom", "installUpdate", "onOpenSettings", "onUpdateStatus", "onZoom", "openLogsFolder", "openPluginsFolder", "platform", "readLogsTail", "setAppearance", "subscriptions", "takeStartupMessage", "uiPreferences",
 		]);
 		const appearance = { mode: "light", background: "#eeeeee" };
 		(bridge.setAppearance as (a: unknown) => void)(appearance);
@@ -417,10 +417,10 @@ describe("desktop release workflow", () => {
 	it("pairs Icon Composer packaging with macOS 26 and Xcode selection, builds mac-x64 on macos-15-intel, and retains macOS 15 CI", () => {
 		const mac = packaging.strategy?.matrix.include.find(entry => entry.platform === "mac-arm64");
 		assert.equal(mac?.os, "macos-26", "actool's .icon compiler needs macOS 26 host frameworks, not just newer Xcode");
-		assert.equal(mac?.builder_args, "--mac --arm64");
+		assert.equal(mac?.builder_args, "--mac dmg zip --arm64");
 		const macX64 = packaging.strategy?.matrix.include.find(entry => entry.platform === "mac-x64");
 		assert.equal(macX64?.os, "macos-15-intel");
-		assert.equal(macX64?.builder_args, "--mac --x64 -c.mac.icon=build/icon.icns");
+		assert.equal(macX64?.builder_args, "--mac dmg zip --x64 -c.mac.icon=build/icon.icns");
 		assert.equal(packaging["runs-on"], "${{ matrix.os }}");
 		const xcodeIndex = packaging.steps.findIndex(step => step.uses === "maxim-lobanov/setup-xcode@v1");
 		assert.ok(xcodeIndex >= 0);

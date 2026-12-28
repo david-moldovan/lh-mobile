@@ -6,11 +6,16 @@ const { replaceWithOwnedTemp } = require("./owned-temp-file.cjs");
 const { RIGHT_PANEL_LAYOUT_KEY, readViews, writeViews } = require("./right-panel-layout-codec.cjs");
 
 const MAX_FILE_BYTES = 1024 * 1024;
+const ALPHA_NOTICE_DISMISSED_KEY = "lh.alphaNoticeDismissed";
 const codecs = new Map([
 	[RIGHT_PANEL_LAYOUT_KEY, raw => {
 		const views = typeof raw === "string" && readViews(raw);
 		if (!views) throw new Error("Invalid UI preference value.");
 		return writeViews(views);
+	}],
+	[ALPHA_NOTICE_DISMISSED_KEY, raw => {
+		if (raw !== "true" && raw !== "false") throw new Error("Invalid UI preference value.");
+		return raw;
 	}],
 ]);
 function codecFor(key) {
@@ -108,4 +113,4 @@ function registerUIPreferences({ ipcMain, BrowserWindow, trustedAppWindows, orig
 	});
 }
 
-module.exports = { desktopUIPreferences, registerUIPreferences };
+module.exports = { ALPHA_NOTICE_DISMISSED_KEY, desktopUIPreferences, registerUIPreferences };

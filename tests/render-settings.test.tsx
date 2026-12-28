@@ -62,6 +62,7 @@ describe("SettingsDialog (the designed surface, SSR)", () => {
 			["keyboard", "Keyboard", "keyboard"],
 			["sync", "Sync", "refresh-cw"],
 			["general", "General", "settings"],
+			["bug-reporting", "Bug reporting", "bug"],
 			["core-plugins", "Core plugins", "plug"],
 			["plugins", "Community plugins", "puzzle"],
 		];

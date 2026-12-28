@@ -14,10 +14,12 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import {
-	checkVersion, expectedAssets, feedExpectations, isPlainAssetName, normalizeReleasePages,
-	parseReleases, selectDraft, verifyAssets, verifyConfigAssumptions, verifyMetadataFiles,
+	checkRepo, checkVersion, expectedAssets, feedExpectations, isPlainAssetName, normalizeReleasePages,
+	parseReleases, selectDraft, userFacingInstallers, verifyAssets, verifyConfigAssumptions,
+	verifyMetadataFiles, verifyReleaseBody,
 	type ReleaseAsset, type ReleaseRecord,
 } from "../scripts/verify-release.ts";
+import { renderReleaseBody } from "../scripts/render-release-body.ts";
 
 const require = createRequire(import.meta.url);
 const repoRoot = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -114,6 +116,86 @@ describe("release gate — release-list parsing", () => {
 		const badAssets = [{ id: 1, tag_name: "v0.2.0", draft: true, assets: [{ id: 1, name: "x", size: 1, state: "" }] }];
 		assert.ok(!parseReleases(badAssets).ok);
 		assert.ok(parseReleases([healthyRelease(VERSION)]).ok);
+	});
+
+	it("accepts string, null, or omitted body and rejects non-string/non-null body", () => {
+		const base = healthyRelease(VERSION);
+		assert.ok(parseReleases([{ ...base, body: "notes" }]).ok);
+		assert.ok(parseReleases([{ ...base, body: null }]).ok);
+		const withoutBody = { ...base };
+		delete (withoutBody as Record<string, unknown>).body;
+		assert.ok(parseReleases([withoutBody]).ok);
+		assert.ok(!parseReleases([{ ...base, body: 123 }]).ok);
+		assert.ok(!parseReleases([{ ...base, body: {} }]).ok);
+	});
+});
+
+describe("release gate — release body verification", () => {
+	const REPO = "david-moldovan/mlearn";
+
+	it("userFacingInstallers returns the exact 7 setup filenames", () => {
+		assert.deepEqual(userFacingInstallers(expectedAssets(VERSION)), [
+			"mLearn-0.2.0-x64-setup.exe",
+			"mLearn-0.2.0-arm64.dmg",
+			"mLearn-0.2.0-x64.dmg",
+			"mLearn-0.2.0-amd64.deb",
+			"mLearn-0.2.0-x86_64.rpm",
+			"mLearn-0.2.0-x64.pacman",
+			"mLearn-0.2.0-x86_64.AppImage",
+		]);
+	});
+
+	it("checkRepo accepts owner/repo and rejects malformed repo strings", () => {
+		assert.ok(checkRepo(REPO).ok);
+		for (const bad of ["no-slash", "a/b/c", "bad repo/x", "", "/repo", "owner/"]) {
+			assert.ok(!checkRepo(bad).ok, bad);
+		}
+	});
+
+	it("passes for a release whose body comes from renderReleaseBody", () => {
+		const rendered = renderReleaseBody({ version: VERSION, tag: TAG, repo: REPO });
+		assert.ok(rendered.ok);
+		const release = {
+			...healthyRelease(VERSION),
+			body: rendered.body,
+		};
+		const verdict = verifyReleaseBody(release, expectedAssets(VERSION), TAG, REPO);
+		assert.ok(verdict.ok, JSON.stringify(verdict, null, 2));
+	});
+
+	it("fails when body is undefined, null, or whitespace-only", () => {
+		const expected = expectedAssets(VERSION);
+		for (const body of [undefined, null, "", "   \n\t  "]) {
+			const release: ReleaseRecord = { ...healthyRelease(VERSION), body: body as string | null | undefined };
+			assert.equal(verifyReleaseBody(release, expected, TAG, REPO).ok, false);
+		}
+	});
+
+	it("fails on .blockmap prefix collision", () => {
+		const rendered = renderReleaseBody({ version: VERSION, tag: TAG, repo: REPO });
+		assert.ok(rendered.ok);
+		const collidingBody = rendered.body
+			.replaceAll("mLearn-0.2.0-x64-setup.exe", "mLearn-0.2.0-x64-setup.exe.blockmap")
+			.replaceAll("mLearn-0.2.0-arm64.dmg", "mLearn-0.2.0-arm64.dmg.blockmap");
+		const release: ReleaseRecord = { ...healthyRelease(VERSION), body: collidingBody };
+		const verdict = verifyReleaseBody(release, expectedAssets(VERSION), TAG, REPO);
+		assert.equal(verdict.ok, false);
+	});
+
+	it("fails when an installer link is missing or points to the wrong repo or tag", () => {
+		const expected = expectedAssets(VERSION);
+		const rendered = renderReleaseBody({ version: VERSION, tag: TAG, repo: REPO });
+		assert.ok(rendered.ok);
+		const baseBody = rendered.body;
+
+		const missing = baseBody.replaceAll("mLearn-0.2.0-amd64.deb", "removed");
+		assert.equal(verifyReleaseBody({ ...healthyRelease(VERSION), body: missing }, expected, TAG, REPO).ok, false);
+
+		const wrongRepo = baseBody.replaceAll(REPO, "other-owner/other-repo");
+		assert.equal(verifyReleaseBody({ ...healthyRelease(VERSION), body: wrongRepo }, expected, TAG, REPO).ok, false);
+
+		const wrongTag = baseBody.replaceAll(`/releases/download/${TAG}/`, "/releases/download/v0.1.9/");
+		assert.equal(verifyReleaseBody({ ...healthyRelease(VERSION), body: wrongTag }, expected, TAG, REPO).ok, false);
 	});
 });
 
@@ -371,6 +453,26 @@ describe("release gate — workflow wiring", () => {
 		}
 	});
 
+	it("publish generates notes, renders body, and updates draft release body without getReleaseByTag", () => {
+		const genNotes = publish.steps.find((step: any) => step.name === "Generate release notes");
+		const renderBody = publish.steps.find((step: any) => step.name === "Render release body");
+		const updateBody = publish.steps.find((step: any) => step.name === "Update draft release body");
+		assert.ok(genNotes);
+		assert.match(genNotes.with?.script ?? "", /generateReleaseNotes/);
+		assert.ok(renderBody);
+		assert.match(renderBody.run ?? "", /render-release-body\.ts/);
+		assert.match(renderBody.run ?? "", /--tag "\$GITHUB_REF_NAME"/);
+		assert.match(renderBody.run ?? "", /--repo "\$GITHUB_REPOSITORY"/);
+		assert.match(renderBody.run ?? "", /--notes-file "\$RUNNER_TEMP\/generated-notes\.md"/);
+		assert.ok(updateBody);
+		const updateScript = updateBody.with?.script ?? "";
+		assert.match(updateScript, /listReleases/);
+		assert.match(updateScript, /updateRelease/);
+		assert.match(updateScript, /tag_name:\s*matches\[0\]\.tag_name/);
+		assert.match(updateScript, /!matches\[0\]\.draft/);
+		assert.doesNotMatch(updateScript, /getReleaseByTag/);
+	});
+
 	it("checks out the tagged revision and runs select + verify", () => {
 		const checkout = verify.steps.find((step: any) => step.uses?.startsWith("actions/checkout"));
 		assert.deepEqual(checkout.with, { ref: "${{ github.sha }}", "persist-credentials": false });
@@ -378,6 +480,8 @@ describe("release gate — workflow wiring", () => {
 		const final = verify.steps.find((step: any) => step.run?.includes("verify-release.ts verify"));
 		assert.ok(select && final);
 		assert.match(final.run, /--tag "\$GITHUB_REF_NAME"/);
+		assert.match(final.run, /--check-body/);
+		assert.match(final.run, /--repo "\$GITHUB_REPOSITORY"/);
 		// The gate's own job: nothing here may create, edit, publish, or delete.
 		for (const step of verify.steps) {
 			assert.equal(step.run?.includes("create") ?? false, false, String(step.name));
@@ -498,6 +602,66 @@ describe("release gate — CLI (offline, repo config)", () => {
 			assert.ok(result.stderr.includes(`unprefixed tag "${VERSION}"`));
 			const report = JSON.parse(result.stdout) as { warnings: string[] };
 			assert.equal(report.warnings.length, 1);
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it("verify --check-body --repo passes when draft body is rendered", () => {
+		const { root, release } = workspace();
+		try {
+			const rendered = renderReleaseBody({ version: VERSION, tag: TAG, repo: "david-moldovan/mlearn" });
+			assert.ok(rendered.ok);
+			const withBody = {
+				...release,
+				body: rendered.body,
+			};
+			fs.writeFileSync(path.join(root, "releases.json"), JSON.stringify([withBody]));
+			const result = run([
+				"verify", path.join(root, "releases.json"), path.join(root, "metadata"),
+				"--tag", TAG, "--check-body", "--repo", "david-moldovan/mlearn",
+			]);
+			assert.equal(result.status, 0, String(result.stderr));
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it("verify --check-body fails when draft body is missing or empty", () => {
+		const { root } = workspace();
+		try {
+			const result = run([
+				"verify", path.join(root, "releases.json"), path.join(root, "metadata"),
+				"--tag", TAG, "--check-body",
+			]);
+			assert.notEqual(result.status, 0);
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it("fails closed on unknown flag", () => {
+		const { root } = workspace();
+		try {
+			const result = run([
+				"verify", path.join(root, "releases.json"), path.join(root, "metadata"),
+				"--tag", TAG, "--check-bdy",
+			]);
+			assert.notEqual(result.status, 0);
+			assert.match(result.stderr, /unknown option/i);
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it("fails closed on extra positional argument", () => {
+		const { root } = workspace();
+		try {
+			const result = run([
+				"verify", path.join(root, "releases.json"), path.join(root, "metadata"), "extra",
+				"--tag", TAG,
+			]);
+			assert.notEqual(result.status, 0);
 		} finally {
 			fs.rmSync(root, { recursive: true, force: true });
 		}

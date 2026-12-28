@@ -16,7 +16,7 @@ export function StartupMessageBody({ markdown }: { markdown: string }) {
 	return <PassiveMarkdown markdown={markdown} />;
 }
 
-export function StartupMessage() {
+export function StartupMessage({ suppressed = false }: { suppressed?: boolean } = {}) {
 	const controller = useInteractionLayers();
 	const headingId = useId();
 	const layerId = `startup-message:${headingId}`;
@@ -25,6 +25,10 @@ export function StartupMessage() {
 	const [open, setOpen] = useState<{ message: StartupMessageOffer["message"]; lease: OpeningLease } | null>(null);
 
 	useLayoutEffect(() => {
+		if (suppressed) {
+			setOpen(null);
+			return;
+		}
 		const bridge = window.lh;
 		if (!bridge?.takeStartupMessage || !bridge.dismissStartupMessage) return;
 		const foregroundBusy = () => controller.getSnapshot().some(layer => layer.kind === "modal" || layer.kind === "popup");
@@ -66,9 +70,9 @@ export function StartupMessage() {
 			} else stopWatching();
 		});
 		return () => { active = false; stopWatching(); lease?.release(); };
-	}, [controller, layerId]);
+	}, [controller, layerId, suppressed]);
 
-	if (!open) return null;
+	if (suppressed || !open) return null;
 	function dismiss(): CloseOutcome {
 		if (closing.current || !open) return "pending";
 		closing.current = true;

@@ -51,6 +51,9 @@ contextBridge.exposeInMainWorld("lh", {
 	getPathForFile: (file) => webUtils.getPathForFile(file),
 	chooseAttachmentFolder: () => ipcRenderer.invoke("lh:attachment:pick", "folder"),
 	openPluginsFolder: () => ipcRenderer.invoke("lh:plugins:open-folder"),
+	getDiagnosticsInfo: () => ipcRenderer.invoke("lh:diagnostics:info"),
+	readLogsTail: () => ipcRenderer.invoke("lh:logs:read-tail"),
+	openLogsFolder: () => ipcRenderer.invoke("lh:logs:open-folder"),
 	// Host-owned preferences only. Main checks the exact sender and key/codec.
 	uiPreferences: {
 		// One cached snapshot per renderer document, before any layout action.
