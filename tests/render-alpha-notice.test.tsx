@@ -82,14 +82,15 @@ it("persistAlphaNoticeDismissed prefers uiPreferences and falls back to localSto
 	});
 	await Promise.resolve();
 
+	const fallbackWrites: Array<[string, string]> = [];
 	persistAlphaNoticeDismissed({
 		localStorage: {
 			setItem: (key, value) => {
-				localWrites.push([key, value]);
+				fallbackWrites.push([key, value]);
 			},
 		},
 	});
-	assert.deepEqual(localWrites, [[ALPHA_NOTICE_DISMISSED_KEY, "true"]]);
+	assert.deepEqual(fallbackWrites, [[ALPHA_NOTICE_DISMISSED_KEY, "true"]]);
 });
 
 it("alphaNoticeIssuesUrl strips trailing slashes, links to /issues, and returns null when empty", () => {
