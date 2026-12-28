@@ -9,7 +9,7 @@ import type { DesktopUIPreferences } from "../components/ui-preferences";
 import { RIGHT_PANEL_LAYOUT_KEY as key } from "../electron/right-panel-layout-codec.cjs";
 
 const require = createRequire(import.meta.url);
-const { desktopUIPreferences, registerUIPreferences } = require("../electron/ui-preferences.cjs");
+const { ALPHA_NOTICE_DISMISSED_KEY, desktopUIPreferences, registerUIPreferences } = require("../electron/ui-preferences.cjs");
 const fileName = "ui-preferences.json";
 const view = ["session", "chat-one"] as const;
 const native = { id: ["native-side-question"] as const, nativeThread: { threadId: "thread-a", segmentId: "step-a" } };
@@ -201,4 +201,37 @@ test("atomic commit flushes before rename, dedupes the same value and never unli
 	assert.equal(store.read(key), raw);
 	assert.equal(desktopUIPreferences(profile).read(key), raw);
 	assert.deepEqual(fs.readdirSync(profile).sort(), [".learnharness-collision.tmp", fileName]);
+});
+
+test("alphaNoticeDismissed boolean codec accepts true/false strings, rejects invalid values, persists, and fails closed on corruption", t => {
+	const { profile, file } = scratch(t);
+	assert.equal(ALPHA_NOTICE_DISMISSED_KEY, "lh.alphaNoticeDismissed");
+	const first = start(profile, "http://127.0.0.1:41421");
+	assert.equal(first.read(first.event, ALPHA_NOTICE_DISMISSED_KEY), null);
+	for (const bad of [true, false, null, undefined, "", "TRUE", "FALSE", "1", "0", "yes", {}]) {
+		assert.throws(() => first.write(first.event, ALPHA_NOTICE_DISMISSED_KEY, bad), /Invalid UI preference value/);
+	}
+	assert.equal(fs.existsSync(file), false);
+	first.write(first.event, ALPHA_NOTICE_DISMISSED_KEY, "true");
+	assert.equal(first.read(first.event, ALPHA_NOTICE_DISMISSED_KEY), "true");
+	assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { version: 1, values: { [ALPHA_NOTICE_DISMISSED_KEY]: true } });
+
+	const second = start(profile, "http://127.0.0.1:41422");
+	assert.equal(second.read(second.event, ALPHA_NOTICE_DISMISSED_KEY), "true");
+	second.write(second.event, ALPHA_NOTICE_DISMISSED_KEY, "false");
+	assert.equal(second.read(second.event, ALPHA_NOTICE_DISMISSED_KEY), "false");
+	assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { version: 1, values: { [ALPHA_NOTICE_DISMISSED_KEY]: false } });
+
+	for (const corrupt of [
+		JSON.stringify({ version: 1, values: { [ALPHA_NOTICE_DISMISSED_KEY]: "true" } }),
+		JSON.stringify({ version: 1, values: { [ALPHA_NOTICE_DISMISSED_KEY]: "maybe" } }),
+		JSON.stringify({ version: 1, values: { [ALPHA_NOTICE_DISMISSED_KEY]: 1 } }),
+	]) {
+		const badProfile = scratch(t);
+		fs.writeFileSync(badProfile.file, corrupt);
+		const store = desktopUIPreferences(badProfile.profile);
+		assert.throws(() => store.read(ALPHA_NOTICE_DISMISSED_KEY), /profile unavailable/);
+		assert.throws(() => store.write(ALPHA_NOTICE_DISMISSED_KEY, "true"), /profile unavailable/);
+		assert.equal(fs.readFileSync(badProfile.file, "utf8"), corrupt);
+	}
 });

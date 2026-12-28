@@ -35,6 +35,7 @@ import { HostContentRootContext, HostRouteLifetimeProvider } from "@/components/
 import { isInteractionScopeEligible } from "@/components/plugin-input-focus";
 import { InteractionLayerOwner, InteractionLayersProvider, useInteractionLayer, useInteractionLayers, useOptionalInteractionLayers } from "@/components/interaction-layers";
 import { pageSurfaceRank } from "@/components/page-surface-frame";
+import { AlphaNotice } from "@/components/alpha-notice";
 import { StartupMessage, type StartupMessageOffer } from "@/components/startup-message";
 
 /**
@@ -110,6 +111,12 @@ declare global {
 			onOpenSettings?: (cb: (section: string) => void) => () => void;
 			takeStartupMessage?: () => Promise<StartupMessageOffer | null>;
 			dismissStartupMessage?: (id: string) => Promise<boolean>;
+			/** Read OS diagnostics for prefilled bug reports. */
+			getDiagnosticsInfo?: () => Promise<{ os: string; release: string; arch: string; installation: string }>;
+			/** Read the redacted tail of main.log for bug reports. */
+			readLogsTail?: () => Promise<{ status: "ok"; text: string } | { status: "empty" }>;
+			/** Open the app-owned logs directory. */
+			openLogsFolder?: () => Promise<void>;
 		};
 	}
 }
@@ -1431,6 +1438,7 @@ function SessionsSidebar() {
 /** The app frame: sidebar inline + content. Rendered once in the root layout. */
 export function AppShell({ children }: { children: React.ReactNode }) {
 	const [contentRoot, setContentRoot] = useState<HTMLElement | null>(null);
+	const [suppressStartupMessage, setSuppressStartupMessage] = useState(false);
 	const pathname = usePathname();
 	return (
 		<HostRouteLifetimeProvider pathname={pathname}>
@@ -1443,7 +1451,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 				    matters for the events it dispatches, never for DOM priority. */}
 				<KeyboardShortcuts />
 				<PluginWidgets />
-				<StartupMessage />
+				<AlphaNotice onShown={() => setSuppressStartupMessage(true)} />
+				<StartupMessage suppressed={suppressStartupMessage} />
 			</SettingsDialogProvider></InteractionLayersProvider>
 		</HostContentRootContext.Provider>
 		</HostRouteLifetimeProvider>
