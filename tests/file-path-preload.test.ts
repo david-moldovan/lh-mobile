@@ -77,8 +77,8 @@ describe("path-only preload bridge", () => {
 	it("keeps the explicit preload surface free of general Electron and filesystem APIs", () => {
 		const f = fixture(() => "");
 		assert.deepEqual(Object.keys(f.bridge).sort(), [
-			"chatgpt", "checkForUpdates", "chooseAttachmentFolder", "dismissStartupMessage", "expandWindow", "getPathForFile", "getUpdateState", "getZoom",
-			"installUpdate", "onOpenSettings", "onUpdateStatus", "onZoom", "openPluginsFolder", "platform", "setAppearance", "subscriptions", "takeStartupMessage", "uiPreferences",
+			"chatgpt", "checkForUpdates", "chooseAttachmentFolder", "dismissStartupMessage", "expandWindow", "getDiagnosticsInfo", "getPathForFile", "getUpdateState", "getZoom",
+			"installUpdate", "onOpenSettings", "onUpdateStatus", "onZoom", "openLogsFolder", "openPluginsFolder", "platform", "readLogsTail", "setAppearance", "subscriptions", "takeStartupMessage", "uiPreferences",
 		]);
 		assert.deepEqual(Object.keys(f.bridge.uiPreferences as object).sort(), ["read", "write"]);
 		assert.equal(f.bridge.platform, "darwin");
