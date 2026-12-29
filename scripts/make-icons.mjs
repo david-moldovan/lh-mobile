@@ -1,28 +1,32 @@
-// Regenerate the Windows/Linux icon set from the flat design source
-// (build/icon-flat.svg — the owner's Affinity export, rounded squircle
-// with baked transparency, owner ruling 2026-10-13).
+// Regenerate the desktop and PWA icon sets from the flat design source
+// (build/icon-flat.svg — rounded squircle with baked transparency).
 //
 //   build/icon.ico  — Windows (.ico with 16/24/32/48/64/128/256 PNG entries)
 //   build/icon.png  — Linux (512×512; AppImage/deb/desktop entry)
+//   build/icon.icns — macOS fallback & x64 (16→1024 PNG entries)
+//   public/icons/   — PWA + Apple Home Screen (180/192/512 PNGs)
 //
-// macOS does NOT come from here: build/icon.icon (the Icon Composer
-// document) is the mac source of truth, compiled by actool at package
-// time into Assets.car (macOS 26 Liquid Glass) + a fallback icns; the
-// hand-packed build/icon.icns replaces that fallback's 256px cap via
-// scripts/after-pack.cjs (pre-Tahoe keeps full-res).
+// macOS 26+ Liquid Glass comes from build/icon.icon (Icon Composer document),
+// compiled by actool at package time into Assets.car; scripts/after-pack.cjs
+// swaps in build/icon.icns as the full-res pre-Tahoe fallback.
 //
 // Renders each size DIRECTLY from the SVG (resvg) — sharper squircle
-// edges than downsampling a raster. Committed outputs; rerun only when
-// the design changes: `node scripts/make-icons.mjs`.
+// edges than downsampling a raster. Small sizes (<= 32px) omit the faded
+// side branches for legibility. Committed outputs; rerun only when the
+// design changes: `node scripts/make-icons.mjs`.
 import { Resvg } from "@resvg/resvg-js";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const svg = readFileSync(path.join(root, "build", "icon-flat.svg"), "utf8");
+const svgFull = readFileSync(path.join(root, "build", "icon-flat.svg"), "utf8");
+const svgSmall = svgFull.replace(/<g id="side-branches">[\s\S]*?<\/g>/, "");
 
-const render = (size) => new Resvg(svg, { fitTo: { mode: "width", value: size } }).render(size, size).asPng();
+const render = (size) => {
+	const src = size <= 32 ? svgSmall : svgFull;
+	return new Resvg(src, { fitTo: { mode: "width", value: size } }).render(size, size).asPng();
+};
 
 // ---- build/icon.ico: ICONDIR + PNG entries ------------------------------
 const ICO_SIZES = [16, 24, 32, 48, 64, 128, 256];
@@ -49,8 +53,43 @@ const ico = Buffer.concat([header, ...pngs]);
 writeFileSync(path.join(root, "build", "icon.ico"), ico);
 console.log(`build/icon.ico  ${ICO_SIZES.join("/")} — ${(ico.length / 1024).toFixed(1)} KB`);
 
+// ---- build/icon.icns: Apple Icon Image with PNG entries -----------------
+const ICNS_ENTRIES = [
+	["icp4", 16],
+	["icp5", 32],
+	["ic11", 32],
+	["icp6", 64],
+	["ic12", 64],
+	["ic07", 128],
+	["ic08", 256],
+	["ic13", 256],
+	["ic09", 512],
+	["ic14", 512],
+	["ic10", 1024],
+];
+const icnsCache = new Map();
+const icnsChunks = ICNS_ENTRIES.map(([type, size]) => {
+	let data = icnsCache.get(size);
+	if (!data) {
+		data = render(size);
+		icnsCache.set(size, data);
+	}
+	const chunk = Buffer.alloc(8 + data.length);
+	chunk.write(type, 0, 4, "ascii");
+	chunk.writeUInt32BE(chunk.length, 4);
+	data.copy(chunk, 8);
+	return chunk;
+});
+const icnsTotal = 8 + icnsChunks.reduce((sum, c) => sum + c.length, 0);
+const icnsHeader = Buffer.alloc(8);
+icnsHeader.write("icns", 0, 4, "ascii");
+icnsHeader.writeUInt32BE(icnsTotal, 4);
+const icns = Buffer.concat([icnsHeader, ...icnsChunks]);
+writeFileSync(path.join(root, "build", "icon.icns"), icns);
+console.log(`build/icon.icns 16→1024 — ${(icns.length / 1024).toFixed(1)} KB`);
+
 // ---- build/icon.png: the Linux icon -------------------------------------
-const png512 = render(512);
+const png512 = icnsCache.get(512) ?? render(512);
 writeFileSync(path.join(root, "build", "icon.png"), png512);
 console.log(`build/icon.png  512×512 — ${(png512.length / 1024).toFixed(1)} KB`);
 
