@@ -293,7 +293,7 @@ for (const chatId of [undefined, "fixture"] as const) test(`${chatId ? "session"
 	const requestsOnly = globalThis.fetch;
 	globalThis.fetch = async (input, init) => {
 		if (input === "/api/settings") return Response.json({ settings: { models: { strong } } });
-		if (input === "/api/chats/fixture") return Response.json({ settings: strong });
+		if (input === "/api/chats/fixture?view=settings") return Response.json({ settings: strong });
 		return requestsOnly(input, init);
 	};
 	await warm(body);
@@ -330,7 +330,7 @@ test("blocked session recovery opens its ordinary picker, never changes Strong o
 	const requestsOnly = globalThis.fetch; const sessionWrites: unknown[] = [];
 	globalThis.fetch = async (input, init) => {
 		if (input === "/api/settings") return Response.json({ settings: { models: globals } });
-		if (input === "/api/chats/fixture") return Response.json({ settings: session });
+		if (input === "/api/chats/fixture?view=settings") return Response.json({ settings: session });
 		if (input === "/api/chats/fixture/settings") { const next = JSON.parse(String(init?.body)); sessionWrites.push(next); return Response.json({ settings: next }); }
 		return requestsOnly(input, init);
 	};
@@ -359,7 +359,7 @@ for (const result of ["override", "legacy", "http-failure", "network-failure"] a
 	const requestsOnly = globalThis.fetch;
 	globalThis.fetch = async (input, init) => {
 		if (input === "/api/settings") return Response.json({ settings: { models: globals } });
-		if (input === "/api/chats/fixture") return sessionRead;
+		if (input === "/api/chats/fixture?view=settings") return sessionRead;
 		return requestsOnly(input, init);
 	};
 	await warm(body); const identities: Array<string | undefined> = [];

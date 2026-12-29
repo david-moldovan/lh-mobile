@@ -120,11 +120,13 @@ function browserLines(box: HTMLDivElement, title: string, maxWidth: number): str
 	if (!text) return [""];
 	const range = document.createRange();
 	// Fast path: if the whole string fits on a single line, skip per-grapheme reflows.
-	range.selectNodeContents(text);
-	const wholeRects = [...range.getClientRects()].filter((r) => r.width > 0);
-	if (wholeRects.length <= 1) {
-		const trimmed = title.trim();
-		return [trimmed];
+	if (typeof range.selectNodeContents === "function") {
+		range.selectNodeContents(text);
+		const wholeRects = [...range.getClientRects()].filter((r) => r.width > 0);
+		if (wholeRects.length <= 1) {
+			const trimmed = title.trim();
+			return [trimmed];
+		}
 	}
 	const lines: string[] = [];
 	let line = "";
