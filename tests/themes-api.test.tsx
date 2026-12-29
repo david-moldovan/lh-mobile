@@ -83,7 +83,7 @@ describe("picking a preset recolors the app and keeps my overrides", () => {
 
 		const html = renderSection();
 		assert.ok(pressed(html, "catppuccin-latte"));
-		assert.ok(!pressed(html, "default"));
+		assert.ok(!pressed(html, "github-dark"));
 
 		const { theme } = readThemeBoot();
 		assert.equal(theme.mode, "light");
@@ -100,11 +100,11 @@ describe("picking a preset recolors the app and keeps my overrides", () => {
 			await put("appearance", { theme: "my-ayu", background: "#123456", codeLigatures: true });
 			if (missing === "deleted") fs.unlinkSync(path.join(THEMES_DIR, "my-ayu.json"));
 			else fs.writeFileSync(path.join(THEMES_DIR, "my-ayu.json"), "{truncated");
-			assert.equal(readThemeBoot().theme.id, "default");
+			assert.equal(readThemeBoot().theme.id, "github-dark");
 			const res = await put("appearance", { ...readSettingsRecord()!.appearance, proseFontSize: 20 });
 			assert.equal(res.status, 200);
 			assert.deepEqual(readSettingsRecord()!.appearance, {
-				theme: "default", background: "#123456", codeLigatures: true, proseFontSize: 20,
+				theme: "github-dark", background: "#123456", codeLigatures: true, proseFontSize: 20,
 			});
 			assert.equal((await put("appearance", { theme: "another-missing" })).status, 400, "new unknown selections still fail");
 		});
@@ -127,7 +127,7 @@ describe("importing a theme file makes it a selectable card; a bad file leaves n
 	});
 
 	it("storage failure cannot return import success, and invalid store ids fail loudly", async t => {
-		for (const id of ["default", "../escape", "a-", "a".repeat(65)]) {
+		for (const id of ["github-dark", "github-light", "gruvbox-dark", "gruvbox-light", "learnharness", "../escape", "a-", "a".repeat(65)]) {
 			assert.throws(() => themeStore.writeTheme(id, mocha), /Invalid custom theme id/);
 		}
 		t.mock.method(themeStore, "writeTheme", () => { throw new Error("Synthetic disk failure"); });
@@ -147,7 +147,7 @@ describe("importing a theme file makes it a selectable card; a bad file leaves n
 	});
 
 	it("long names, truncation at a separator, and collisions always save valid selectable ids", async () => {
-		for (const name of ["a".repeat(100), `${"b".repeat(63)} c`, "Default"]) {
+		for (const name of ["a".repeat(100), `${"b".repeat(63)} c`, "GitHub Dark"]) {
 			for (let n = 0; n < 3; n++) {
 				const res = await post({ ...ayu, name });
 				assert.equal(res.status, 201);
@@ -171,10 +171,10 @@ describe("importing a theme file makes it a selectable card; a bad file leaves n
 	});
 
 	it("a name taken by a preset or an earlier import gets a numbered id", async () => {
-		const first = (await (await post({ ...ayu, name: "Default" })).json()) as { theme: Theme };
-		assert.equal(first.theme.id, "default-2");
-		const second = (await (await post({ ...ayu, name: "Default" })).json()) as { theme: Theme };
-		assert.equal(second.theme.id, "default-3");
+		const first = (await (await post({ ...ayu, name: "GitHub Dark" })).json()) as { theme: Theme };
+		assert.equal(first.theme.id, "github-dark-2");
+		const second = (await (await post({ ...ayu, name: "GitHub Dark" })).json()) as { theme: Theme };
+		assert.equal(second.theme.id, "github-dark-3");
 	});
 });
 
@@ -186,9 +186,9 @@ describe("removing the active custom theme falls back to Default without losing 
 		assert.equal(res.status, 200);
 		assert.ok(!fs.existsSync(path.join(THEMES_DIR, "my-ayu.json")));
 		const stored = readSettingsRecord()!.appearance!;
-		assert.equal(stored.theme, "default");
+		assert.equal(stored.theme, "github-dark");
 		assert.deepEqual(stored.colors, { warning: "#123456" });
-		assert.ok(pressed(renderSection(), "default"));
+		assert.ok(pressed(renderSection(), "github-dark"));
 	});
 
 	it("presets cannot be removed; unknown ids are a 404", async () => {

@@ -90,7 +90,7 @@ export function PluginStandardComposer({ composer, model, thinking, dictation: d
 		});
 	});
 	return <div ref={root} data-plugin-standard-composer="">
-		<div className="overflow-hidden rounded-2xl border bg-card shadow-lg">
+		<div className="lh-float-panel overflow-hidden">
 			<PluginComposer {...composer} canSend={composer.canSend ?? (composer.value.trim().length > 0 || dictation.active)}
 				onSend={async () => {
 					try { await dictation.finish(); }

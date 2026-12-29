@@ -109,9 +109,9 @@ export function PluginGraphActions({ folderFilterVisible = false }: { folderFilt
 	// mounted. With the sidebar closed, reserve the toggle/native lights
 	// instead and keep the rail on the far left, independent of the filter.
 	return <div data-testid="plugin-graph-actions" aria-label="Plugin graph actions"
-		className={`lh-plugin-scroll lh-no-drag pointer-events-none absolute bottom-0 left-0 z-10 flex w-[3.25rem] flex-col gap-2 overflow-y-auto p-2 ${open ? (folderFilterVisible ? "top-11" : "top-0") : "lh-plugin-graph-closed top-11"}`}>
+		className={`lh-plugin-scroll lh-no-drag pointer-events-none absolute bottom-0 left-0 z-10 flex w-[calc(2.25rem+2*var(--lh-float-inset))] flex-col gap-2 overflow-y-auto p-[var(--lh-float-inset)] ${open ? (folderFilterVisible ? "top-[calc(var(--lh-float-inset)+2.25rem)]" : "top-0") : "lh-plugin-graph-closed top-[calc(var(--lh-float-inset)+2.25rem)]"}`}>
 		{actions.map(item => <ActionButton key={item.key} item={item} context={GRAPH_CONTEXT} iconOnly
-			className="pointer-events-auto flex size-9 shrink-0 items-center justify-center rounded-xl border bg-card/85 text-muted-foreground shadow-lg backdrop-blur transition-colors hover:bg-accent hover:text-foreground" />)}
+			className="lh-float-chrome pointer-events-auto flex size-9 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" />)}
 	</div>;
 }
 
@@ -286,7 +286,7 @@ export function PluginTopBarActions({ context, captureContext, surfaceTarget }: 
 		{menuOpen && mixed && page && <AnchoredPopover anchorRef={trigger} title="More plugin actions" testid="plugin-top-bar-popover"
 			onClose={() => { setMenuOpen(false); return "closed"; }} returnFocus
 			initialFocusSelector="[data-plugin-overflow-actions] button[data-plugin-action]"
-			className="w-64 rounded-xl border border-border bg-popover p-1 shadow-lg">
+			className="w-64 rounded-(--lh-float-radius) border border-border bg-popover p-1 shadow-lg">
 			{excess.length > 0 && <div data-plugin-overflow-actions="" onKeyDown={event => {
 				if (interactions.isElementEligible(event.currentTarget)) walkOverflowActions(event);
 			}}>
@@ -298,7 +298,7 @@ export function PluginTopBarActions({ context, captureContext, surfaceTarget }: 
 			</div>)}
 		</AnchoredPopover>}
 		{menuOpen && !mixed && excess.length > 0 && <MenuShell anchorRef={trigger} testid="plugin-top-bar-menu" onClose={(reason) => { setMenuOpen(false); if (reason === "escape") trigger.current?.focus(); return "closed"; }} preferredSide="down" align="right"
-			menuClass="lh-no-drag w-64 rounded-xl border border-border bg-popover p-1 shadow-lg">
+			menuClass="lh-no-drag w-64 rounded-(--lh-float-radius) border border-border bg-popover p-1 shadow-lg">
 			<div role="menu" aria-label="More plugin actions">
 			{excess.map(item => <ActionButton key={item.key} item={item} context={context} captureContext={captureContext} menuItem onRun={() => setMenuOpen(false)}
 				className={OVERFLOW_ACTION} />)}

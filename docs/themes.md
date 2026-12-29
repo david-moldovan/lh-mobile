@@ -1,8 +1,11 @@
 # Themes
 
 **Settings → Appearance → Theme** sets the app's UI palette.
-mLearn ships eleven presets: Default (the original dark palette), Catppuccin
-Latte, Frappé, Macchiato and Mocha, Rosé Pine and Rosé Pine Dawn, Gruvbox Dark, Ivory, Pastel, and NvChad Onedark.
+mLearn ships fourteen presets: two default themes (GitHub Light and GitHub Dark,
+with GitHub Dark as the factory default) shown in a dedicated two-option
+selector, plus LearnHarness (the original dark palette), Gruvbox Dark, Gruvbox
+Light, Catppuccin Latte, Frappé, Macchiato and Mocha, Rosé Pine and Rosé Pine
+Dawn, Ivory, Pastel, and NvChad Onedark.
 Each theme declares whether it is dark or light. The native window background
 follows the effective background, including your override; native control symbols
 choose a contrasting ink. Mermaid diagrams follow the theme's light/dark mode.

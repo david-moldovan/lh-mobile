@@ -47,7 +47,7 @@
 }
 
 /* Palette (owner's hexes): main #141414, raised #1C1C1C, edges #434343.
-   Mono chrome = JetBrains Mono; prose = Source Sans 3; titles = CMU Serif.
+   UI & prose = DM Sans; titles = Bricolage Grotesque; code = JetBrains Mono.
    Dark is the default variant (:root) and the `.dark` class on <html>.
    THEMES (theme wave, 2026-11-04): the active theme's colors land as
    inline variables on <html> (app/layout.tsx first paint, then the
@@ -58,38 +58,37 @@
 .dark {
 	color-scheme: dark;
 	--radius: 8px;
-	--background: #141414;
-	--foreground: #e6e6e6;
-	--card: #1c1c1c;
-	--card-foreground: #e6e6e6;
-	--popover: #1c1c1c;
-	--popover-foreground: #e6e6e6;
-	--primary: #e6e6e6;
-	--primary-foreground: #141414;
-	--secondary: #1c1c1c;
-	--secondary-foreground: #e6e6e6;
-	--muted: #1c1c1c;
-	--muted-foreground: #8d8d8d;
-	--accent: #2a2a2a;
-	--accent-foreground: #e6e6e6;
-	--destructive: #ef4444;
-	--border: #434343;
-	--input: #434343;
-	--ring: #8d8d8d;
+	--background: #0d1117;
+	--foreground: #e6edf3;
+	--card: #161b22;
+	--card-foreground: #e6edf3;
+	--popover: #161b22;
+	--popover-foreground: #e6edf3;
+	--primary: #e6edf3;
+	--primary-foreground: #0d1117;
+	--secondary: #161b22;
+	--secondary-foreground: #e6edf3;
+	--muted: #161b22;
+	--muted-foreground: #8b949e;
+	--accent: #242930;
+	--accent-foreground: #e6edf3;
+	--destructive: #f85149;
+	--border: #30363d;
+	--input: #30363d;
+	--ring: #2f81f7;
 	/* The theme accent (rings, toggles, the selected theme card). The
 	   shadcn --accent above is the HOVER surface, not this. */
-	--lh-accent: #8d8d8d;
+	--lh-accent: #2f81f7;
 	/* The strong line ink: plan-map outlines, callout borders, the LH mark. */
-	--lh-line-strong: #e6e6e6;
-	/* Emphasis inks default to the REGULAR TEXT COLOR (owner ruling,
-	   appearance wave 2026-09-26); themes give them their own colors. */
-	--lh-ink-strong: #e6e6e6;
-	--lh-ink-italic: #e6e6e6;
-	--lh-ink-code: #e6e6e6;
+	--lh-line-strong: #e6edf3;
+	/* Emphasis inks come from the active theme (GitHub Dark by default). */
+	--lh-ink-strong: #e6edf3;
+	--lh-ink-italic: #e6edf3;
+	--lh-ink-code: #58a6ff;
 	/* Status inks (text-error, bg-success/15, border-warning/40, …). */
-	--lh-error: #ef4444;
-	--lh-success: #22c55e;
-	--lh-warning: #f59e0b;
+	--lh-error: #f85149;
+	--lh-success: #3fb950;
+	--lh-warning: #d29922;
 	/* THE READING SIZE = the ladder's 16px rung (--text-lg). Can't be
 	   var()-linked: @theme inline inlines literals into utilities without
 	   emitting runtime vars — so this is the one documented duplication:
@@ -97,8 +96,15 @@
 	   the reskin's hand-tuned 16.5 to the ladder's 16.) */
 	--lh-prose-size: 16px;
 	--lh-prose-leading: 1.5;
-	/* Markdown heading weight (appearance settings; 900 = the Black cut). */
-	--lh-heading-weight: 900;
+	/* Markdown heading weight (appearance settings; 700 = Bold). */
+	--lh-heading-weight: 700;
+	/* Floating primary surfaces (single source of truth for insets & radii). */
+	--lh-float-inset: 12px;
+	--lh-float-radius: 12px;
+	--lh-float-inner-radius: max(4px, calc(var(--lh-float-radius) - 4px));
+	--lh-float-surface: var(--card);
+	--lh-float-border: color-mix(in oklab, var(--border) 85%, transparent);
+	--lh-float-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.32), 0 2px 6px -2px rgb(0 0 0 / 0.22);
 	/* Chat diagrams (Pele): bind to house tokens so dark, light, and custom
 	   themes cascade into SVGs without re-rendering. */
 	--pele-bg: var(--background);
@@ -120,23 +126,37 @@
    <html class="light">, and with equal specificity the later rule wins. */
 .light {
 	color-scheme: light;
+	--lh-float-shadow: 0 8px 24px -6px rgb(0 0 0 / 0.10), 0 2px 6px -2px rgb(0 0 0 / 0.06);
 }
 
-/* CMU Serif bold (titles) — bundled local file, no CDN dependency. */
-@font-face {
-	font-family: "lh-cmu";
-	src: url("/fonts/cmunbx.ttf") format("truetype");
-	font-weight: 700;
-	font-style: normal;
-	font-display: swap;
+@utility lh-float-panel {
+	border: 1px solid var(--lh-float-border);
+	border-radius: var(--lh-float-radius);
+	background: var(--lh-float-surface);
+	box-shadow: var(--lh-float-shadow);
+}
+
+@utility lh-float-chrome {
+	border: 1px solid var(--lh-float-border);
+	border-radius: var(--lh-float-radius);
+	background: color-mix(in oklab, var(--lh-float-surface) 85%, transparent);
+	box-shadow: var(--lh-float-shadow);
+	backdrop-filter: blur(8px);
+}
+
+/* Shared floating surface radius for menus, popovers, and modal dialogs. */
+[data-lh-menu],
+[data-lh-popover],
+[data-lh-dialog-frame]:not(.inset-0) {
+	border-radius: var(--lh-float-radius);
+	border-color: var(--lh-float-border);
 }
 
 @theme inline {
-	/* Chrome/code = JetBrains Mono; sans surfaces follow the reading font
-	   (Source Sans 3 by default). The loading-face variables attach in
+	/* Code = JetBrains Mono; sans surfaces follow the reading font
+	   (DM Sans by default). The loading-face variables attach in
 	   app/layout.tsx. Keep the sans alias pointed at the RUNTIME prose token,
 	   not the loading face, so font-sans also honors Appearance changes. */
-	--font-ui: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 	--font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 	--font-sans: var(--font-prose);
 	/* The modular type ladder — each size carries its own line-height.
@@ -506,7 +526,7 @@ blockquote[data-streamdown="blockquote"] { padding-left: var(--lh-md-quote-inset
    :where keeps specificity zero. Chrome titles (CMU Serif) don't live
    under .lh-prose and stay untouched. */
 .lh-prose :where(h1, h2, h3, h4, h5, h6, [data-lh-md-heading]) {
-	font-weight: var(--lh-heading-weight, 900);
+	font-weight: var(--lh-heading-weight, 700);
 }
 
 /* Size by heading level on both surfaces. Editable lines keep their own
@@ -1061,14 +1081,20 @@ blockquote[data-streamdown="blockquote"] { padding-left: var(--lh-md-quote-inset
 }
 .lh-electron[data-lh-platform="darwin"] {
 	/* Shared with floating-panel clearance; physical dimensions, before zoom. */
-	--lh-traffic-lights-width: 92px;
-	--lh-traffic-lights-height: 60px;
+	--lh-traffic-lights-width: 104px;
+	--lh-traffic-lights-height: 72px;
 }
 .lh-electron[data-lh-platform="darwin"] .lh-lights-gutter {
-	padding-left: calc(var(--lh-traffic-lights-width) / var(--lh-zoom));
+	padding-left: max(1rem, calc(var(--lh-traffic-lights-width) / var(--lh-zoom) - var(--lh-float-inset)));
 }
 .lh-electron[data-lh-platform="darwin"] .lh-closed-toggle {
 	margin-left: calc(var(--lh-traffic-lights-width) / var(--lh-zoom));
+}
+.lh-electron[data-lh-platform="darwin"] .lh-top-bar-float .lh-closed-toggle {
+	margin-left: max(0px, calc(var(--lh-traffic-lights-width) / var(--lh-zoom) - var(--lh-float-inset)));
+}
+.lh-electron[data-lh-platform="darwin"] header:not(.lh-top-bar-float) .lh-closed-toggle {
+	margin-top: var(--lh-float-inset);
 }
 /* Picker headers have no sidebar-reopen control. Clear only the portion of
    the physical traffic-light gutter that actually overlaps their pane;
@@ -1156,7 +1182,10 @@ blockquote[data-streamdown="blockquote"] { padding-left: var(--lh-md-quote-inset
 /* A visible main-column reveal means the companion is absent and the
    header reaches the window edge. Reserve the full overlay immediately,
    including the commit before the ResizeObserver updates a former split. */
-.lh-electron header.lh-wco-gutter:has(> [data-right-panel-reveal]:not([hidden])) {
+.lh-electron:is([data-lh-platform="win32"], [data-lh-platform="linux"]) header.lh-top-bar-float:has(> [data-right-panel-reveal]:not([hidden])) {
+	margin-right: calc(var(--lh-float-inset) + var(--lh-wco-right, 0px));
+}
+.lh-electron header.lh-wco-gutter:not(.lh-top-bar-float):has(> [data-right-panel-reveal]:not([hidden])) {
 	padding-right: calc(0.75rem + var(--lh-wco-right, 0px));
 }
 /* Normally the top-bar contents participate directly in the standard flex
@@ -1181,7 +1210,7 @@ header:has(> [data-right-panel-reveal]:not([hidden])) > [data-top-bar-flow] {
 	-webkit-app-region: no-drag;
 }
 .lh-wco-floating {
-	right: calc(0.5rem + var(--lh-wco-right, 0px) + var(--lh-panel-reveal-offset, 0px));
+	right: calc(var(--lh-float-inset) + var(--lh-wco-right, 0px) + var(--lh-panel-reveal-offset, 0px));
 	max-width: max(0px, calc(100% - 5.5rem - var(--lh-wco-right, 0px) - var(--lh-panel-reveal-offset, 0px)));
 }
 /* The reveal control is a flex child, not an absolutely positioned rail.
@@ -1194,7 +1223,7 @@ header:has(> [data-right-panel-reveal]:not([hidden])) > [data-top-bar-flow] {
 /* A closed graph rail starts below the floating toggle/native lights band.
    Like the existing light gutter, its physical clearance survives desktop zoom. */
 .lh-electron[data-lh-platform="darwin"] .lh-plugin-graph-closed {
-	top: max(2.75rem, calc(44px / var(--lh-zoom)));
+	top: max(calc(var(--lh-float-inset) + 2.25rem), calc(44px / var(--lh-zoom)));
 }
 
 /* The chrome-less Home keeps its existing graph/chain controls beside the
@@ -1250,11 +1279,13 @@ header:has(> [data-right-panel-reveal]:not([hidden])) > [data-top-bar-flow] {
 }
 
 /* Runtime font contracts: Appearance overrides the reading family and,
-   independently, whether titles use serif or the reading family. Non-inline
-   utilities read these vars; Source Sans 3 remains the default/loading face. */
+   independently, whether titles use the display font or the reading family.
+   Non-inline utilities read these vars; DM Sans & Bricolage Grotesque are
+   the default loading faces. */
 @theme {
-	--font-prose: var(--font-sans3), ui-sans-serif, system-ui, sans-serif;
-	--font-title: "lh-cmu", serif;
+	--font-ui: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-prose: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+	--font-title: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Card enter (owner round, 2026-10-05): the transcript cards' one-shot
@@ -1454,24 +1485,30 @@ header:has(> [data-right-panel-reveal]:not([hidden])) > [data-top-bar-flow] {
 
 @media (max-width: 639px) {
 	/* Safe-area padding on edge-anchored chrome (no change on non-notched devices). */
-	[data-page-frame] header.h-15:not([data-right-panel-header] header) {
+	[data-page-frame] header.h-15:not([data-right-panel-header] header):not(.lh-top-bar-float) {
 		height: calc(3.75rem + env(safe-area-inset-top));
 		padding-top: env(safe-area-inset-top);
 		padding-left: max(0.75rem, env(safe-area-inset-left));
 		padding-right: max(0.75rem, env(safe-area-inset-right));
 	}
+	header.lh-top-bar-float {
+		height: 3.75rem;
+		margin-top: max(var(--lh-float-inset), env(safe-area-inset-top));
+		margin-left: max(var(--lh-float-inset), env(safe-area-inset-left));
+		margin-right: max(var(--lh-float-inset), env(safe-area-inset-right));
+	}
 	[data-page-frame] > div > header.top-0,
 	[data-page-main-body] > div > .top-0 {
-		padding-top: max(0.5rem, env(safe-area-inset-top));
-		padding-left: max(0.75rem, env(safe-area-inset-left));
-		padding-right: max(0.75rem, env(safe-area-inset-right));
+		padding-top: max(var(--lh-float-inset), env(safe-area-inset-top));
+		padding-left: max(var(--lh-float-inset), env(safe-area-inset-left));
+		padding-right: max(var(--lh-float-inset), env(safe-area-inset-right));
 	}
 	[data-graph-right-chrome] {
-		top: max(0.5rem, env(safe-area-inset-top));
-		right: calc(max(0.5rem, env(safe-area-inset-right)) + var(--lh-wco-right, 0px) + var(--lh-panel-reveal-offset, 0px));
+		top: max(var(--lh-float-inset), env(safe-area-inset-top));
+		right: calc(max(var(--lh-float-inset), env(safe-area-inset-right)) + var(--lh-wco-right, 0px) + var(--lh-panel-reveal-offset, 0px));
 	}
 	[data-testid="plugin-graph-actions"] {
-		top: calc(2.75rem + env(safe-area-inset-top));
+		top: calc(var(--lh-float-inset) + 2.25rem + env(safe-area-inset-top));
 	}
 	.lh-chat-dock-overlay > div:has(> .lh-chat-dock),
 	div.pointer-events-none.absolute.bottom-0:not(.lh-chat-dock-overlay):has([data-attachment-composer]) {

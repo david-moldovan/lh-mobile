@@ -129,6 +129,7 @@ function OpenHostDialog({
 	if (!portalTarget || (openingLease && !openingLease.owns())) return null;
 	const visual = cloneElement(frame, {
 		ref: frameRef,
+		"data-lh-dialog-frame": "",
 		// The semantic boundary includes popup portals; the visual frame may
 		// transform/clip freely without changing fixed viewport menu geometry.
 		role: undefined,

@@ -22,7 +22,7 @@ import { SessionStarter } from "@/components/start-session";
 import type { CaptureClipboardSubmission } from "./plugin-submission-adapters";
 import type { TurnUsage } from "@/src/core";
 
-const TOP_ROW = "pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2 px-3 py-2";
+const TOP_ROW = "pointer-events-none absolute inset-x-0 top-0 flex items-center gap-3 p-[var(--lh-float-inset)]";
 
 /**
  * Home — the knowledge graph is the main view, full-bleed edge to edge
@@ -275,7 +275,7 @@ export function Home({
 						)}
 					/>
 					{startError && <p role="alert" className="mb-2 text-sm text-destructive">{OPENING_PROMPT_FAILURE}</p>}
-					<div data-attachment-composer="" className="rounded-2xl border bg-card shadow-lg">
+					<div data-attachment-composer="" className="lh-float-panel">
 						<Composer
 							inputRef={topicInputRef}
 							value={topic}
@@ -341,7 +341,7 @@ export function Home({
 			    first so later controls retain their Electron no-drag carve-outs. */}
 			<header style={chromeStyle} className={TOP_ROW}>
 				<div className="pointer-events-auto contents">
-					<SidebarToggle />
+					<SidebarToggle className={rendering ? "rounded-(--lh-float-radius) bg-background" : "rounded-(--lh-float-radius)"} />
 				</div>
 				<RightPanelRevealButton target={surfaceTarget} floating />
 			</header>

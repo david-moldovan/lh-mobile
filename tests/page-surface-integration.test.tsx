@@ -137,7 +137,8 @@ for (const page of pages) it(`${page.name}: covers page content but not native c
 		const orderedElements = [...shell.querySelectorAll("*")];
 		assert.ok(orderedElements.indexOf(body) < orderedElements.indexOf(header), "floating chrome follows body and surface region in DOM order");
 	} else {
-		for (const token of ["w-full", "min-w-0", "max-w-full"]) assert.ok(header.classList.contains(token));
+		for (const token of ["min-w-0", "max-w-full", "lh-top-bar-float"]) assert.ok(header.classList.contains(token), token);
+		assert.equal(header.classList.contains("w-full"), false, "floating TopBar must not add w-full alongside horizontal inset margins");
 		const flow = header.querySelector<HTMLElement>("[data-top-bar-flow]"); assert.ok(flow);
 		assert.equal(flow.parentElement, header); assert.ok(flow.classList.contains("contents"));
 		assert.equal(header.querySelector("[data-right-panel-reveal]")?.parentElement, header, "reveal stays outside overflowing main chrome");
@@ -220,7 +221,8 @@ it("the graph folder filter and its open panel become ineligible under a page su
 it("standard TopBar bounds overlay padding and gives the visible reveal a non-scrolling sibling slot", () => {
 	const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 	assert.match(css, /padding-right: calc\(0\.75rem \+ min\(var\(--lh-wco-right, 0px\), max\(0px,/);
-	assert.match(css, /header\.lh-wco-gutter:has\(> \[data-right-panel-reveal\]:not\(\[hidden\]\)\)\s*\{\s*padding-right: calc\(0\.75rem \+ var\(--lh-wco-right, 0px\)\);/);
+	assert.match(css, /header\.lh-wco-gutter:not\(\.lh-top-bar-float\):has\(> \[data-right-panel-reveal\]:not\(\[hidden\]\)\)\s*\{\s*padding-right: calc\(0\.75rem \+ var\(--lh-wco-right, 0px\)\);/);
+	assert.match(css, /header\.lh-top-bar-float:has\(> \[data-right-panel-reveal\]:not\(\[hidden\]\)\)\s*\{\s*margin-right: calc\(var\(--lh-float-inset\) \+ var\(--lh-wco-right, 0px\)\);/);
 	const rail = /header:has\(> \[data-right-panel-reveal\]:not\(\[hidden\]\)\) > \[data-top-bar-flow\]\s*\{([^}]*)\}/.exec(css)?.[1];
 	assert.ok(rail); assert.match(rail, /min-width: 0;/); assert.match(rail, /overflow-x: auto;/);
 	assert.match(css, /\.lh-electron \.lh-drag:has\(> \[data-right-panel-reveal\]:not\(\[hidden\]\)\) > \[data-top-bar-flow\]\[data-top-bar-overflow\]\s*\{\s*-webkit-app-region: no-drag;/);
@@ -231,7 +233,7 @@ it("floating reveal and graph chrome reserve additive native overlay clearance",
 	assert.match(css, /\.lh-wco-reveal\s*\{\s*margin-right: var\(--lh-wco-right, 0px\);/);
 	const graph = /\.lh-wco-floating\s*\{([^}]*)\}/.exec(css)?.[1];
 	assert.ok(graph);
-	assert.match(graph, /right: calc\(0\.5rem \+ var\(--lh-wco-right, 0px\) \+ var\(--lh-panel-reveal-offset, 0px\)\)/);
+	assert.match(graph, /right: calc\(var\(--lh-float-inset\) \+ var\(--lh-wco-right, 0px\) \+ var\(--lh-panel-reveal-offset, 0px\)\)/);
 	assert.match(graph, /max-width: max\(0px, calc\(100% - 5\.5rem - var\(--lh-wco-right, 0px\) - var\(--lh-panel-reveal-offset, 0px\)\)\)/);
 	assert.match(css, /\[data-page-frame\]:has\(\[data-right-panel-reveal\]:not\(\[hidden\]\)\) \[data-graph-right-chrome\]\s*\{\s*--lh-panel-reveal-offset: 3rem;/);
 });

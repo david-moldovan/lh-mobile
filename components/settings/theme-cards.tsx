@@ -16,7 +16,7 @@
 import { useRef, useState } from "react";
 import { CheckIcon, DownloadIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { exportThemeFile, type AppearanceSettings, type Theme } from "@/src/core";
+import { DEFAULT_THEME_IDS, exportThemeFile, type AppearanceSettings, type Theme } from "@/src/core";
 
 /** The selected card's frame: a 2px gap in the dialog surface, then a 1px
  *  ring in the theme accent (the check by the name does the rest). */
@@ -51,6 +51,55 @@ function Preview({ theme }: { theme: Theme }) {
 				<Dot color={c.success} />
 			</span>
 		</span>
+	);
+}
+
+function ThemeCard({
+	theme,
+	selected,
+	onSelect,
+	onRemove,
+}: {
+	theme: Theme;
+	selected: boolean;
+	onSelect: (id: string) => void;
+	onRemove: (theme: Theme) => void;
+}) {
+	return (
+		<div className="relative min-w-0">
+			<button
+				type="button"
+				data-testid={`theme-card-${theme.id}`}
+				aria-pressed={selected}
+				onClick={() => onSelect(theme.id)}
+				className={cn(
+					"flex w-full flex-col gap-2.5 rounded-lg border border-border bg-background p-3 text-left transition-colors",
+					selected ? SELECTED_FRAME : "hover:border-muted-foreground/50",
+				)}
+			>
+				<Preview theme={theme} />
+				<span className={cn("flex items-center justify-between gap-2", !theme.builtin && "pr-6")}>
+					<span className="flex min-w-0 items-center gap-1.5 font-prose text-base">
+						{selected && <CheckIcon className="size-3.5 shrink-0" strokeWidth={2.5} />}
+						<span className="truncate">{theme.name}</span>
+					</span>
+					<span className="shrink-0 rounded-sm border border-border px-1.5 font-ui text-xs uppercase tracking-wider text-muted-foreground">
+						{theme.builtin ? theme.mode : "custom"}
+					</span>
+				</span>
+			</button>
+			{!theme.builtin && (
+				<button
+					type="button"
+					aria-label={`Remove ${theme.name}`}
+					data-testid={`theme-remove-${theme.id}`}
+					onClick={() => void onRemove(theme)}
+					className="absolute right-3 bottom-3 flex size-5 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-error"
+				>
+					<Trash2Icon className="size-3.5" />
+				</button>
+			)}
+		</div>
 	);
 }
 
@@ -123,6 +172,12 @@ export function ThemeCards({
 		if (res?.ok) onRemoved(theme);
 	};
 
+	const defaultIdSet = new Set<string>(DEFAULT_THEME_IDS);
+	const defaultThemes = DEFAULT_THEME_IDS
+		.map((id) => themes.find((t) => t.id === id))
+		.filter((t): t is Theme => t !== undefined);
+	const otherThemes = themes.filter((t) => !defaultIdSet.has(t.id));
+
 	return (
 		<div data-testid="row-theme" className="flex flex-col gap-3 py-1">
 			<div className="flex items-end justify-between gap-4">
@@ -142,73 +197,60 @@ export function ThemeCards({
 					Export JSON
 				</button>
 			</div>
-			<div className="grid grid-cols-3 gap-3">
-				{themes.map((theme) => {
-					const selected = theme.id === active.id;
-					return (
-						<div key={theme.id} className="relative min-w-0">
-							<button
-								type="button"
-								data-testid={`theme-card-${theme.id}`}
-								aria-pressed={selected}
-								onClick={() => onSelect(theme.id)}
-								className={cn(
-									"flex w-full flex-col gap-2.5 rounded-lg border border-border bg-background p-3 text-left transition-colors",
-									selected ? SELECTED_FRAME : "hover:border-muted-foreground/50",
-								)}
-							>
-								<Preview theme={theme} />
-								<span className={cn("flex items-center justify-between gap-2", !theme.builtin && "pr-6")}>
-									<span className="flex min-w-0 items-center gap-1.5 font-prose text-base">
-										{selected && <CheckIcon className="size-3.5 shrink-0" strokeWidth={2.5} />}
-										<span className="truncate">{theme.name}</span>
-									</span>
-									<span className="shrink-0 rounded-sm border border-border px-1.5 font-ui text-xs uppercase tracking-wider text-muted-foreground">
-										{theme.builtin ? theme.mode : "custom"}
-									</span>
-								</span>
-							</button>
-							{!theme.builtin && (
-								<button
-									type="button"
-									aria-label={`Remove ${theme.name}`}
-									data-testid={`theme-remove-${theme.id}`}
-									onClick={() => void remove(theme)}
-									className="absolute right-3 bottom-3 flex size-5 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-error"
-								>
-									<Trash2Icon className="size-3.5" />
-								</button>
-							)}
-						</div>
-					);
-				})}
-				<button
-					type="button"
-					data-testid="theme-import"
-					disabled={busy}
-					onClick={() => fileRef.current?.click()}
-					className="flex min-h-27 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-muted-foreground/50 p-3 text-center font-ui text-xs text-muted-foreground transition-colors hover:text-foreground"
-				>
-					<UploadIcon className="size-4" />
-					<span>Import JSON</span>
-					{importError ? (
-						<span data-testid="theme-import-error" className="text-error">{importError}</span>
-					) : (
-						<span className="text-muted-foreground/70">name · mode · colors</span>
-					)}
-				</button>
-				<input
-					ref={fileRef}
-					type="file"
-					accept=".json,application/json"
-					hidden
-					data-testid="theme-import-file"
-					onChange={(e) => {
-						const file = e.target.files?.[0];
-						e.target.value = ""; // the same file can be picked again
-						if (file) void importFile(file);
-					}}
-				/>
+			<div className="flex flex-col gap-2">
+				<p className="text-xs uppercase tracking-widest text-muted-foreground">Default themes</p>
+				<div data-testid="theme-defaults" className="grid grid-cols-2 gap-3">
+					{defaultThemes.map((theme) => (
+						<ThemeCard
+							key={theme.id}
+							theme={theme}
+							selected={theme.id === active.id}
+							onSelect={onSelect}
+							onRemove={remove}
+						/>
+					))}
+				</div>
+			</div>
+			<div className="flex flex-col gap-2">
+				<p className="text-xs uppercase tracking-widest text-muted-foreground">Other themes</p>
+				<div data-testid="theme-others" className="grid grid-cols-3 gap-3">
+					{otherThemes.map((theme) => (
+						<ThemeCard
+							key={theme.id}
+							theme={theme}
+							selected={theme.id === active.id}
+							onSelect={onSelect}
+							onRemove={remove}
+						/>
+					))}
+					<button
+						type="button"
+						data-testid="theme-import"
+						disabled={busy}
+						onClick={() => fileRef.current?.click()}
+						className="flex min-h-27 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-muted-foreground/50 p-3 text-center font-ui text-xs text-muted-foreground transition-colors hover:text-foreground"
+					>
+						<UploadIcon className="size-4" />
+						<span>Import JSON</span>
+						{importError ? (
+							<span data-testid="theme-import-error" className="text-error">{importError}</span>
+						) : (
+							<span className="text-muted-foreground/70">name · mode · colors</span>
+						)}
+					</button>
+					<input
+						ref={fileRef}
+						type="file"
+						accept=".json,application/json"
+						hidden
+						data-testid="theme-import-file"
+						onChange={(e) => {
+							const file = e.target.files?.[0];
+							e.target.value = ""; // the same file can be picked again
+							if (file) void importFile(file);
+						}}
+					/>
+				</div>
 			</div>
 		</div>
 	);
