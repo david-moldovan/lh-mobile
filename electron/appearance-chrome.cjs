@@ -5,15 +5,19 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
+const DEFAULT_PRESET_ID = "github-dark";
 const PRESET_APPEARANCE = {
-	default: { mode: "dark", background: "#141414" },
+	"github-light": { mode: "light", background: "#ffffff" },
+	"github-dark": { mode: "dark", background: "#0d1117" },
+	learnharness: { mode: "dark", background: "#141414" },
+	"gruvbox-dark": { mode: "dark", background: "#282828" },
+	"gruvbox-light": { mode: "light", background: "#fbf1c7" },
 	"catppuccin-latte": { mode: "light", background: "#eff1f5" },
 	"catppuccin-frappe": { mode: "dark", background: "#303446" },
 	"catppuccin-macchiato": { mode: "dark", background: "#24273a" },
 	"catppuccin-mocha": { mode: "dark", background: "#1e1e2e" },
 	"rose-pine": { mode: "dark", background: "#191724" },
 	"rose-pine-dawn": { mode: "light", background: "#faf4ed" },
-	"gruvbox-dark": { mode: "dark", background: "#282828" },
 	ivory: { mode: "light", background: "#faf9f5" },
 	pastel: { mode: "light", background: "#f2f0e8" },
 	"nvchad-onedark": { mode: "dark", background: "#1e222a" },
@@ -46,7 +50,7 @@ function readAppearance(dataDir) {
 	try { a = JSON.parse(fs.readFileSync(path.join(dataDir, "settings.json"), "utf8"))?.appearance; }
 	catch { /* absent/corrupt record = factory */ }
 	const id = typeof a?.theme === "string" ? a.theme : undefined;
-	let theme = Object.hasOwn(PRESET_APPEARANCE, id) ? PRESET_APPEARANCE[id] : PRESET_APPEARANCE.default;
+	let theme = Object.hasOwn(PRESET_APPEARANCE, id) ? PRESET_APPEARANCE[id] : PRESET_APPEARANCE[DEFAULT_PRESET_ID];
 	if (typeof id === "string" && id.length <= 64 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && !Object.hasOwn(PRESET_APPEARANCE, id)) {
 		try {
 			const custom = JSON.parse(fs.readFileSync(path.join(dataDir, "themes", `${id}.json`), "utf8"));
@@ -73,7 +77,7 @@ function luminance(hex) {
 /** Title-bar glyph contrast follows the actual final background, including
  * overrides that do not match the selected theme's dark/light label. */
 function chromeColors(appearance) {
-	const color = appearance.background ?? (appearance.mode === "light" ? "#f5f5f3" : "#141414");
+	const color = appearance.background ?? (appearance.mode === "light" ? "#ffffff" : "#0d1117");
 	const bg = luminance(color);
 	const contrast = ink => (Math.max(bg, luminance(ink)) + 0.05) / (Math.min(bg, luminance(ink)) + 0.05);
 	return { color, symbolColor: contrast("#e5e5e5") > contrast("#1a1a1a") ? "#e5e5e5" : "#1a1a1a" };

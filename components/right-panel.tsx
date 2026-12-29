@@ -28,7 +28,7 @@ export function RightPanelRevealButton({ target, floating = false }: { target: P
 	const button = useRef<HTMLButtonElement>(null);
 	useLayoutEffect(() => { if (state && button.current) return state.bindRevealButton(button.current); }, [state]);
 	return <Button ref={button} type="button" size="icon" variant="ghost" aria-label="Show right panel" title="Show right panel" data-right-panel-reveal=""
-		hidden className={`lh-no-drag pointer-events-auto shrink-0 transition-colors ${floating ? "relative z-30 ml-auto bg-background lh-wco-reveal" : ""}`} onClick={() => state?.show()}><PanelRightOpenIcon className="size-4" aria-hidden="true" /></Button>;
+		hidden className={`lh-no-drag pointer-events-auto shrink-0 transition-colors ${floating ? "relative z-30 ml-auto rounded-(--lh-float-radius) bg-background lh-wco-reveal" : ""}`} onClick={() => state?.show()}><PanelRightOpenIcon className="size-4" aria-hidden="true" /></Button>;
 }
 
 const empty = () => INITIAL;
@@ -170,7 +170,7 @@ export function RightPanelRegion({ regionRef: region, native, nativeThread, nati
 		style={{ ...(isMobile ? {} : { "--lh-panel-width": geometry.total ? `${geometry.width}px` : "22rem" }), maxWidth: "100%", ...(isMobile && open ? { zIndex: pageSurfaceRank(mobileLayer.order) } : {}) } as React.CSSProperties}>
 		<InteractionLayerOwner.Provider value={isMobile && open ? mobileLayer.id : null}>
 		<div data-right-panel-inner="" className="flex h-full min-h-0 shrink-0 flex-col" style={{ width: isMobile ? "100%" : "calc(var(--lh-panel-width) - 1px)" }}>
-			{state && snapshot.entries.length > 0 && <div data-right-panel-header="" className="shrink-0"><TopBar sidebarToggle={false}>
+			{state && snapshot.entries.length > 0 && <div data-right-panel-header="" className="shrink-0"><TopBar sidebarToggle={false} floating={false}>
 				<RightPanelHideButton onHide={state.hide} />
 				<RightPanelTabs state={state} entries={snapshot.entries} active={snapshot.active} />
 				{active?.id === NATIVE_SIDE_PANEL && <FloatingPinButton unpin className="shrink-0" data-right-panel-native-pin="" label="Float side conversation" title="Unpin to float" onClick={() => onNativeFloat?.()} />}

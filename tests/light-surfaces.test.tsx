@@ -62,10 +62,10 @@ describe("graph clusters", () => {
 });
 
 describe("LH mark", () => {
-	it("the ring follows the strong line ink; the spiral gray stays", () => {
+	it("follows the strong line ink for the graph path and keeps the indigo target node", () => {
 		const html = renderToStaticMarkup(<LhMark />);
-		assert.equal((html.match(/fill:var\(--lh-line-strong\)/g) ?? []).length, 2);
+		assert.ok((html.match(/var\(--lh-line-strong\)/g) ?? []).length >= 8);
 		assert.ok(!html.includes("#fff"));
-		assert.ok(html.includes("rgb(148,148,148)"));
+		assert.ok(html.includes("#818cf8"));
 	});
 });

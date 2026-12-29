@@ -265,7 +265,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 			}}
 		>
 			{/* transitions gated on mount: no slide-in flash on page load */}
-			<div className={cn("flex h-dvh", mounted && "[&_.sidebar-motion]:transition-[width,margin,opacity]")}>{children}</div>
+			<div className={cn("flex h-dvh", mounted && "[&_.sidebar-motion]:transition-[width,margin,padding,opacity]")}>{children}</div>
 		</SidebarContext.Provider>
 	);
 }
@@ -292,7 +292,7 @@ export function SidebarToggleSpacer() {
  *  so resting layouts are pixel-identical to the old conditional render.
  *  The icon fades with the slot and is clipped by it as it collapses —
  *  no popping in either direction. */
-export function SidebarToggle() {
+export function SidebarToggle({ className }: { className?: string } = {}) {
 	const { open, toggle } = useSidebar();
 	return (
 		<span className={cn(sidebarToggleFootprint(open), "lh-no-drag relative flex overflow-hidden")}>
@@ -304,12 +304,20 @@ export function SidebarToggle() {
 				aria-hidden={open}
 				tabIndex={open ? -1 : 0}
 				onClick={toggle}
-				className={cn("sidebar-motion duration-200", open ? "pointer-events-none opacity-0" : "opacity-100")}
+				className={cn("sidebar-motion group relative duration-200", open ? "pointer-events-none opacity-0" : "opacity-100", className)}
 			>
-				{/* Owner, round 6: size-4, SAME as the close glyph — the toggle
-				    must not grow when the sidebar is closed (it did: size-5 here).
-				    The small look is the standard, both directions. */}
-				<PanelLeftOpenIcon className="size-4" />
+				<span
+					aria-hidden="true"
+					className="absolute inset-0 flex items-center justify-center opacity-100 scale-100 transition-[opacity,scale] duration-120 group-hover:opacity-0 group-hover:scale-92 group-focus-visible:opacity-0 group-focus-visible:scale-92 motion-reduce:transition-none"
+				>
+					<LhMark className="size-6" />
+				</span>
+				<span
+					aria-hidden="true"
+					className="absolute inset-0 flex items-center justify-center opacity-0 scale-92 transition-[opacity,scale] duration-120 group-hover:opacity-100 group-hover:scale-100 group-focus-visible:opacity-100 group-focus-visible:scale-100 motion-reduce:transition-none"
+				>
+					<PanelLeftOpenIcon className="size-4" />
+				</span>
 			</Button>
 			</Hint>
 		</span>
@@ -418,12 +426,12 @@ export function SessionRow({
 			data-testid={kbdSelected ? "session-row-kbd" : "session-row"}
 			data-session-id={chat.id}
 			className={cn(
-				"relative flex w-full items-center gap-2 pr-3 text-left hover:bg-accent",
+				"relative flex w-full items-center gap-2 rounded-md pr-2.5 text-left hover:bg-accent",
 				compact ? SIDEBAR_COMPACT_ROW : "py-2",
 				active && "bg-accent",
 				kbdSelected && !active && "bg-accent/60 ring-1 ring-inset ring-border",
 			)}
-			style={{ paddingLeft: sidebarRowBox(depth).paddingLeft }}
+			style={{ paddingLeft: Math.max(6, sidebarRowBox(depth).paddingLeft - 6) }}
 		>
 			<SessionStatus busy={chat.busy || chat.compacting} />
 			<span className="min-w-0 flex-1">
@@ -458,8 +466,8 @@ export function RenameRow({ chat, onCommit, onCancel, depth = 0, compact = false
 	return (
 		<div
 			data-testid="session-rename-row"
-			className={cn("relative flex w-full items-center bg-accent pr-3", compact ? SIDEBAR_COMPACT_ROW : "py-2")}
-			style={{ paddingLeft: sidebarRowBox(depth).paddingLeft }}
+			className={cn("relative flex w-full items-center rounded-md bg-accent pr-2.5", compact ? SIDEBAR_COMPACT_ROW : "py-2")}
+			style={{ paddingLeft: Math.max(6, sidebarRowBox(depth).paddingLeft - 6) }}
 		>
 			{/* NOTHING MOVES (owner, polish round): an idle row renders no
 			    status spacer (SessionStatus is null when not busy), so the
@@ -927,7 +935,7 @@ function SessionsSidebar() {
 			const placedIn = organization ? placementOf(organization, c.id)?.folderId ?? null : null;
 			return (
 				<SourceDragRow key={c.id} kind="source" id={c.id} name={c.title} enabled={Boolean(organization) && renamingId !== c.id}
-					className="relative" style={{ marginLeft: sidebarRowBox(depth).marginLeft }} {...folderDrop.dropProps(placedIn)}>
+					className="relative px-1.5 py-0.5" style={{ marginLeft: sidebarRowBox(depth).marginLeft }} {...folderDrop.dropProps(placedIn)}>
 					{renamingId === c.id ? (
 						<RenameRow
 							chat={c}
@@ -1036,16 +1044,21 @@ function SessionsSidebar() {
 				className={cn(
 					isMobileDrawer
 						? cn(
-							"fixed inset-y-0 left-0 w-72 max-w-[calc(100vw-3rem)] overflow-hidden shadow-2xl transition-transform duration-200",
-							drawerOpen ? "translate-x-0" : "-translate-x-full pointer-events-none",
+							"fixed inset-y-0 left-0 w-72 max-w-[calc(100vw-3rem)] pt-[max(var(--lh-float-inset),env(safe-area-inset-top))] pb-[max(var(--lh-float-inset),env(safe-area-inset-bottom))] pl-[max(var(--lh-float-inset),env(safe-area-inset-left))] pr-0 transition-transform duration-200",
+							drawerOpen ? "translate-x-0 overflow-visible" : "-translate-x-full overflow-hidden pointer-events-none",
 						)
-						: cn("sidebar-motion shrink-0 overflow-hidden duration-200", open ? "w-72" : "w-0"),
+						: cn(
+							"sidebar-motion shrink-0 duration-200",
+							open
+								? "relative z-30 w-72 py-[var(--lh-float-inset)] pl-[var(--lh-float-inset)] opacity-100 overflow-visible"
+								: "w-0 py-[var(--lh-float-inset)] pl-0 opacity-0 overflow-hidden pointer-events-none",
+						),
 				)}
 			>
 			<InteractionLayerOwner.Provider value={isMobileDrawer && drawerOpen ? drawerLayer.id : null}>
 			<div className={cn(
-				"flex h-full flex-col border-r bg-background",
-				isMobileDrawer ? "w-full pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]" : "w-72",
+				"lh-float-panel flex h-full flex-col overflow-hidden",
+				isMobileDrawer ? "w-full" : "w-[calc(18rem-var(--lh-float-inset))]",
 			)}>
 				{/* LH wordmark — the owner's header; close toggle sits at the edge.
 				    Merged chrome (2026-09-17): in Electron this band is the
@@ -1444,6 +1457,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 		<HostRouteLifetimeProvider pathname={pathname}>
 		<HostContentRootContext.Provider value={contentRoot}>
 			<InteractionLayersProvider><SettingsDialogProvider>
+				<div aria-hidden="true" className="lh-drag fixed inset-x-0 top-0 h-[var(--lh-float-inset)]" />
 				<SessionsSidebar />
 				<FilePathDropZone className="relative isolate min-w-0 flex-1" onContentRoot={setContentRoot}>{children}</FilePathDropZone>
 				{/* The single document-level keydown listener (keyboard wave A) —

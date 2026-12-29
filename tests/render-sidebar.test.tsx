@@ -14,7 +14,8 @@ import React from "react";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SessionRow, timeAgo } from "../components/sidebar.tsx";
+import { SessionRow, SidebarToggle, timeAgo } from "../components/sidebar.tsx";
+import { TopBar } from "../components/top-bar.tsx";
 import type { ChatListItem } from "../src/core/index.ts";
 
 function item(overrides: Partial<ChatListItem>): ChatListItem {
@@ -50,6 +51,7 @@ describe("SessionRow", () => {
 		const chat = item({ kind: "practice", pendingQuestion: true, busy: true });
 		const html = renderToStaticMarkup(<SessionRow chat={chat} active={false} compact onOpen={() => {}} />);
 		assert.match(html, /\bh-8\b/);
+		assert.match(html, /\brounded-md\b/);
 		assert.match(html, /\bfont-ui\b[^>]*>Test session/);
 		assert.match(html, /hover:bg-accent/);
 		assert.doesNotMatch(html, /transition-colors|duration-\d/);
@@ -175,5 +177,33 @@ describe("SessionRow practice badge (practice sessions, 2026-10-04)", () => {
 	it("a practice row with a posed problem says the problem is waiting", () => {
 		const html = render(item({ kind: "practice", pendingProblem: true }));
 		assert.match(html, /Problem waiting ·/);
+	});
+});
+
+describe("SidebarToggle", () => {
+	it("stacks the app mark at rest with a hover crossfade to the open-sidebar icon", () => {
+		const html = renderToStaticMarkup(<SidebarToggle />);
+		assert.match(html, /aria-label="Open sidebar"/);
+		assert.match(html, /sidebar-motion/);
+		assert.match(html, /transition-\[opacity,scale\]/);
+		assert.match(html, /motion-reduce:transition-none/);
+		assert.match(html, /group-hover:opacity-0/);
+		assert.match(html, /group-hover:opacity-100/);
+	});
+});
+
+describe("TopBar", () => {
+	it("renders floating chrome by default and omits w-full when companionReveal is set", () => {
+		const html = renderToStaticMarkup(<TopBar companionReveal={<span>Reveal</span>}><span>Title</span></TopBar>);
+		assert.match(html, /lh-top-bar-float/);
+		assert.match(html, /lh-float-panel/);
+		assert.doesNotMatch(html, /<header[^>]*\sclass="[^"]*(?:^|\s)w-full(?:\s|")/);
+	});
+
+	it("stays edge-to-edge when floating is false", () => {
+		const html = renderToStaticMarkup(<TopBar sidebarToggle={false} floating={false}><span>Panel</span></TopBar>);
+		assert.doesNotMatch(html, /lh-top-bar-float/);
+		assert.doesNotMatch(html, /lh-float-panel/);
+		assert.match(html, /border-b border-border px-3/);
 	});
 });

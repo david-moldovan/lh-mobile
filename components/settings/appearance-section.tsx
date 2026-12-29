@@ -33,6 +33,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+	DEFAULT_THEME_ID,
 	DISCLOSURE_KINDS,
 	DISCLOSURES,
 	EXTRACTION_CHUNK_TOKENS_FLOOR,
@@ -108,7 +109,7 @@ function TranscriptWidthSlider({ value, onCommit }: { value: number | null; onCo
 
 /** The factory reading family — the DEFAULT row's identity (unset =
  *  this). Exported for tests. */
-export const DEFAULT_READING_FONT = "Source Sans 3";
+export const DEFAULT_READING_FONT = "DM Sans";
 
 /** The dev-browser fallback list (queryLocalFonts is absent there):
  *  the app's own knowns plus a handful of ubiquitous macOS families,
@@ -350,7 +351,7 @@ export function AppearanceSection({
 					void refreshThemes();
 					// The server already fell back to Default; the write keeps the
 					// dialog's record mirror and the live vars in step with it.
-					if (removed.id === activeTheme.id) onSectionChange({ ...appearance, theme: "default" });
+					if (removed.id === activeTheme.id) onSectionChange({ ...appearance, theme: DEFAULT_THEME_ID });
 				}}
 			/>
 			<div data-testid="group-colors" className="mt-5 flex flex-col gap-2">

@@ -175,7 +175,7 @@ async function waitForNaturalHeight(page, fitsViewport = false) {
 async function assertAppFonts(page, child) {
 	const fonts = await page.evaluate(async () => {
 		const root = getComputedStyle(document.documentElement);
-		return Promise.all(["--font-jetbrains", "--font-sans3"].map(async property => {
+		return Promise.all(["--font-jetbrains", "--font-dm-sans"].map(async property => {
 			const [family] = root.getPropertyValue(property).trim().split(",");
 			return family && (await document.fonts.load(`16px ${family}`)).some(face => face.status === "loaded") ? family : null;
 		}));

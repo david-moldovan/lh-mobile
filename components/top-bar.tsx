@@ -49,6 +49,7 @@ export function TopBar({
 	children,
 	sidebarToggle = true,
 	companionReveal,
+	floating = true,
 }: {
 	drag?: boolean;
 	onMouseDown?: React.MouseEventHandler<HTMLElement>;
@@ -57,6 +58,8 @@ export function TopBar({
 	sidebarToggle?: boolean;
 	/** Optional host reveal, kept reachable ahead of overflowing main controls. */
 	companionReveal?: ReactNode;
+	/** Primary bars float inside the shell inset; the right panel opts out. */
+	floating?: boolean;
 }) {
 	const header = useRef<HTMLElement>(null);
 	const flow = useRef<HTMLDivElement>(null);
@@ -103,7 +106,7 @@ export function TopBar({
 		<header
 			ref={header}
 			onMouseDown={onMouseDown}
-			className={`${drag ? "lh-drag " : ""}${sidebarToggle ? "" : "lh-native-window-clearance "}lh-wco-gutter flex h-15 shrink-0 select-none items-center gap-3 border-b border-border px-3${companionReveal ? " w-full min-w-0 max-w-full" : ""}`}
+			className={`${drag ? "lh-drag " : ""}${sidebarToggle ? "" : "lh-native-window-clearance "}lh-wco-gutter flex h-15 shrink-0 select-none items-center gap-3 ${floating ? "lh-top-bar-float lh-float-panel relative z-20 mx-[var(--lh-float-inset)] mt-[var(--lh-float-inset)] px-3.5" : "border-b border-border px-3"}${companionReveal ? `${floating ? "" : " w-full"} min-w-0 max-w-full` : ""}`}
 		>
 			{companionReveal ? <>
 				<div ref={flow} data-top-bar-flow="" className="contents">{sidebarToggle && <SidebarToggle />}{children}</div>

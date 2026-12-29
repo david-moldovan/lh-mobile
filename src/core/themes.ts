@@ -75,7 +75,10 @@ export interface Theme extends ThemeFile {
 }
 
 /** The theme a record without `appearance.theme` renders. */
-export const DEFAULT_THEME_ID = "default";
+export const DEFAULT_THEME_ID = "github-dark";
+
+/** The two default themes shown in the dedicated light/dark selector. */
+export const DEFAULT_THEME_IDS = ["github-light", "github-dark"] as const;
 
 /** #rgb / #rrggbb (case-insensitive). Mirrors settings.isHexColor without
  *  importing it (settings.ts imports this module's types). */
@@ -129,30 +132,48 @@ function builtin(name: string, mode: ThemeMode, c: ThemeColors): Theme {
 	return { id: themeIdFromName(name), name, mode, colors: c, builtin: true };
 }
 
-/** The presets, in grid order. Default = the app's original dark palette
- *  (app/globals.css carries it as literals; tests pin the two equal).
+/** The presets, in catalog order. GitHub Light and GitHub Dark are the
+ *  two default themes (GitHub Dark is the factory default; app/globals.css
+ *  carries its literals and tests pin the two equal). Both follow GitHub
+ *  Primer's clean neutral light/dark palettes. LearnHarness preserves the
+ *  app's original dark palette as a selectable preset. Gruvbox Dark and
+ *  Gruvbox Light follow morhetz's medium Gruvbox palette (bg0/bg0_s/bg2,
+ *  fg1/fg4, orange accent, blue/purple/aqua emphasis; bright accents on
+ *  dark, faded on light).
  *  Catppuccin: base/surface0/surface1, mauve accent, lavender/pink/peach
  *  emphasis; Latte takes mantle/surface0 instead, because surface0 on a
  *  light page reads as a heavy gray slab, and Frappé's bold is flamingo
  *  (owner, 2026-11-04).
  *  Rosé Pine: base/surface/highlight-med, iris accent, iris/rose/gold
- *  emphasis. Gruvbox Dark: medium (bg0/bg0_s/bg2) with the bright
- *  accents; orange accent, blue/purple/aqua emphasis. Ivory: warm ivory
- *  page, terracotta accent, blue/green/clay emphasis. Pastel: a gray-cream
- *  page with soft green, purple and orange inks. NvChad Onedark: base46's
- *  onedark. */
+ *  emphasis. Ivory: warm ivory page, terracotta accent, blue/green/clay
+ *  emphasis. Pastel: a gray-cream page with soft green, purple and orange
+ *  inks. NvChad Onedark: base46's onedark. */
 export const BUILTIN_THEMES: readonly Theme[] = [
-	{
-		id: DEFAULT_THEME_ID,
-		name: "Default",
-		mode: "dark",
-		builtin: true,
-		colors: {
-			background: "#141414", surface: "#1c1c1c", border: "#434343", text: "#e6e6e6", textMuted: "#8d8d8d",
-			accent: "#8d8d8d", bold: "#e6e6e6", italic: "#e6e6e6", code: "#e6e6e6",
-			error: "#ef4444", success: "#22c55e", warning: "#f59e0b",
-		},
-	},
+	builtin("GitHub Light", "light", {
+		background: "#ffffff", surface: "#f6f8fa", border: "#d0d7de", text: "#1f2328", textMuted: "#656d76",
+		accent: "#0969da", bold: "#1f2328", italic: "#1f2328", code: "#0550ae",
+		error: "#cf222e", success: "#1a7f37", warning: "#9a6700",
+	}),
+	builtin("GitHub Dark", "dark", {
+		background: "#0d1117", surface: "#161b22", border: "#30363d", text: "#e6edf3", textMuted: "#8b949e",
+		accent: "#2f81f7", bold: "#e6edf3", italic: "#e6edf3", code: "#58a6ff",
+		error: "#f85149", success: "#3fb950", warning: "#d29922",
+	}),
+	builtin("LearnHarness", "dark", {
+		background: "#141414", surface: "#1c1c1c", border: "#434343", text: "#e6e6e6", textMuted: "#8d8d8d",
+		accent: "#8d8d8d", bold: "#e6e6e6", italic: "#e6e6e6", code: "#e6e6e6",
+		error: "#ef4444", success: "#22c55e", warning: "#f59e0b",
+	}),
+	builtin("Gruvbox Dark", "dark", {
+		background: "#282828", surface: "#32302f", border: "#504945", text: "#ebdbb2", textMuted: "#a89984",
+		accent: "#fe8019", bold: "#83a598", italic: "#d3869b", code: "#8ec07c",
+		error: "#fb4934", success: "#b8bb26", warning: "#fabd2f",
+	}),
+	builtin("Gruvbox Light", "light", {
+		background: "#fbf1c7", surface: "#f2e5bc", border: "#d5c4a1", text: "#3c3836", textMuted: "#7c6f64",
+		accent: "#af3a03", bold: "#076678", italic: "#8f3f71", code: "#427b58",
+		error: "#9d0006", success: "#79740e", warning: "#b57614",
+	}),
 	builtin("Catppuccin Latte", "light", {
 		background: "#eff1f5", surface: "#e6e9ef", border: "#ccd0da", text: "#4c4f69", textMuted: "#6c6f85",
 		accent: "#8839ef", bold: "#7287fd", italic: "#ea76cb", code: "#fe640b",
@@ -183,11 +204,6 @@ export const BUILTIN_THEMES: readonly Theme[] = [
 		accent: "#907aa9", bold: "#907aa9", italic: "#d7827e", code: "#ea9d34",
 		error: "#b4637a", success: "#56949f", warning: "#ea9d34",
 	}),
-	builtin("Gruvbox Dark", "dark", {
-		background: "#282828", surface: "#32302f", border: "#504945", text: "#ebdbb2", textMuted: "#a89984",
-		accent: "#fe8019", bold: "#83a598", italic: "#d3869b", code: "#8ec07c",
-		error: "#fb4934", success: "#b8bb26", warning: "#fabd2f",
-	}),
 	builtin("Ivory", "light", {
 		background: "#faf9f5", surface: "#f0eee6", border: "#e0ddd2", text: "#3d3d3a", textMuted: "#83827d",
 		accent: "#d97757", bold: "#3266c9", italic: "#3f8f6b", code: "#c4613f",
@@ -205,8 +221,8 @@ export const BUILTIN_THEMES: readonly Theme[] = [
 	}),
 ];
 
-/** The app's original dark palette, and the fallback for a missing id. */
-export const DEFAULT_THEME: Theme = BUILTIN_THEMES[0]!;
+/** The default dark palette (GitHub Dark), and the fallback for a missing id. */
+export const DEFAULT_THEME: Theme = BUILTIN_THEMES.find((t) => t.id === DEFAULT_THEME_ID)!;
 
 /** Preset ids are reserved: imports never take them, DELETE refuses them. */
 export function isBuiltinThemeId(id: string): boolean {

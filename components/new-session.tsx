@@ -207,7 +207,7 @@ export function DraftShell({
 									setup={setupCta}
 								/>
 								{startError && <p role="alert" className="pointer-events-auto mb-2 text-sm text-destructive">{OPENING_PROMPT_FAILURE}</p>}
-								<div data-attachment-composer="" className="pointer-events-auto overflow-hidden rounded-2xl border bg-card shadow-lg">
+								<div data-attachment-composer="" className="lh-float-panel pointer-events-auto overflow-hidden">
 									<Composer
 										busy={false}
 										starting={busy}
@@ -239,9 +239,9 @@ export function DraftShell({
 			{/* The floating reopen toggle — pointer-events-none except the
 			    toggle itself (home's pattern), painted AFTER the overlay's
 			    column so nothing of it blocks the canvas area. */}
-			<header style={chromeStyle} className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2 px-3 py-2">
+			<header style={chromeStyle} className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-2 p-[var(--lh-float-inset)]">
 				<div className="pointer-events-auto">
-					<SidebarToggle />
+					<SidebarToggle className="rounded-(--lh-float-radius)" />
 				</div>
 				<RightPanelRevealButton target={surfaceTarget} floating />
 			</header>

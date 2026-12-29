@@ -125,7 +125,7 @@ export function GraphFolderFilterControl({ organization, listed, selected, onCha
 						setOpen(!open);
 					}}
 					className={cn(
-						"flex h-9 items-center gap-1.5 rounded-xl transition-colors hover:bg-accent",
+						"flex h-9 items-center gap-1.5 rounded-(--lh-float-radius) transition-colors hover:bg-accent",
 						activeCount > 0
 							? "border border-primary/60 bg-card/85 px-2.5 text-foreground shadow-lg backdrop-blur"
 							: cn("w-[38px] justify-center", open ? "text-foreground" : "text-muted-foreground hover:text-foreground"),
@@ -141,7 +141,7 @@ export function GraphFolderFilterControl({ organization, listed, selected, onCha
 			    controls and node card. It stays below covers and floating windows. */}
 			{open && (
 				<div ref={panelRef} role="group" aria-label="Show folders" tabIndex={-1} data-testid="graph-folder-filter-panel"
-					className="absolute left-0 top-full z-20 mt-2 flex max-h-[60vh] w-64 flex-col rounded-xl border bg-card/85 p-2 shadow-lg backdrop-blur">
+					className="lh-float-chrome absolute left-0 top-full z-20 mt-2 flex max-h-[60vh] w-64 flex-col p-2">
 					<div className="mb-1 flex items-center justify-between gap-2 px-2">
 						<span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">Show folders</span>
 						{activeCount > 0 && (

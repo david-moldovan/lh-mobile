@@ -94,7 +94,7 @@ describe("explicit plugin chrome", () => {
 				ctx.placeAction({ id: "second", actionId: "run", location: "graph" });
 			} }, graph(true));
 			const rail = () => f!.document.querySelector('[data-testid="plugin-graph-actions"]')!;
-			assert.ok(rail().classList.contains("top-11"), "visible folder filter owns the first 44px");
+			assert.ok(rail().classList.contains("top-[calc(var(--lh-float-inset)+2.25rem)]"), "visible folder filter owns the first inset + button row");
 			assert.ok(!rail().classList.contains("lh-plugin-graph-closed"));
 			await f.render(graph(false));
 			assert.ok(rail().classList.contains("top-0"), "empty graph can use the first row");
@@ -212,12 +212,12 @@ describe("explicit plugin chrome", () => {
 			assert.equal(grid().querySelectorAll("button").length, 12);
 			assert.ok(grid().className.includes("max-h-[10.25rem]") && grid().className.includes("overflow-y-auto"));
 			const rail = f.document.querySelector('[data-testid="plugin-graph-actions"]')!;
-			assert.ok(rail.className.includes("top-11") && rail.className.includes("p-2") && rail.className.includes("bottom-0"), "closed sidebar reserves floating toggle and native lights row; inner padding keeps buttons at 8px edges");
+			assert.ok(rail.className.includes("top-[calc(var(--lh-float-inset)+2.25rem)]") && rail.className.includes("p-[var(--lh-float-inset)]") && rail.className.includes("bottom-0"), "closed sidebar reserves floating toggle and native lights row; inner padding matches float inset");
 			assert.ok(rail.classList.contains("pointer-events-none"), "transparent rail and gaps pass pointer/wheel input through to the canvas");
 			assert.ok(rail.classList.contains("overflow-y-auto"), "bounded rail remains a scroll ancestor for wheel input over buttons");
 			const graphButton = rail.querySelector<HTMLButtonElement>("button")!;
 			assert.ok(graphButton.classList.contains("pointer-events-auto"), "buttons opt back into hit testing and wheel events bubble to the rail");
-			assert.ok(graphButton.className.includes("size-9") && graphButton.className.includes("bg-card/85"));
+			assert.ok(graphButton.className.includes("size-9") && graphButton.className.includes("lh-float-chrome"));
 			assert.equal(graphButton.getAttribute("title"), "Fixture action");
 			assert.ok(await waitForPluginIcon(() => f.document.querySelector('[data-plugin-action="fixture/fallback"] .lucide-layers')));
 			assert.ok(graphButton.querySelector("[data-fixture-svg]"));

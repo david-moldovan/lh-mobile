@@ -68,13 +68,36 @@ describe("presets", () => {
 			assert.equal(t.builtin, true);
 		}
 		assert.deepEqual([...ids], [
-			"default", "catppuccin-latte", "catppuccin-frappe", "catppuccin-macchiato", "catppuccin-mocha",
-			"rose-pine", "rose-pine-dawn", "gruvbox-dark", "ivory", "pastel", "nvchad-onedark",
+			"github-light", "github-dark", "learnharness", "gruvbox-dark", "gruvbox-light",
+			"catppuccin-latte", "catppuccin-frappe", "catppuccin-macchiato", "catppuccin-mocha",
+			"rose-pine", "rose-pine-dawn", "ivory", "pastel", "nvchad-onedark",
 		]);
+		assert.equal(DEFAULT_THEME.id, "github-dark");
+		const githubLight = BUILTIN_THEMES.find((t) => t.id === "github-light")!;
+		assert.equal(githubLight.name, "GitHub Light");
+		assert.equal(githubLight.mode, "light");
+		assert.equal(githubLight.colors.background, "#ffffff");
+		const githubDark = BUILTIN_THEMES.find((t) => t.id === "github-dark")!;
+		assert.equal(githubDark.name, "GitHub Dark");
+		assert.equal(githubDark.mode, "dark");
+		assert.equal(githubDark.colors.background, "#0d1117");
+		const learnHarness = BUILTIN_THEMES.find((t) => t.id === "learnharness")!;
+		assert.equal(learnHarness.name, "LearnHarness");
+		assert.equal(learnHarness.mode, "dark");
+		assert.equal(learnHarness.colors.background, "#141414");
+		const gruvboxDark = BUILTIN_THEMES.find((t) => t.id === "gruvbox-dark")!;
+		assert.equal(gruvboxDark.name, "Gruvbox Dark");
+		assert.equal(gruvboxDark.mode, "dark");
+		assert.equal(gruvboxDark.colors.background, "#282828");
+		const gruvboxLight = BUILTIN_THEMES.find((t) => t.id === "gruvbox-light")!;
+		assert.equal(gruvboxLight.name, "Gruvbox Light");
+		assert.equal(gruvboxLight.mode, "light");
+		assert.equal(gruvboxLight.colors.background, "#fbf1c7");
 	});
 
-	it("an unknown or removed id resolves to Default", () => {
+	it("an unknown or removed id resolves to Default (GitHub Dark)", () => {
 		assert.equal(resolveTheme(undefined), DEFAULT_THEME);
+		assert.equal(resolveTheme("default"), DEFAULT_THEME);
 		assert.equal(resolveTheme("gone"), DEFAULT_THEME);
 		const custom: Theme = { ...validFile, mode: "dark", id: "my-ayu", builtin: false };
 		assert.equal(resolveTheme("my-ayu", [custom]), custom);

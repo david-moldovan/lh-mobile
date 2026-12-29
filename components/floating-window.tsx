@@ -172,7 +172,7 @@ export function FloatingWindow({ boxRef, title, place, observeAnchor, onPlaced, 
 		: placement ? { ...placement.style, maxHeight: placement.maxHeight } : { left: 0, top: 0, visibility: "hidden" };
 	return <div ref={boxRef} role={docked ? "region" : "dialog"} aria-label={title} data-testid={testId} tabIndex={-1}
 		style={docked ? undefined : { position: "fixed", zIndex, ...style }} className={cn("lh-no-drag flex min-h-0 flex-col overflow-hidden outline-none",
-			docked ? "relative flex-1" : "rounded-xl border bg-background/50 p-3 text-sm shadow-xl backdrop-blur-[18px]", className)}>
+			docked ? "relative flex-1" : "rounded-(--lh-float-radius) border bg-background/50 p-3 text-sm shadow-xl backdrop-blur-[18px]", className)}>
 		{children(start)}
 		{!docked && RESIZE_HANDLES.map(({ edge, className }) => <div key={edge} aria-hidden="true" data-floating-resize={edge}
 			data-testid={resizeTestPrefix && (edge === "s" ? resizeTestPrefix : `${resizeTestPrefix}-${edge}`)} className={`absolute touch-none ${className}`}

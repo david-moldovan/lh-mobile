@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Source_Sans_3 } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from "next/font/google";
 import { connection } from "next/server";
 import "katex/dist/katex.min.css";
 import "./globals.css";
@@ -12,17 +12,17 @@ import { PluginsProvider } from "@/components/plugins";
 import { PwaInstallGate } from "@/components/pwa-install-gate";
 import { readThemeBoot } from "@/src/server";
 
-// Chrome = JetBrains Mono, teaching prose = Source Sans 3, titles = CMU
-// Serif (the bundled lh-cmu @font-face in globals.css — no CDN).
-const ui = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
-const prose = Source_Sans_3({ subsets: ["latin"], variable: "--font-sans3" });
+// UI & teaching prose = DM Sans, titles = Bricolage Grotesque, code = JetBrains Mono.
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
+const sans = DM_Sans({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-dm-sans" });
+const title = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
 
 export const viewport: Viewport = {
 	width: "device-width",
 	initialScale: 1,
 	viewportFit: "cover",
 	interactiveWidget: "resizes-content",
-	themeColor: "#141414",
+	themeColor: "#0d1117",
 };
 
 export const metadata: Metadata = {
@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 	return (
 		<html
 			lang="en"
-			className={`${theme.mode} ${ui.variable} ${prose.variable}`}
+			className={`${theme.mode} ${mono.variable} ${sans.variable} ${title.variable}`}
 			style={vars as React.CSSProperties}
 			suppressHydrationWarning
 		>

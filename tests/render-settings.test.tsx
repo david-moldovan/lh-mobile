@@ -422,9 +422,23 @@ describe("AppearanceSection (thin SSR)", () => {
 		assert.ok(!html.includes("theme-remove-"), "presets cannot be removed");
 	});
 
-	it("absent theme = the Default card pressed", () => {
+	it("absent theme = the GitHub Dark default card pressed, with GitHub Light & GitHub Dark in a dedicated two-option selector", () => {
 		const html = renderAppearance(undefined);
-		assert.ok(tagOf(html, "theme-card-default").includes('aria-pressed="true"'));
+		const { document } = parseHTML(html);
+		assert.ok(tagOf(html, "theme-card-github-dark").includes('aria-pressed="true"'));
+		const defaults = document.querySelector('[data-testid="theme-defaults"]')!;
+		const others = document.querySelector('[data-testid="theme-others"]')!;
+		assert.ok(defaults.classList.contains("grid-cols-2"));
+		assert.deepEqual(
+			[...defaults.querySelectorAll('[data-testid^="theme-card-"]')].map((el) => el.getAttribute("data-testid")),
+			["theme-card-github-light", "theme-card-github-dark"],
+		);
+		const otherIds = [...others.querySelectorAll('[data-testid^="theme-card-"]')].map((el) => el.getAttribute("data-testid"));
+		assert.ok(otherIds.includes("theme-card-learnharness"), "LearnHarness preserved in other themes");
+		assert.ok(otherIds.includes("theme-card-gruvbox-dark"), "Gruvbox Dark kept in other themes");
+		assert.ok(otherIds.includes("theme-card-gruvbox-light"), "Gruvbox Light kept in other themes");
+		assert.ok(!otherIds.includes("theme-card-github-light"));
+		assert.ok(!otherIds.includes("theme-card-github-dark"));
 	});
 
 	it("an imported theme gets a custom card with a remove button", () => {
