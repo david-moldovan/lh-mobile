@@ -218,11 +218,10 @@ it("the graph folder filter and its open panel become ineligible under a page su
 	});
 });
 
-it("standard TopBar bounds overlay padding and gives the visible reveal a non-scrolling sibling slot", () => {
+it("standard TopBar deduplicates custom window controls when right panel opens and gives the visible reveal a non-scrolling sibling slot", () => {
 	const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
-	assert.match(css, /padding-right: calc\(0\.75rem \+ min\(var\(--lh-wco-right, 0px\), max\(0px,/);
-	assert.match(css, /header\.lh-wco-gutter:not\(\.lh-top-bar-float\):has\(> \[data-right-panel-reveal\]:not\(\[hidden\]\)\)\s*\{\s*padding-right: calc\(0\.75rem \+ var\(--lh-wco-right, 0px\)\);/);
-	assert.match(css, /header\.lh-top-bar-float:has\(> \[data-right-panel-reveal\]:not\(\[hidden\]\)\)\s*\{\s*margin-right: calc\(var\(--lh-float-inset\) \+ var\(--lh-wco-right, 0px\)\);/);
+	assert.match(css, /\.lh-electron:is\(\[data-lh-platform="win32"\], \[data-lh-platform="linux"\]\)\s*\{\s*--lh-wco-right: 7rem;/);
+	assert.match(css, /\[data-page-frame\]:has\(> \[data-right-panel\]:not\(\[hidden\]\)\) :is\(header\.lh-top-bar-float \[data-window-controls\], \.lh-window-controls-floating\)\s*\{\s*display: none;/);
 	const rail = /header:has\(> \[data-right-panel-reveal\]:not\(\[hidden\]\)\) > \[data-top-bar-flow\]\s*\{([^}]*)\}/.exec(css)?.[1];
 	assert.ok(rail); assert.match(rail, /min-width: 0;/); assert.match(rail, /overflow-x: auto;/);
 	assert.match(css, /\.lh-electron \.lh-drag:has\(> \[data-right-panel-reveal\]:not\(\[hidden\]\)\) > \[data-top-bar-flow\]\[data-top-bar-overflow\]\s*\{\s*-webkit-app-region: no-drag;/);

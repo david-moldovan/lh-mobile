@@ -11,6 +11,7 @@ import { useFieldCycle } from "@/components/field-cycle";
 import { useOptionalInteractionLayers } from "./interaction-layers";
 import { isInteractionScopeEligible } from "./plugin-input-focus";
 import { SidebarToggle } from "@/components/sidebar";
+import { WindowControls } from "@/components/window-controls";
 import { SetupDialog } from "@/components/setup-dialog";
 import { useModelSetup, selectedModelUnavailable, openModelPicker, ZeroKeysPill } from "@/components/setup-cta";
 import { StatsBar } from "@/components/stats-bar";
@@ -244,6 +245,7 @@ export function DraftShell({
 					<SidebarToggle className="rounded-(--lh-float-radius)" />
 				</div>
 				<RightPanelRevealButton target={surfaceTarget} floating />
+				<WindowControls className="lh-window-controls-floating pointer-events-auto absolute top-[var(--lh-float-inset)] right-[var(--lh-float-inset)] h-9" />
 			</header>
 			</div>
 			<RightPanelRegion regionRef={panelRef} />

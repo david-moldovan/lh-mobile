@@ -170,7 +170,7 @@ export function RightPanelRegion({ regionRef: region, native, nativeThread, nati
 		style={{ ...(isMobile ? {} : { "--lh-panel-width": geometry.total ? `${geometry.width}px` : "22rem" }), maxWidth: "100%", ...(isMobile && open ? { zIndex: pageSurfaceRank(mobileLayer.order) } : {}) } as React.CSSProperties}>
 		<InteractionLayerOwner.Provider value={isMobile && open ? mobileLayer.id : null}>
 		<div data-right-panel-inner="" className="flex h-full min-h-0 shrink-0 flex-col" style={{ width: isMobile ? "100%" : "calc(var(--lh-panel-width) - 1px)" }}>
-			{state && snapshot.entries.length > 0 && <div data-right-panel-header="" className="shrink-0"><TopBar sidebarToggle={false} floating={false}>
+			{state && snapshot.entries.length > 0 && <div data-right-panel-header="" className="shrink-0"><TopBar sidebarToggle={false} floating={false} windowControls>
 				<RightPanelHideButton onHide={state.hide} />
 				<RightPanelTabs state={state} entries={snapshot.entries} active={snapshot.active} />
 				{active?.id === NATIVE_SIDE_PANEL && <FloatingPinButton unpin className="shrink-0" data-right-panel-native-pin="" label="Float side conversation" title="Unpin to float" onClick={() => onNativeFloat?.()} />}

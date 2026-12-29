@@ -69,7 +69,6 @@ function applyChrome(win) {
 	if (win.isDestroyed()) return;
 	const colors = chromeColors(appearance);
 	win.setBackgroundColor(colors.color);
-	if (process.platform !== "darwin") win.setTitleBarOverlay(colors);
 }
 
 /** The packaged standalone server (extraResources → Resources/server).
@@ -519,11 +518,8 @@ function createWindow(url, beforeLoad) {
 			? { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 28, y: 34.5 } }
 			: {
 				titleBarStyle: "hidden",
-				// Native min/max/close on the right, at the OS's compact default
-				// height. Do not force the zoom-invariant native overlay to match
-				// the renderer's 60 CSS px bar: zooming out would cover its border.
-				// The renderer reserves the actual width via env(titlebar-area-*).
-				titleBarOverlay: chromeColors(appearance),
+				// Custom renderer-drawn min/max/close controls sit on the right
+				// via window.lh.windowControls (no native titleBarOverlay).
 				// Keep the custom bar alone; Alt reveals the native menu.
 				autoHideMenuBar: true,
 			}),
@@ -595,9 +591,19 @@ function createWindow(url, beforeLoad) {
 	// covers ⌘= / layout variants the menu's ⌘Plus may not claim — menu-
 	// claimed keys never reach before-input-event, so exactly one of the
 	// two applies any given zoom keypress.
+	const pushWindowMaximized = () => {
+		if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+			win.webContents.send("lh:window:maximized", win.isMaximized() || win.isFullScreen());
+		}
+	};
 	win.webContents.on("did-finish-load", () => {
 		win.webContents.send("lh:zoom", win.webContents.getZoomFactor());
+		pushWindowMaximized();
 	});
+	win.on("maximize", pushWindowMaximized);
+	win.on("unmaximize", pushWindowMaximized);
+	win.on("enter-full-screen", pushWindowMaximized);
+	win.on("leave-full-screen", pushWindowMaximized);
 	win.webContents.on("before-input-event", (event, input) => {
 		if (input.type !== "keyDown" || !(input.meta || input.control)) return;
 		if (input.key === "=" || input.key === "+") zoomStep(win, +1);
@@ -1079,6 +1085,31 @@ async function main() {
 	// The renderer's first paint can race did-finish-load — it asks for
 	// the current factor itself (mirrors "lh:zoom" pushes).
 	ipcMain.handle("lh:zoom:get", (event) => BrowserWindow.fromWebContents(event.sender)?.webContents.getZoomFactor() ?? 1);
+	const fromTrustedWindow = (event) => {
+		const win = BrowserWindow.fromWebContents(event.sender);
+		if (!win || !trustedAppWindows.has(win) || !trustedSender(event, new URL(url).origin, BrowserWindow)) return null;
+		return win;
+	};
+	ipcMain.on("lh:window:minimize", (event) => {
+		const win = fromTrustedWindow(event);
+		if (win && !win.isDestroyed()) win.minimize();
+	});
+	ipcMain.on("lh:window:toggle-maximize", (event) => {
+		const win = fromTrustedWindow(event);
+		if (!win || win.isDestroyed()) return;
+		if (win.isFullScreen()) win.setFullScreen(false);
+		else if (win.isMaximized()) win.unmaximize();
+		else win.maximize();
+	});
+	ipcMain.on("lh:window:close", (event) => {
+		const win = fromTrustedWindow(event);
+		if (win && !win.isDestroyed()) win.close();
+	});
+	ipcMain.handle("lh:window:is-maximized", (event) => {
+		const win = fromTrustedWindow(event);
+		if (!win || win.isDestroyed()) throw new Error("Untrusted desktop request.");
+		return win.isMaximized() || win.isFullScreen();
+	});
 	ipcMain.on("lh:expand-window", (event, minimumCssWidth) => expandAppWindow(event, minimumCssWidth, {
 		BrowserWindow, screen, trustedAppWindows, origin: new URL(url).origin, sidebarThreshold: SIDEBAR_AUTOCLOSE,
 	}));

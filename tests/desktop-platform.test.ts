@@ -21,6 +21,7 @@ function windowOptions(platform: string, env: Record<string, string> = {}, repor
 		webContents = { on() {}, setWindowOpenHandler() {} };
 		loadURL() {}
 		once() {}
+		on() {}
 	}
 	const electron = {
 		app: { setName() {}, getPath: () => "/fixture/LearnHarness", setPath() {}, requestSingleInstanceLock: () => false, quit() {} },
@@ -51,6 +52,7 @@ describe("desktop development startup", () => {
 			webContents = { on() {}, setWindowOpenHandler() {} };
 			loadURL(url: string) { loaded.push(url); }
 			once() {}
+			on() {}
 		}
 		const electron = {
 			app: {
@@ -100,13 +102,33 @@ describe("desktop appearance boot and IPC", () => {
 		class FakeWindow {
 			static getAllWindows() { return windows; }
 			static fromWebContents(sender: unknown) { return windows.find(win => win.webContents === sender); }
-			webContents = { on() {}, setWindowOpenHandler() {}, mainFrame: { url: origin } };
+			sentEvents: unknown[][] = [];
+			listeners = new Map<string, (() => void)[]>();
+			maximized = false;
+			fullScreen = false;
+			actions: string[] = [];
+			webContents = {
+				on() {}, setWindowOpenHandler() {}, isDestroyed: () => false,
+				send: (...args: unknown[]) => { this.sentEvents.push(args); },
+				mainFrame: { url: origin },
+			};
 			background: string | undefined;
-			overlay: unknown;
 			constructor(readonly options: { backgroundColor: string; titleBarOverlay: unknown }) { windows.push(this); }
 			loadURL() {} once() {} isDestroyed() { return false; }
+			on(event: string, fn: () => void) {
+				const list = this.listeners.get(event) ?? [];
+				list.push(fn);
+				this.listeners.set(event, list);
+			}
+			emit(event: string) { for (const fn of this.listeners.get(event) ?? []) fn(); }
+			isMaximized() { return this.maximized; }
+			isFullScreen() { return this.fullScreen; }
+			setFullScreen(value: boolean) { this.fullScreen = value; this.actions.push(`fullscreen:${value}`); }
+			minimize() { this.actions.push("minimize"); }
+			maximize() { this.maximized = true; this.actions.push("maximize"); }
+			unmaximize() { this.maximized = false; this.actions.push("unmaximize"); }
+			close() { this.actions.push("close"); }
 			setBackgroundColor(color: string) { this.background = color; }
-			setTitleBarOverlay(colors: unknown) { this.overlay = colors; }
 		}
 		const nativeTheme = { themeSource: "system" };
 		const chrome = mainRequire("./appearance-chrome.cjs");
@@ -138,7 +160,7 @@ describe("desktop appearance boot and IPC", () => {
 		assert.equal(nativeTheme.themeSource, "light");
 		const win = windows[0]!;
 		assert.equal(win.options.backgroundColor, "#faf9f5");
-		assert.deepEqual(JSON.parse(JSON.stringify(win.options.titleBarOverlay)), { color: "#faf9f5", symbolColor: "#1a1a1a" });
+		assert.equal(win.options.titleBarOverlay, undefined);
 		const report = handlers.get("lh:appearance")!;
 		const next = { mode: "dark", background: "#101010" };
 		report({ sender: win.webContents, senderFrame: { url: origin } }, next);
@@ -150,9 +172,34 @@ describe("desktop appearance boot and IPC", () => {
 		report({ sender: win.webContents, senderFrame: win.webContents.mainFrame }, next);
 		assert.equal(win.background, "#101010");
 		assert.equal(nativeTheme.themeSource, "system");
-		assert.deepEqual(win.overlay, { color: "#101010", symbolColor: "#e5e5e5" });
-		const openFolder = invokes.get("lh:plugins:open-folder")!;
+		// Verify window control IPC handlers honor trusted sender checks and maximize/fullscreen transitions.
 		const trusted = { sender: win.webContents, senderFrame: win.webContents.mainFrame };
+		const untrusted = { sender: win.webContents, senderFrame: { url: origin } };
+		handlers.get("lh:window:minimize")!(untrusted, undefined);
+		handlers.get("lh:window:toggle-maximize")!(untrusted, undefined);
+		handlers.get("lh:window:close")!(untrusted, undefined);
+		assert.deepEqual(win.actions, [], "untrusted senders cannot invoke window controls");
+		await assert.rejects(async () => invokes.get("lh:window:is-maximized")!(untrusted), /Untrusted/);
+
+		handlers.get("lh:window:minimize")!(trusted, undefined);
+		assert.equal(await invokes.get("lh:window:is-maximized")!(trusted), false);
+		handlers.get("lh:window:toggle-maximize")!(trusted, undefined);
+		assert.equal(await invokes.get("lh:window:is-maximized")!(trusted), true);
+		handlers.get("lh:window:toggle-maximize")!(trusted, undefined);
+		assert.equal(await invokes.get("lh:window:is-maximized")!(trusted), false);
+		win.fullScreen = true;
+		assert.equal(await invokes.get("lh:window:is-maximized")!(trusted), true);
+		handlers.get("lh:window:toggle-maximize")!(trusted, undefined);
+		assert.equal(win.fullScreen, false);
+		handlers.get("lh:window:close")!(trusted, undefined);
+		assert.deepEqual(win.actions, ["minimize", "maximize", "unmaximize", "fullscreen:false", "close"]);
+		win.maximized = true;
+		win.emit("maximize");
+		win.maximized = false;
+		win.emit("unmaximize");
+		assert.deepEqual(win.sentEvents, [["lh:window:maximized", true], ["lh:window:maximized", false]]);
+
+		const openFolder = invokes.get("lh:plugins:open-folder")!;
 		await assert.rejects(openFolder({ ...trusted, senderFrame: { url: origin } }), /Untrusted/);
 		await openFolder(trusted, "/fixture/ignored-renderer-path");
 		isDirectory = false;
@@ -171,11 +218,10 @@ describe("desktop window chrome", () => {
 	});
 
 	for (const platform of ["win32", "linux"]) {
-		it(`${platform} uses native-height right-side controls with an Alt-accessible menu`, () => {
+		it(`${platform} uses frameless hidden titleBar with custom window controls and an Alt-accessible menu`, () => {
 			const options = windowOptions(platform);
 			assert.equal(options.titleBarStyle, "hidden");
-			assert.deepEqual(options.titleBarOverlay, { color: "#0d1117", symbolColor: "#e5e5e5" });
-			assert.equal(Object.hasOwn(options.titleBarOverlay, "height"), false, "omit height so the OS selects its native default");
+			assert.equal(options.titleBarOverlay, undefined);
 			assert.equal(options.trafficLightPosition, undefined);
 			assert.equal(options.autoHideMenuBar, true);
 			assert.equal(options.webPreferences.contextIsolation, true);
@@ -188,7 +234,7 @@ describe("desktop window chrome", () => {
 		const dark = windowOptions("win32");
 		assert.equal(dark.backgroundColor, "#0d1117");
 		const light = windowOptions("win32", {}, { mode: "light", background: "#faf4ed" });
-		assert.deepEqual(light.titleBarOverlay, { color: "#faf4ed", symbolColor: "#1a1a1a" });
+		assert.equal(light.titleBarOverlay, undefined);
 		assert.equal(light.backgroundColor, "#faf4ed");
 		assert.equal(windowOptions("darwin", {}, { mode: "light" }).backgroundColor, "#ffffff");
 	});
@@ -214,6 +260,7 @@ describe("desktop window chrome", () => {
 	it("preload exposes OS identity without exposing Node/Electron to the renderer", () => {
 		let bridge: Record<string, unknown> = {};
 		const sent: unknown[][] = [];
+		const listeners = new Map<string, ((event: unknown, value: unknown) => void)[]>();
 		const context = {
 			process: { platform: "win32" },
 			require: () => ({
@@ -224,7 +271,15 @@ describe("desktop window chrome", () => {
 					},
 				},
 				ipcRenderer: {
-					on() {}, send: (...args: unknown[]) => sent.push(args), invoke: (...args: unknown[]) => sent.push(args),
+					on(channel: string, fn: (event: unknown, value: unknown) => void) {
+						const list = listeners.get(channel) ?? [];
+						list.push(fn);
+						listeners.set(channel, list);
+					},
+					removeListener(channel: string, fn: (event: unknown, value: unknown) => void) {
+						listeners.set(channel, (listeners.get(channel) ?? []).filter(item => item !== fn));
+					},
+					send: (...args: unknown[]) => sent.push(args), invoke: (...args: unknown[]) => sent.push(args),
 					sendSync: (...args: unknown[]) => { sent.push(args); return { ok: true, value: "cached layout" }; },
 				},
 			}),
@@ -232,14 +287,36 @@ describe("desktop window chrome", () => {
 		runInNewContext(readFileSync(new URL("../electron/preload.cjs", import.meta.url), "utf8"), context);
 		assert.equal(bridge.platform, "win32");
 		assert.deepEqual(Object.keys(bridge).sort(), [
-			"chatgpt", "checkForUpdates", "chooseAttachmentFolder", "dismissStartupMessage", "expandWindow", "getDiagnosticsInfo", "getPathForFile", "getUpdateState", "getZoom", "installUpdate", "onOpenSettings", "onUpdateStatus", "onZoom", "openLogsFolder", "openPluginsFolder", "platform", "readLogsTail", "setAppearance", "subscriptions", "takeStartupMessage", "uiPreferences",
+			"chatgpt", "checkForUpdates", "chooseAttachmentFolder", "dismissStartupMessage", "expandWindow", "getDiagnosticsInfo", "getPathForFile", "getUpdateState", "getZoom", "installUpdate", "onOpenSettings", "onUpdateStatus", "onZoom", "openLogsFolder", "openPluginsFolder", "platform", "readLogsTail", "setAppearance", "subscriptions", "takeStartupMessage", "uiPreferences", "windowControls",
 		]);
 		const appearance = { mode: "light", background: "#eeeeee" };
 		(bridge.setAppearance as (a: unknown) => void)(appearance);
 		const preferences = bridge.uiPreferences as { read(key: string): string; write(key: string, value: string): void };
 		assert.equal(preferences.read("lh:right-panel-layout"), "cached layout");
 		preferences.write("lh:right-panel-layout", "layout");
-		assert.deepEqual(sent, [["lh:appearance", appearance], ["lh:ui-preferences:read", "lh:right-panel-layout"], ["lh:ui-preferences:write", "lh:right-panel-layout", "layout"]]);
+		const wc = bridge.windowControls as {
+			minimize(): void; toggleMaximize(): void; close(): void; isMaximized(): unknown;
+			onMaximizedChange(cb: (value: boolean) => void): () => void;
+		};
+		const observed: boolean[] = [];
+		const off = wc.onMaximizedChange((v) => observed.push(v));
+		for (const fn of listeners.get("lh:window:maximized") ?? []) fn({}, true);
+		off();
+		for (const fn of listeners.get("lh:window:maximized") ?? []) fn({}, false);
+		assert.deepEqual(observed, [true]);
+		wc.minimize();
+		wc.toggleMaximize();
+		wc.close();
+		wc.isMaximized();
+		assert.deepEqual(sent, [
+			["lh:appearance", appearance],
+			["lh:ui-preferences:read", "lh:right-panel-layout"],
+			["lh:ui-preferences:write", "lh:right-panel-layout", "layout"],
+			["lh:window:minimize"],
+			["lh:window:toggle-maximize"],
+			["lh:window:close"],
+			["lh:window:is-maximized"],
+		]);
 		assert.deepEqual(Object.keys(bridge.subscriptions as object).sort(), ["cancel", "consent", "disconnect", "login", "onChange", "open", "respond", "retry", "status"]);
 	});
 });
