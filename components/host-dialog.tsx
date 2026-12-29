@@ -16,7 +16,7 @@ import {
 
 /** Shared declarative paint ranks, never per-dialog foreground constants. */
 export const INTERACTION_LAYER_Z_BASE = 100;
-type FrameProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };
+type FrameProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement>; "data-lh-dialog-frame"?: string };
 export interface HostDialogProps {
 	open: boolean;
 	onClose: (reason: CloseReason) => CloseOutcome | void;
