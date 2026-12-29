@@ -150,7 +150,11 @@ function probeMeasure(el: SVGTextElement, box: HTMLDivElement): LabelMeasure {
 			let w = widths.get(text);
 			if (w === undefined) {
 				el.textContent = text;
-				w = el.getComputedTextLength();
+				const medium = el.getComputedTextLength();
+				el.style.fontWeight = "400";
+				const normal = el.getComputedTextLength();
+				el.style.fontWeight = "";
+				w = Math.max(medium, normal);
 				widths.set(text, w);
 			}
 			return w;

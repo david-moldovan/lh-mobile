@@ -163,7 +163,7 @@ try {
 	await gotoChat();
 	await visible('[data-testid="plan-chip"]');
 	await page.evaluate(() => document.fonts.ready.then(() => {}));
-	assert.ok(await page.evaluate(() => [...document.fonts].some(font => font.status === "loaded" && /Source Sans 3/.test(font.family)) && [...document.fonts].some(font => font.status === "loaded" && /JetBrains Mono/.test(font.family))), "Actual app prose and UI fonts loaded");
+	assert.ok(await page.evaluate(() => [...document.fonts].some(font => font.status === "loaded" && /DM Sans/.test(font.family)) && [...document.fonts].some(font => font.status === "loaded" && /JetBrains Mono/.test(font.family))), "Actual app prose and UI fonts loaded");
 	assert.equal(await page.evaluate(() => typeof Element.prototype.moveBefore), forceFallback ? 'undefined' : 'function');
 	const panel = '[data-right-panel]:not([hidden])';
 	const pin = title => action(`Pin ${title} to right panel`);

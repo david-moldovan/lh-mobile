@@ -157,7 +157,7 @@ test("public transcript entry actions in real Chrome", { timeout: 150_000 }, asy
 			assert.equal(await page.evaluate(async () => {
 				await document.fonts.ready;
 				const theme = getComputedStyle(document.documentElement);
-				for (const variable of ["--font-jetbrains", "--font-sans3"]) {
+				for (const variable of ["--font-jetbrains", "--font-dm-sans"]) {
 					const family = theme.getPropertyValue(variable).split(",")[0].trim();
 					if (!family || !(await document.fonts.load(`12px ${family}`, "Real font proof")).length) return false;
 				}
