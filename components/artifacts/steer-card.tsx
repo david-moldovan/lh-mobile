@@ -116,7 +116,7 @@ function PdfCompleteBadge({ result }: { result: PdfResult }) {
 	// the ?? is runtime tolerance for pre-split persisted steers.
 	const readPages = result.pagesRead ?? result.pagesConsulted;
 	return (
-		<WorkerResultDetails testId="pdf-complete-badge" heading={<>
+		<WorkerResultDetails lazy testId="pdf-complete-badge" heading={<>
 				<span className="font-medium uppercase tracking-wide">PDF</span>
 				<span>reading complete</span>
 				{readPages.length > 0 && (
@@ -137,7 +137,7 @@ function PdfCompleteBadge({ result }: { result: PdfResult }) {
  * the artifact part in the record is the single source of truth. */
 function ResearchCompleteBadge({ result }: { result: ResearchResult }) {
 	return (
-		<WorkerResultDetails testId="research-complete-badge" heading={<>
+		<WorkerResultDetails lazy testId="research-complete-badge" heading={<>
 				<span className="font-medium uppercase tracking-wide">Research</span>
 				<span>complete</span>
 				{result.sources.length > 0 && <span>· {result.sources.length} sources</span>}

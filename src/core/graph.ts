@@ -572,9 +572,9 @@ export function graphSnapshot(deps: GraphDeps, sourceNames: Readonly<Record<stri
 	// re-parses sources.json on every call.
 	const sourcePaths = new Map(deps.graphStore.readSources().map((s) => [s.id, s.filePath]));
 	for (const id of sourceIds) {
-		const chat = deps.chatStore.getChat(id);
-		if (chat) {
-			sessions[id] = chat.title;
+		const title = deps.chatStore.getChatTitle ? deps.chatStore.getChatTitle(id) : (deps.chatStore.getChat(id)?.title ?? null);
+		if (title !== null) {
+			sessions[id] = title;
 			continue;
 		}
 		const filePath = sourcePaths.get(id);

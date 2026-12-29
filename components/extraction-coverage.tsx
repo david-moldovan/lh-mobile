@@ -46,7 +46,7 @@ export interface SessionCoverage {
  *  nothing rather than a fake zero; the honest-render doctrine). */
 async function fetchCoverage(chatId: string): Promise<SessionCoverage | null> {
 	try {
-		const res = await fetch(`/api/chats/${encodeURIComponent(chatId)}`);
+		const res = await fetch(`/api/chats/${encodeURIComponent(chatId)}?view=coverage`);
 		if (!res.ok) return null;
 		const body = (await res.json()) as { coverage?: SessionCoverage | null };
 		return body.coverage ?? null;
@@ -332,13 +332,41 @@ export function ringFill(uncoveredTokens: number, chunkTokens: number): number {
  * (resets as the fold drains coverage) + the settings signal (the
  * threshold/kill-switch re-read live).
  */
-export function CoverageRing({ chatId, refreshKey = 0 }: { chatId: string; refreshKey?: number }) {
-	return <SessionCoverageRing key={chatId} chatId={chatId} refreshKey={refreshKey} />;
+export function CoverageRing({
+	chatId,
+	refreshKey = 0,
+	initialGraphRead,
+	initialCoverage,
+}: {
+	chatId: string;
+	refreshKey?: number;
+	initialGraphRead?: GraphRead;
+	initialCoverage?: SessionCoverage | null;
+}) {
+	return (
+		<SessionCoverageRing
+			key={chatId}
+			chatId={chatId}
+			refreshKey={refreshKey}
+			initialGraphRead={initialGraphRead}
+			initialCoverage={initialCoverage}
+		/>
+	);
 }
 
-function SessionCoverageRing({ chatId, refreshKey }: { chatId: string; refreshKey: number }) {
-	const [graph, setGraph] = useState<GraphRead | null>(null);
-	const [coverage, setCoverage] = useState<SessionCoverage | null>(null);
+function SessionCoverageRing({
+	chatId,
+	refreshKey,
+	initialGraphRead,
+	initialCoverage,
+}: {
+	chatId: string;
+	refreshKey: number;
+	initialGraphRead?: GraphRead;
+	initialCoverage?: SessionCoverage | null;
+}) {
+	const [graph, setGraph] = useState<GraphRead | null>(() => initialGraphRead ?? null);
+	const [coverage, setCoverage] = useState<SessionCoverage | null>(() => initialCoverage ?? null);
 	const [open, setOpen] = useState(false);
 	const [nonce, setNonce] = useState(0);
 	const rootRef = useRef<HTMLDivElement>(null);
@@ -356,7 +384,12 @@ function SessionCoverageRing({ chatId, refreshKey }: { chatId: string; refreshKe
 		if (section === "graph") setNonce((n) => n + 1);
 	});
 
+	const skipInitialGraphRef = useRef(initialGraphRead !== undefined);
 	useEffect(() => {
+		if (skipInitialGraphRef.current) {
+			skipInitialGraphRef.current = false;
+			return;
+		}
 		let alive = true;
 		void fetchGraphRead().then((g) => alive && setGraph(g));
 		return () => {
@@ -364,7 +397,12 @@ function SessionCoverageRing({ chatId, refreshKey }: { chatId: string; refreshKe
 		};
 	}, [nonce]);
 
+	const skipInitialCoverageRef = useRef(initialCoverage !== undefined);
 	useEffect(() => {
+		if (skipInitialCoverageRef.current) {
+			skipInitialCoverageRef.current = false;
+			return;
+		}
 		void load();
 	}, [load, refreshKey, nonce, feed]);
 

@@ -8,7 +8,9 @@ export const MODEL_CATALOG_LOAD_ERROR = "Model catalog could not be loaded. Chec
 
 // Shared stale-while-revalidate catalog. Metadata refreshes retain the last
 // good snapshot; connection changes clear selectable models immediately.
+const CATALOG_FRESH_MS = 30_000;
 let catalogCache: ModelCatalogHttpResponse | undefined;
+let catalogFetchedAt = 0;
 let catalogError = false;
 let catalogInflight: Promise<void> | undefined;
 let catalogGeneration = 0;
@@ -36,7 +38,7 @@ export function checkAntigravityStatus(force = true): Promise<AntigravityStatus>
 	}).finally(() => {
 		antigravityStatusInflight = undefined;
 		if (catalogReaders.size) fetchCatalog(true, false);
-		else { catalogGeneration++; catalogInflight = undefined; catalogCache = undefined; }
+		else { catalogGeneration++; catalogInflight = undefined; catalogCache = undefined; catalogFetchedAt = 0; }
 	});
 }
 
@@ -45,6 +47,7 @@ function acceptCatalog(catalog: ModelCatalogHttpResponse, discoverAntigravity = 
 	// is no longer pending in this window. Do not repeat the probe from its GET.
 	catalogCache = !discoverAntigravity && catalog.antigravityDiscoveryNeeded
 		? { ...catalog, antigravityDiscoveryNeeded: undefined } : catalog;
+	catalogFetchedAt = Date.now();
 	catalogError = false;
 	publishCatalog();
 	if (discoverAntigravity && catalog.antigravityDiscoveryNeeded) void checkAntigravityStatus(false).catch(() => {});
@@ -105,12 +108,15 @@ export function useModelCatalog(): { catalog: ModelCatalogHttpResponse | undefin
 		if (first) {
 			stopCatalogSignals = onSettingsSaved((section) => {
 				if (section === "keys" || section === "claudeCode" || section === "antigravity") {
-					catalogGeneration++; catalogInflight = undefined; catalogCache = undefined;
+					catalogGeneration++; catalogInflight = undefined; catalogCache = undefined; catalogFetchedAt = 0;
 					fetchCatalog();
 				} else if (section === "models") fetchCatalog(true);
 			});
-			fetchCatalog(true);
-		} else fetchCatalog();
+			const warm = catalogCache !== undefined && (Date.now() - catalogFetchedAt) < CATALOG_FRESH_MS;
+			if (!warm) fetchCatalog(true);
+		} else if (!catalogCache) {
+			fetchCatalog();
+		}
 		read();
 		return () => { catalogReaders.delete(read); if (!catalogReaders.size) { stopCatalogSignals?.(); stopCatalogSignals = undefined; } };
 	}, []);

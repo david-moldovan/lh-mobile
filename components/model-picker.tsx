@@ -17,7 +17,13 @@ export { useModelCatalog } from "@/components/model-catalog";
 import { defaultOrderLevel, populateLevel, THINKING_LABEL } from "@/components/thinking-default";
 
 /** A server-read display seed, not the record which authorizes sends/picks. */
-type ModelDisplaySeed = ChatSettings & { levels?: readonly ThinkingLevel[] };
+type ModelDisplaySeed = ChatSettings & {
+	levels?: readonly ThinkingLevel[];
+	/** Optional server-seeded record settings to avoid redundant mount fetches. */
+	chatSettings?: ChatSettings;
+	hasChatSettingsSeed?: boolean;
+	modelsSettings?: ModelsSettings | null;
+};
 export const ComposerModelSeed = createContext<ModelDisplaySeed | undefined>(undefined);
 
 export function ComposerModelDisplay({ seed, children }: { seed: ModelDisplaySeed; children: ReactNode }) {
@@ -71,10 +77,16 @@ export function ModelControl({ chatId, onModelChange, seed, onFit }: {
 	onFit?: (modelCells: number, thinkingCells: number) => void;
 }) {
 	const { catalog, refresh } = useModelCatalog();
-	const [models, setModels] = useState<ModelsSettings | null>();
+	const hasSeededModels = seed !== undefined && seed.modelsSettings !== undefined;
+	const hasSeededSession = !chatId || (seed !== undefined && seed.hasChatSettingsSeed === true);
+	const [models, setModels] = useState<ModelsSettings | null | undefined>(() =>
+		hasSeededModels ? seed.modelsSettings : undefined,
+	);
 	// A successful read with no settings is a legacy session; undefined
 	// means no session record is known yet, not permission to inherit Strong.
-	const [session, setSession] = useState<{ settings?: ChatSettings }>();
+	const [session, setSession] = useState<{ settings?: ChatSettings } | undefined>(() =>
+		chatId && seed?.hasChatSettingsSeed ? { settings: seed.chatSettings } : undefined,
+	);
 	const [open, setOpen] = useState<"model" | "thinking" | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -89,7 +101,7 @@ export function ModelControl({ chatId, onModelChange, seed, onFit }: {
 	// reads the models section alone.
 	const readRecord = useCallback(() => {
 		if (chatId) {
-			fetch(`/api/chats/${chatId}`)
+			fetch(`/api/chats/${chatId}?view=settings`)
 				.then((r) => { if (!r.ok) throw new Error(`session read failed: ${r.status}`); return r.json() as Promise<{ settings?: ChatSettings }>; })
 				.then((body) => setSession({ settings: body.settings }))
 				.catch(() => {
@@ -102,7 +114,12 @@ export function ModelControl({ chatId, onModelChange, seed, onFit }: {
 			.catch(() => { /* Keep the last confirmed settings, if any. */ });
 	}, [chatId]);
 
+	const skipInitialReadRef = useRef(hasSeededModels && hasSeededSession);
 	useEffect(() => {
+		if (skipInitialReadRef.current) {
+			skipInitialReadRef.current = false;
+			return;
+		}
 		readRecord();
 	}, [readRecord]);
 

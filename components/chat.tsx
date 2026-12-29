@@ -257,9 +257,24 @@ export function PendingTurnIndicator({ evaluating }: { evaluating: boolean }) {
 
 /** The Server Component handoff. Decode once per seed, before mounting the session. */
 export function ChatFromSeed({ seedJson, ...props }: Omit<ComponentProps<typeof Chat>, "initialMessages" | "initialJobs"> & { seedJson: string }) {
-	const { messages, jobs, modelDisplay } = useMemo(() => parseSessionSeed(seedJson), [seedJson]);
-	return <ComposerModelDisplay seed={modelDisplay}>
-		<Chat {...props} initialMessages={messages} initialJobs={jobs} />
+	const { messages, jobs, modelDisplay, turns, pricing, chatSettings, modelsSettings, graphRead, coverage, sideThreads } = useMemo(() => parseSessionSeed(seedJson), [seedJson]);
+	const composerSeed = useMemo(() => ({
+		...modelDisplay,
+		chatSettings,
+		hasChatSettingsSeed: true,
+		modelsSettings,
+	}), [modelDisplay, chatSettings, modelsSettings]);
+	return <ComposerModelDisplay seed={composerSeed}>
+		<Chat
+			{...props}
+			initialMessages={messages}
+			initialJobs={jobs}
+			initialTurns={turns}
+			initialPricing={pricing}
+			initialGraphRead={graphRead}
+			initialCoverage={coverage}
+			initialSideThreads={sideThreads}
+		/>
 	</ComposerModelDisplay>;
 }
 
@@ -277,6 +292,11 @@ export function Chat({
 	title,
 	initialMessages,
 	initialJobs,
+	initialTurns,
+	initialPricing,
+	initialGraphRead,
+	initialCoverage,
+	initialSideThreads,
 	initialError,
 	initialPrompt,
 	initiallyInFlight,
@@ -289,6 +309,11 @@ export function Chat({
 	initialMessages: LhMessage[];
 	/** Dispatch status from disk for the first paint, before the live feed. */
 	initialJobs?: DispatchJobStatus[];
+	initialTurns?: TurnUsage[];
+	initialPricing?: SessionPricing;
+	initialGraphRead?: import("./extraction-coverage").GraphRead;
+	initialCoverage?: import("./extraction-coverage").SessionCoverage | null;
+	initialSideThreads?: { threads: import("@/src/core").SideChatThread[]; answering: Record<string, string> };
 	/** Memory-only settlement notice supplied on reopening. */
 	initialError?: string;
 	/** The session kind (practice sessions, owner 2026-10-04): practice
@@ -1123,7 +1148,7 @@ export function Chat({
 		if (pendingPlugin) return pendingPlugin.showThinking ? pluginQuestionDraft(pendingPlugin).thinking : "";
 		if (activeProblem?.pluginProblem) return pluginProblemDraft(activeProblem.pluginProblem).thinking;
 		return workingRef.current;
-	}, { canonicalMessages, historyReady: !busy && (status === "ready" || status === "error") });
+	}, { canonicalMessages, historyReady: !busy && (status === "ready" || status === "error") }, initialSideThreads);
 	const sideNavigation = useRef(0);
 	const { restorePanel: restoreSidePanel, leave: leaveSideView } = sideThread;
 	const { cancelFloatingRestore, openSideThreadView, floatSideThreadView, closeSideThreadView, popoverProps } = useNativeFloatingSideThread(surfaceTarget, sideThread);
@@ -1454,8 +1479,8 @@ export function Chat({
 	// refreshed when the local stream settles (each turn appends to the log
 	// server-side), and kept fresh by syncFromServer whenever it already
 	// fetches the record. No turns yet → the bar renders "—" everywhere.
-	const [turns, setTurns] = useState<TurnUsage[]>([]);
-	const [pricing, setPricing] = useState<SessionPricing | undefined>();
+	const [turns, setTurns] = useState<TurnUsage[]>(() => initialTurns ?? []);
+	const [pricing, setPricing] = useState<SessionPricing | undefined>(() => initialPricing);
 	// The per-chat model control state (model-picker writes via PUT; the
 	// record is the source of truth, lifted here so the stats bar re-renders).
 	// The dock's reserved tail height (DockOverlay reports it; the spacer at
@@ -1545,7 +1570,12 @@ export function Chat({
 			if (statsRequest.current === request) statsRequest.current = null;
 		}
 	}, [readStats]);
+	const skipInitialStatsRef = useRef(initialTurns !== undefined);
 	useEffect(() => {
+		if (skipInitialStatsRef.current) {
+			skipInitialStatsRef.current = false;
+			return () => statsRequest.current?.abort();
+		}
 		void syncTurns();
 		return () => statsRequest.current?.abort();
 	}, [syncTurns]);
@@ -2134,22 +2164,23 @@ export function Chat({
 		</div>
 	) });
 
+	const prepareTextRef = useRef(prepareText);
+	prepareTextRef.current = prepareText;
+	const chatActionsValue = useMemo(() => ({
+		chatId,
+		syncFromServer,
+		sendText: (t: string) => { void prepareTextRef.current(t); },
+		openSetup: () => setSetupOpen(true),
+	}), [chatId, syncFromServer]);
+	const sessionMermaidValue = useMemo(() => ({
+		openMermaid: setMermaidFocus,
+		openFigure: (svg: string, inverted: boolean) => setFigureFocus({ svg, inverted }),
+		openImage: (image: SessionImage) => setFigureFocus({ image }),
+	}), []);
+
 	return (
-		<ChatActionsContext.Provider
-			value={{
-				chatId,
-				syncFromServer,
-				sendText: (t: string) => { void prepareText(t); },
-				openSetup: () => setSetupOpen(true),
-			}}
-		>
-		<SessionMermaidContext.Provider
-			value={{
-				openMermaid: setMermaidFocus,
-				openFigure: (svg, inverted) => setFigureFocus({ svg, inverted }),
-				openImage: image => setFigureFocus({ image }),
-			}}
-		>
+		<ChatActionsContext.Provider value={chatActionsValue}>
+		<SessionMermaidContext.Provider value={sessionMermaidValue}>
 		<JobsContext.Provider value={jobs}>
 		<SavedDispatchReturnsContext.Provider value={dispatchReturns}>
 		<CitationActionsContext.Provider value={citationActions}>
@@ -2273,7 +2304,14 @@ export function Chat({
 					{/* Practice (owner, 2026-10-04): the coverage ring hides —
 				    practice never extracts, so an ever-filling ring with no
 				    run behind it would lie. */}
-					{kind !== "practice" && <CoverageRing chatId={chatId} refreshKey={coverageTick} />}
+					{kind !== "practice" && (
+						<CoverageRing
+							chatId={chatId}
+							refreshKey={coverageTick}
+							initialGraphRead={initialGraphRead}
+							initialCoverage={initialCoverage}
+						/>
+					)}
 					{/* Practice sessions: no phase arc — a quiet Practice tag
 					    instead of the phase chip. */}
 					{kind === "practice" ? (

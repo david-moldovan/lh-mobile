@@ -386,6 +386,7 @@ export function SessionRow({
 	chat,
 	active,
 	onOpen,
+	onPrefetch,
 	kbdSelected = false,
 	onContextMenu,
 	onPointerDown,
@@ -400,6 +401,7 @@ export function SessionRow({
 	compact?: boolean;
 	active: boolean;
 	onOpen: () => void;
+	onPrefetch?: () => void;
 	/** Folder depth in the sidebar tree (0 = unfiled). */
 	depth?: number;
 	/** Keyboard-cycle highlight (shortcut wave A: Alt+↑/↓ + Alt+Enter) —
@@ -417,6 +419,8 @@ export function SessionRow({
 		<button
 			type="button"
 			onClick={onOpen}
+			onPointerEnter={onPrefetch}
+			onFocus={onPrefetch}
 			onClickCapture={onClickCapture}
 			onContextMenu={onContextMenu}
 			onPointerDown={onPointerDown}
@@ -668,6 +672,11 @@ function SessionsSidebar() {
 	useServerEvent("turn-started", scheduleEventRefresh);
 	useServerEvent("turn-settled", scheduleEventRefresh);
 	useServerEvent("compaction-changed", scheduleEventRefresh);
+	useServerEvent("record-changed", (p) => {
+		if (chatsRef.current?.some((c) => c.id === p.chatId && (c.pendingQuestion || c.pendingProblem))) {
+			scheduleEventRefresh();
+		}
+	});
 	useServerResync(() => void refreshRef.current());
 	useEffect(
 		() => () => {
@@ -854,9 +863,9 @@ function SessionsSidebar() {
 	useEffect(() => {
 		if (!sidebarVisible) return;
 		void refresh();
-		// Opening + navigation refetch; while open, the events channel owns
-		// freshness (S6) — no interval, nothing standing.
-	}, [sidebarVisible, pathname, refresh]);
+		// Opening refetches; while open across navigations, the events channel
+		// owns freshness (S6) — no pathname churn, no interval.
+	}, [sidebarVisible, refresh]);
 
 	/* ── Folders (approved plan): drag to move, right-click a folder for
 	   Rename / New subfolder / Delete. ── */
@@ -929,6 +938,13 @@ function SessionsSidebar() {
 		setDeletingFolder({ id, name: folder.name, copy, scope });
 	};
 
+	const prefetchedRef = useRef(new Set<string>());
+	const prefetchChat = useCallback((id: string) => {
+		if (prefetchedRef.current.has(id)) return;
+		prefetchedRef.current.add(id);
+		router.prefetch(`/chat/${id}`);
+	}, [router]);
+
 	const renderTree = (nodes: SessionTreeNode<ChatListItem>[], depth: number): React.ReactNode => nodes.map((node, index) => {
 		if (node.type === "session") {
 			const c = node.session;
@@ -951,6 +967,7 @@ function SessionsSidebar() {
 							compact={compactSessionList}
 							active={pathname === `/chat/${c.id}`}
 							kbdSelected={kbdId === c.id}
+							onPrefetch={() => prefetchChat(c.id)}
 							onOpen={() => {
 								setKbdIndex(null);
 								if (isMobileDrawer) close();

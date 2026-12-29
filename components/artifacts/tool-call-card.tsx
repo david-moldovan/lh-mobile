@@ -104,10 +104,11 @@ function ToolCallTrace({ part: p, tool, arg }: { part: ToolCallPart; tool: strin
 	const hasReadImage = Array.isArray(readContent) && readContent.some(block => block?.type === "image");
 	const images = useMemo(() => open ? toolResultImages(readContent) : [], [open, readContent]);
 	const filename = arg !== "~" ? arg.split(/[\\/]/).pop() || "Image" : "Image";
-	const out = outputText(p.output) ?? (images.length > 0
+	const inputJson = useMemo(() => (p.input != null ? JSON.stringify(p.input, null, 2) : null), [p.input]);
+	const out = useMemo(() => outputText(p.output) ?? (images.length > 0
 		? readContent?.flatMap(block => block?.type === "text" && typeof block.text === "string" ? [block.text] : []).join("\n") || null
-		: null);
-	const hasPayload = p.input != null || out != null || typeof p.errorText === "string";
+		: null), [p.output, images.length, readContent]);
+	const hasPayload = inputJson !== null || out != null || typeof p.errorText === "string";
 	const shortcuts = [hasPayload ? "ArrowRight" : "", images.length > 0 ? "ArrowDown ArrowUp" : ""].filter(Boolean).join(" ");
 	return (
 		<details
@@ -126,7 +127,7 @@ function ToolCallTrace({ part: p, tool, arg }: { part: ToolCallPart; tool: strin
 			</TranscriptSummary>
 			<div className="mt-2 space-y-2 text-xs">
 				{hasPayload && <div className="grid w-fit max-w-full gap-2">
-					{p.input != null && <ToolPayload kind="Input">{JSON.stringify(p.input, null, 2)}</ToolPayload>}
+					{inputJson !== null && <ToolPayload kind="Input">{inputJson}</ToolPayload>}
 					{typeof p.errorText === "string" ? (
 						<div className="min-w-0">
 							<div className="mb-1 font-medium uppercase tracking-wide text-error">Error</div>

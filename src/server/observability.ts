@@ -93,42 +93,71 @@ export function activityFeed(): {
 	extractions: ActivityExtraction[];
 	graphRevision: number;
 } {
-	const chats = chatStore.listChats();
-	const limits = catalogContextLimits();
-	const jobs: ActivityJob[] = [];
 	if (process.env.NODE_ENV !== "test") recoverStaleJobs();
-	for (const chat of chats) {
-		for (const job of stores.jobStore.listJobs(chat.id)) {
-			if (job.status === "running") {
-				jobs.push({
-					...job,
-					costUsd: jobCost(job),
-					title: chat.title ?? chat.id,
-					contextLimit: job.usage ? (limits.get(job.usage.model) ?? null) : null,
-				});
+	const runningJobs = stores.jobStore.listRunningJobs ? stores.jobStore.listRunningJobs() : null;
+	const runningExtractions = extractionStatuses();
+	const pluginActivities = pluginWorkerActivities();
+	const limits = (runningJobs?.length || runningJobs === null || pluginActivities.length)
+		? catalogContextLimits()
+		: new Map<string, number>();
+	const jobs: ActivityJob[] = [];
+	const titleCache = new Map<string, string | null>();
+	const resolveChatTitle = (id: string): string | null => {
+		if (titleCache.has(id)) return titleCache.get(id)!;
+		const title = chatStore.getChatTitle ? chatStore.getChatTitle(id) : (chatStore.getChat(id)?.title ?? null);
+		titleCache.set(id, title);
+		return title;
+	};
+	if (runningJobs !== null) {
+		for (const job of runningJobs) {
+			const title = resolveChatTitle(job.chatId);
+			if (title === null) continue; // ignore orphaned jobs whose chat no longer exists
+			jobs.push({
+				...job,
+				costUsd: jobCost(job),
+				title: title ?? job.chatId,
+				contextLimit: job.usage ? (limits.get(job.usage.model) ?? null) : null,
+			});
+		}
+	} else {
+		const chats = chatStore.listChats();
+		for (const chat of chats) {
+			titleCache.set(chat.id, chat.title ?? chat.id);
+			for (const job of stores.jobStore.listJobs(chat.id)) {
+				if (job.status === "running") {
+					jobs.push({
+						...job,
+						costUsd: jobCost(job),
+						title: chat.title ?? chat.id,
+						contextLimit: job.usage ? (limits.get(job.usage.model) ?? null) : null,
+					});
+				}
 			}
 		}
 	}
-	const extractions: ActivityExtraction[] = extractionStatuses().map((run) => ({
-		id: run.part ? `${run.chatId}#${run.part.i}` : run.chatId,
-		chatId: run.chatId,
-		...(run.kind === "chat" && chats.some(chat => chat.id === run.chatId) ? { sessionId: run.chatId } : {}),
-		part: run.part,
-		// The run's own label never reaches this feed (unlike the graph
-		// status route) — the chat store's title, or the bare id for notes
-		// sources, plus the chunk suffix when the source fanned out.
-		title:
-			(run.label ?? chatStore.getChat(run.chatId)?.title ?? run.chatId) +
-			(run.part ? ` · ${run.part.i}/${run.part.n}` : ""),
-		phase: run.phase,
-		startedAt: run.startedAt,
-	}));
+	const extractions: ActivityExtraction[] = runningExtractions.map((run) => {
+		const chatTitle = run.kind === "chat" ? resolveChatTitle(run.chatId) : null;
+		return {
+			id: run.part ? `${run.chatId}#${run.part.i}` : run.chatId,
+			chatId: run.chatId,
+			...(run.kind === "chat" && chatTitle !== null ? { sessionId: run.chatId } : {}),
+			part: run.part,
+			// The run's own label never reaches this feed (unlike the graph
+			// status route) — the chat store's title, or the bare id for notes
+			// sources, plus the chunk suffix when the source fanned out.
+			title:
+				(run.label ?? chatTitle ?? resolveChatTitle(run.chatId) ?? run.chatId) +
+				(run.part ? ` · ${run.part.i}/${run.part.n}` : ""),
+			phase: run.phase,
+			startedAt: run.startedAt,
+		};
+	});
 	// A native createBackgroundTool job already owns its worker row and durable END.
 	// Acceptance and job linkage are synchronous, so the queued→running bridge
 	// cannot briefly expose both representations.
 	const linked = new Set(jobs.flatMap(job => job.kind === "plugin" && job.plugin?.taskId
 		? [`${job.plugin.pluginId}:${job.plugin.taskId}`] : []));
-	const pluginWorkers: ActivityPluginWorker[] = pluginWorkerActivities()
+	const pluginWorkers: ActivityPluginWorker[] = pluginActivities
 		.filter(task => !linked.has(task.id))
 		.map(task => ({ ...task, costUsd: jobCost(task),
 			contextLimit: task.usage ? (limits.get(task.usage.model) ?? null) : null }))

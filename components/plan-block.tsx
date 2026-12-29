@@ -119,6 +119,13 @@ function browserLines(box: HTMLDivElement, title: string, maxWidth: number): str
 	const text = box.firstChild;
 	if (!text) return [""];
 	const range = document.createRange();
+	// Fast path: if the whole string fits on a single line, skip per-grapheme reflows.
+	range.selectNodeContents(text);
+	const wholeRects = [...range.getClientRects()].filter((r) => r.width > 0);
+	if (wholeRects.length <= 1) {
+		const trimmed = title.trim();
+		return [trimmed];
+	}
 	const lines: string[] = [];
 	let line = "";
 	let top: number | null = null;
@@ -175,6 +182,25 @@ function probeMeasure(el: SVGTextElement, box: HTMLDivElement): LabelMeasure {
 const NO_NODES: readonly LayoutNode[] = [];
 const NO_EDGES: ReadonlyArray<{ from: string; to: string }> = [];
 
+/** Bounded layout cache shared across PlanBlock and PlanMarginalia for the same geometry+font. */
+const PLAN_LAYOUT_CACHE_MAX = 48;
+const planLayoutCache = new Map<string, PlanLayout>();
+function cachedPlanLayout(cacheKey: string, compute: () => PlanLayout): PlanLayout {
+	const hit = planLayoutCache.get(cacheKey);
+	if (hit) {
+		planLayoutCache.delete(cacheKey);
+		planLayoutCache.set(cacheKey, hit);
+		return hit;
+	}
+	const value = compute();
+	planLayoutCache.set(cacheKey, value);
+	if (planLayoutCache.size > PLAN_LAYOUT_CACHE_MAX) {
+		const oldest = planLayoutCache.keys().next().value;
+		if (oldest !== undefined) planLayoutCache.delete(oldest);
+	}
+	return value;
+}
+
 /**
  * One plan's layout, measured in the real font (null plan = empty layout).
  * Pass the result to the PlanDiagram that draws this plan.
@@ -217,19 +243,34 @@ export function usePlanLayout(plan: { nodes: readonly LayoutNode[]; edges: Reado
 		const el = measurer.current;
 		const box = breaker.current;
 		if (nodes.length === 0 || !watch || !el || !box || typeof el.getComputedTextLength !== "function") return;
-		const measure = () => {
-			if (watch.getComputedTextLength() === 0) return; // not rendered yet
-			setMeasured({ nodes, edges, layout: blockLayout(nodes, edges, probeMeasure(el, box)) });
+		const measure = (bypassCache = false) => {
+			const sentinelLen = watch.getComputedTextLength();
+			if (sentinelLen === 0) return; // not rendered yet
+			const cs = getComputedStyle(el);
+			const cacheKey = `${geometryKey}\0${fontFamily}\0${cs.fontFamily}\0${cs.fontSize}\0${Math.round(sentinelLen * 10)}`;
+			const layout = bypassCache
+				? (() => {
+					const fresh = blockLayout(nodes, edges, probeMeasure(el, box));
+					planLayoutCache.set(cacheKey, fresh);
+					return fresh;
+				})()
+				: cachedPlanLayout(cacheKey, () => blockLayout(nodes, edges, probeMeasure(el, box)));
+			setMeasured((prev) => (prev && prev.nodes === nodes && prev.edges === edges && prev.layout === layout ? prev : { nodes, edges, layout }));
 		};
 		measure();
-		const remeasure = () => flushSync(measure);
-		const frame = requestAnimationFrame(remeasure);
+		const remeasure = () => flushSync(() => measure(true));
+		const fonts = document.fonts;
+		const fontsAlreadyLoaded = fonts?.status === "loaded";
+		// Only schedule a post-frame remeasure if fonts are still loading; when
+		// already loaded, ResizeObserver + fontFamily dep cover any live change.
+		const frame = fontsAlreadyLoaded ? null : requestAnimationFrame(remeasure);
 		// A loaded subset may affect only glyphs absent from SENTINEL_TEXT.
 		// Do not gate these notifications on the sentinel's dimensions.
-		const fonts = document.fonts;
 		fonts?.addEventListener("loadingdone", remeasure);
 		let active = true;
-		void fonts?.ready.then(() => { if (active) remeasure(); });
+		if (!fontsAlreadyLoaded) {
+			void fonts?.ready.then(() => { if (active) remeasure(); });
+		}
 		let observer: ResizeObserver | undefined;
 		if (typeof ResizeObserver !== "undefined") {
 			let seen = watch.getBBox();
@@ -243,11 +284,11 @@ export function usePlanLayout(plan: { nodes: readonly LayoutNode[]; edges: Reado
 		}
 		return () => {
 			active = false;
-			cancelAnimationFrame(frame);
+			if (frame !== null) cancelAnimationFrame(frame);
 			fonts?.removeEventListener("loadingdone", remeasure);
 			observer?.disconnect();
 		};
-	}, [nodes, edges, fontFamily]);
+	}, [nodes, edges, fontFamily, geometryKey]);
 	const layout = measured && measured.nodes === nodes && measured.edges === edges ? measured.layout : chart;
 	const probe: PlanProbe = { sentinel, measurer, breaker };
 	return { layout, probe };

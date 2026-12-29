@@ -97,7 +97,9 @@ export function useChartFont(targetRef?: RefObject<Element | null>): { fontFamil
 		const onFontsLoaded = () => {
 			if (!cancelled) refresh(true);
 		};
-		void document.fonts?.ready.then(onFontsLoaded);
+		if (document.fonts && document.fonts.status !== "loaded") {
+			void document.fonts.ready.then(onFontsLoaded);
+		}
 		document.fonts?.addEventListener?.("loadingdone", onFontsLoaded);
 		const observer = typeof MutationObserver !== "undefined" ? new MutationObserver(() => refresh(false)) : null;
 		observer?.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });

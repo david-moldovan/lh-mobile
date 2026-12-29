@@ -72,11 +72,17 @@ function AnsweredQuestion({ answer: savedAnswer, input, toolCallId }: AnsweredCa
 	useEffect(() => {
 		const card = cardRef.current;
 		if (!adaptable || near || !card) return;
-		const io = new IntersectionObserver((entries) => {
-			if (entries.some((e) => e.isIntersecting)) setNear(true);
-		}, { root: scrollParent(card), rootMargin: "100% 0px" });
-		io.observe(card);
-		return () => io.disconnect();
+		let io: IntersectionObserver | null = null;
+		const frame = requestAnimationFrame(() => {
+			io = new IntersectionObserver((entries) => {
+				if (entries.some((e) => e.isIntersecting)) setNear(true);
+			}, { root: scrollParent(card), rootMargin: "100% 0px" });
+			io.observe(card);
+		});
+		return () => {
+			cancelAnimationFrame(frame);
+			io?.disconnect();
+		};
 	}, [adaptable, near]);
 	useEffect(() => {
 		const card = cardRef.current;
