@@ -33,4 +33,7 @@ xai-credentials.json*
 # Graphify output (generated locally, never committed)
 graphify-out/
 
+# Local UI prototype sandbox
+docs/ui-prototype.html
+
 AGENTS.md
