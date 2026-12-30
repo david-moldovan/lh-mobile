@@ -58,8 +58,8 @@ export function WindowControls({ className }: { className?: string }) {
 				onClick={() => controls?.minimize()}
 				className={cn(BUTTON_BASE, "hover:bg-accent hover:text-foreground")}
 			>
-				<svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-					<path d="M2 6h8" strokeLinecap="round" />
+				<svg viewBox="0 0 16 16" className="size-3" fill="none" aria-hidden="true">
+					<path d="M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
 				</svg>
 			</button>
 			<button
@@ -70,13 +70,13 @@ export function WindowControls({ className }: { className?: string }) {
 				className={cn(BUTTON_BASE, "hover:bg-accent hover:text-foreground")}
 			>
 				{maximized ? (
-					<svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true">
-						<path d="M4 4V2.5h5.5V8H8" strokeLinejoin="round" />
-						<rect x="2.5" y="4" width="5.5" height="5.5" rx="0.6" strokeLinejoin="round" />
+					<svg viewBox="0 0 16 16" className="size-3" fill="none" aria-hidden="true">
+						<rect x="3" y="6" width="7" height="7" rx="1" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+						<path d="M6 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 					</svg>
 				) : (
-					<svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true">
-						<rect x="2.5" y="2.5" width="7" height="7" rx="0.6" strokeLinejoin="round" />
+					<svg viewBox="0 0 16 16" className="size-3" fill="none" aria-hidden="true">
+						<rect x="3" y="3" width="10" height="10" rx="1.5" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
 					</svg>
 				)}
 			</button>
@@ -87,8 +87,8 @@ export function WindowControls({ className }: { className?: string }) {
 				onClick={() => controls?.close()}
 				className={cn(BUTTON_BASE, "hover:bg-destructive hover:text-white")}
 			>
-				<svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-					<path d="M2.5 2.5l7 7M9.5 2.5l-7 7" strokeLinecap="round" />
+				<svg viewBox="0 0 16 16" className="size-3" fill="none" aria-hidden="true">
+					<path d="M3 3L13 13M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
 				</svg>
 			</button>
 		</div>
