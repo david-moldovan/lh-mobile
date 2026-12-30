@@ -15,7 +15,7 @@ import { PATHS } from "../../config.ts";
 import { emit } from "../core/events.ts";
 import type { JobStore } from "../core/ports.ts";
 import type { CreateJobInit, JobPatch } from "../core/ports.ts";
-import type { JobRecord } from "../core/contracts.ts";
+import type { DispatchJobStatus, JobRecord } from "../core/contracts.ts";
 import { removeLeftoverTemps, writeFileAtomicSync } from "./atomic-write.ts";
 
 /** Background jobs (data/jobs). Not in config.ts PATHS (orchestrator-owned). */
@@ -26,19 +26,154 @@ function jobFile(id: string): string {
 	return path.join(/* turbopackIgnore: true */ JOBS_DIR, `${id}.json`);
 }
 
+interface CachedJobEntry {
+	sig: string;
+	chatId: string;
+	status: JobRecord["status"];
+	deliveryStatus: string | undefined;
+	updatedAt: string;
+	dispatchStatus: DispatchJobStatus;
+}
+
+interface JobIndexCache {
+	dir: string;
+	entries: Map<string, CachedJobEntry>;
+	byChat: Map<string, Set<string>>;
+	activeIds: Set<string>;
+}
+
+interface JobStoreGlobal {
+	__lhJobIndexCache?: JobIndexCache;
+}
+
+function indexCache(): JobIndexCache {
+	const g = globalThis as typeof globalThis & JobStoreGlobal;
+	if (!g.__lhJobIndexCache || g.__lhJobIndexCache.dir !== JOBS_DIR) {
+		g.__lhJobIndexCache = {
+			dir: JOBS_DIR,
+			entries: new Map(),
+			byChat: new Map(),
+			activeIds: new Set(),
+		};
+	}
+	return g.__lhJobIndexCache;
+}
+
+function statSig(stat: fs.Stats): string {
+	return `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}:${stat.ino}`;
+}
+
+function toDispatchStatus(job: JobRecord): DispatchJobStatus {
+	return {
+		id: job.id,
+		kind: job.kind,
+		toolCallId: job.toolCallId,
+		status: job.status,
+		activity: job.activity,
+		createdAt: job.createdAt,
+		error: job.error,
+		plugin: job.plugin ? { label: job.plugin.label, toolName: job.plugin.toolName } : undefined,
+	};
+}
+
+function removeFromIndex(cache: JobIndexCache, id: string): void {
+	const prev = cache.entries.get(id);
+	if (!prev) return;
+	cache.entries.delete(id);
+	const chatSet = cache.byChat.get(prev.chatId);
+	if (chatSet) {
+		chatSet.delete(id);
+		if (chatSet.size === 0) cache.byChat.delete(prev.chatId);
+	}
+	cache.activeIds.delete(id);
+}
+
+function upsertIndex(cache: JobIndexCache, job: JobRecord, sig: string): void {
+	const prev = cache.entries.get(job.id);
+	if (prev && prev.chatId !== job.chatId) {
+		removeFromIndex(cache, job.id);
+	}
+	const entry: CachedJobEntry = {
+		sig,
+		chatId: job.chatId,
+		status: job.status,
+		deliveryStatus: job.delivery?.status,
+		updatedAt: job.updatedAt,
+		dispatchStatus: toDispatchStatus(job),
+	};
+	cache.entries.set(job.id, entry);
+	let chatSet = cache.byChat.get(job.chatId);
+	if (!chatSet) {
+		chatSet = new Set();
+		cache.byChat.set(job.chatId, chatSet);
+	}
+	chatSet.add(job.id);
+	if (job.status === "running" || job.delivery?.status === "pending") {
+		cache.activeIds.add(job.id);
+	} else {
+		cache.activeIds.delete(job.id);
+	}
+}
+
+function syncIndex(): JobIndexCache {
+	const cache = indexCache();
+	let files: string[];
+	try {
+		files = fs.readdirSync(/* turbopackIgnore: true */ JOBS_DIR);
+	} catch {
+		fs.mkdirSync(JOBS_DIR, { recursive: true });
+		cache.entries.clear();
+		cache.byChat.clear();
+		cache.activeIds.clear();
+		return cache;
+	}
+	const seen = new Set<string>();
+	for (const f of files) {
+		if (!f.endsWith(".json")) continue;
+		const id = f.slice(0, -5);
+		if (!/^[A-Za-z0-9_-]+$/.test(id)) continue;
+		seen.add(id);
+		let sig: string;
+		try {
+			sig = statSig(fs.statSync(/* turbopackIgnore: true */ jobFile(id)));
+		} catch {
+			removeFromIndex(cache, id);
+			continue;
+		}
+		const existing = cache.entries.get(id);
+		if (existing && existing.sig === sig) continue;
+		const job = getJob(id);
+		if (job) {
+			upsertIndex(cache, job, sig);
+		} else {
+			removeFromIndex(cache, id);
+		}
+	}
+	for (const id of [...cache.entries.keys()]) {
+		if (!seen.has(id)) removeFromIndex(cache, id);
+	}
+	return cache;
+}
+
 /** Use the shared retry/cleanup law, but never truncate a plugin-linked job.
  * Metadata also makes a builtin job strict: accepted plugin linkage must stay
  * readable even when its worker is native. A malformed/missing plugin identity
  * cannot grant plugin-kind jobs permission to fall back in place. */
 function writeJob(record: JobRecord): void {
 	const strict = record.kind === "plugin" || record.plugin !== undefined;
-	writeFileAtomicSync(jobFile(record.id), JSON.stringify(record, null, "\t"), {
+	const filePath = jobFile(record.id);
+	writeFileAtomicSync(filePath, JSON.stringify(record, null, "\t"), {
 		allowInPlaceFallback: !strict,
 		...(strict ? { mode: 0o600 } : {}),
 	});
 	if (strict && process.platform !== "win32") {
 		const directory = fs.openSync(JOBS_DIR, "r");
 		try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
+	}
+	try {
+		upsertIndex(indexCache(), record, statSig(fs.statSync(/* turbopackIgnore: true */ filePath)));
+	} catch {
+		removeFromIndex(indexCache(), record.id);
 	}
 }
 
@@ -92,13 +227,67 @@ function updateJob(id: string, patch: JobPatch): JobRecord | null {
 /** All jobs for a chat, newest activity first. */
 function listJobs(chatId: string): JobRecord[] {
 	try {
-		fs.mkdirSync(JOBS_DIR, { recursive: true });
-		return fs
-			.readdirSync(/* turbopackIgnore: true */ JOBS_DIR)
-			.filter((f) => f.endsWith(".json"))
-			.map((f) => getJob(f.slice(0, -5)))
-			.filter((j): j is JobRecord => j !== null && j.chatId === chatId)
-			.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+		const cache = syncIndex();
+		const ids = cache.byChat.get(chatId);
+		if (!ids || ids.size === 0) return [];
+		const out: JobRecord[] = [];
+		for (const id of ids) {
+			const job = getJob(id);
+			if (job && job.chatId === chatId) out.push(job);
+		}
+		return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+	} catch {
+		return [];
+	}
+}
+
+/** Lightweight dispatch statuses for a chat, newest activity first (zero body reads on warm cache). */
+function listDispatchStatuses(chatId: string): DispatchJobStatus[] {
+	try {
+		const cache = syncIndex();
+		const ids = cache.byChat.get(chatId);
+		if (!ids || ids.size === 0) return [];
+		const matched: CachedJobEntry[] = [];
+		for (const id of ids) {
+			const entry = cache.entries.get(id);
+			if (entry && entry.chatId === chatId) matched.push(entry);
+		}
+		matched.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+		return matched.map((e) => e.dispatchStatus);
+	} catch {
+		return [];
+	}
+}
+
+/** Running or pending-delivery jobs across all chats (reads only active files). */
+function listActiveOrPendingJobs(): JobRecord[] {
+	try {
+		const cache = syncIndex();
+		if (cache.activeIds.size === 0) return [];
+		const out: JobRecord[] = [];
+		for (const id of cache.activeIds) {
+			const job = getJob(id);
+			if (job && (job.status === "running" || job.delivery?.status === "pending")) out.push(job);
+		}
+		return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+	} catch {
+		return [];
+	}
+}
+
+/** Running jobs across all chats (reads only running files). */
+function listRunningJobs(): JobRecord[] {
+	try {
+		const cache = syncIndex();
+		if (cache.activeIds.size === 0) return [];
+		const out: JobRecord[] = [];
+		for (const id of cache.activeIds) {
+			const entry = cache.entries.get(id);
+			if (!entry || entry.status !== "running") continue;
+			const job = getJob(id);
+			if (job && job.status === "running") out.push(job);
+		}
+		return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 	} catch {
 		return [];
 	}
@@ -106,7 +295,20 @@ function listJobs(chatId: string): JobRecord[] {
 
 /** The job fulfilling a given tool part, if any (spawn-hook dedup). */
 function findJobByToolCallId(chatId: string, toolCallId: string): JobRecord | null {
-	return listJobs(chatId).find((j) => j.toolCallId === toolCallId) ?? null;
+	try {
+		const cache = syncIndex();
+		const ids = cache.byChat.get(chatId);
+		if (!ids || ids.size === 0) return null;
+		for (const id of ids) {
+			const entry = cache.entries.get(id);
+			if (entry && entry.dispatchStatus.toolCallId === toolCallId) {
+				return getJob(id);
+			}
+		}
+		return null;
+	} catch {
+		return null;
+	}
 }
 
 /** Delete every job record file for a chat (session-deletion wave 6) —
@@ -115,12 +317,16 @@ function findJobByToolCallId(chatId: string, toolCallId: string): JobRecord | nu
  *  jobs are still running, so every record here is terminal. */
 function deleteJobsForChat(chatId: string): number {
 	let removed = 0;
-	for (const job of listJobs(chatId)) {
+	const cache = syncIndex();
+	const ids = [...(cache.byChat.get(chatId) ?? [])];
+	for (const id of ids) {
 		try {
-			fs.unlinkSync(jobFile(job.id));
-			removeLeftoverTemps(jobFile(job.id));
+			fs.unlinkSync(jobFile(id));
+			removeLeftoverTemps(jobFile(id));
+			removeFromIndex(cache, id);
 			removed++;
 		} catch {
+			removeFromIndex(cache, id);
 			/* already gone — the count is best-effort truth */
 		}
 	}
@@ -135,6 +341,9 @@ export const jobStore: JobStore = {
 	getJob,
 	updateJob,
 	listJobs,
+	listDispatchStatuses,
+	listActiveOrPendingJobs,
+	listRunningJobs,
 	findJobByToolCallId,
 	deleteJobsForChat,
 };

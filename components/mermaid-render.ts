@@ -130,8 +130,19 @@ export function resolvedChartFont(el?: Element | null): string | undefined {
 	return family;
 }
 
+const MERMAID_CACHE_MAX = 64;
+const mermaidRenderCache = new Map<string, DiagramRenderResult>();
+
 /** Synchronously render one Mermaid-syntax chart source to an SVG string. */
 export function renderMermaid(chart: string, fontFamily?: string, idPrefix?: string): DiagramRenderResult {
+	const safePrefix = sanitizeIdPrefix(idPrefix);
+	const cacheKey = `${fontFamily ?? "ssr"}\0${safePrefix ?? ""}\0${chart}`;
+	const cached = mermaidRenderCache.get(cacheKey);
+	if (cached) {
+		mermaidRenderCache.delete(cacheKey);
+		mermaidRenderCache.set(cacheKey, cached);
+		return cached;
+	}
 	let probe: HTMLDivElement | null = null;
 	try {
 		const canMeasure = Boolean(fontFamily) && typeof document !== "undefined" && Boolean(document.body);
@@ -157,12 +168,17 @@ export function renderMermaid(chart: string, fontFamily?: string, idPrefix?: str
 			}
 			return { html, ...estimateMathSize(html, size) };
 		};
-		const safePrefix = sanitizeIdPrefix(idPrefix);
 		const options = fontFamily
 			? { ...PELE_RENDER_OPTIONS, fontFamily, math, ...(safePrefix ? { idPrefix: safePrefix } : {}) }
 			: { ...PELE_RENDER_OPTIONS, measurer: SSR_MEASURER, math, ...(safePrefix ? { idPrefix: safePrefix } : {}) };
 		const { svg } = render(chart, options);
-		return { svg, error: null };
+		const result: DiagramRenderResult = { svg, error: null };
+		mermaidRenderCache.set(cacheKey, result);
+		if (mermaidRenderCache.size > MERMAID_CACHE_MAX) {
+			const oldest = mermaidRenderCache.keys().next().value;
+			if (oldest !== undefined) mermaidRenderCache.delete(oldest);
+		}
+		return result;
 	} catch (error) {
 		return { svg: null, error: error instanceof Error ? error.message : String(error) };
 	} finally {

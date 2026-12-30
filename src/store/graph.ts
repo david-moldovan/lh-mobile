@@ -84,10 +84,44 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 const isString = (v: unknown): v is string => typeof v === "string";
 
+interface CachedGraphFile<T> {
+	sig: string;
+	value: T;
+}
+
+const gGraphCache = globalThis as typeof globalThis & {
+	__lhGraphFileCache?: Map<string, CachedGraphFile<unknown>>;
+};
+
+function graphFileCache(): Map<string, CachedGraphFile<unknown>> {
+	return (gGraphCache.__lhGraphFileCache ??= new Map());
+}
+
+function graphStatSig(file: string): string | null {
+	try {
+		const stat = fs.statSync(file);
+		return `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}:${stat.ino}`;
+	} catch {
+		return null;
+	}
+}
+
 /** Strict shape guards — anything not matching a W4 ledger shape is skipped. */
 function readValid<T>(file: string, isValid: (v: unknown) => v is T): T[] {
 	assertGraphFormat(); // honest refusal on a newer-stamped data dir
-	return readRawLines(file).filter(isValid);
+	const sig = graphStatSig(file);
+	const cache = graphFileCache();
+	if (sig === null) {
+		cache.delete(file);
+		return [];
+	}
+	const hit = cache.get(file);
+	if (hit && hit.sig === sig) {
+		return [...(hit.value as T[])];
+	}
+	const parsed = readRawLines(file).filter(isValid);
+	cache.set(file, { sig, value: parsed });
+	return [...parsed];
 }
 
 /** Provenance points are (chatId, messageId) pairs — message-granular. */
@@ -239,6 +273,16 @@ export const graphStore: GraphStore = {
  *  handling (a browser commit must be able to detect "the graph changed
  *  underneath me"); reads just return the map. */
 function readPositionMap(): Record<string, Position> {
+	const sig = graphStatSig(POSITIONS_FILE);
+	const cache = graphFileCache();
+	if (sig === null) {
+		cache.delete(POSITIONS_FILE);
+		return {}; // no ledger yet — nothing has ever settled
+	}
+	const hit = cache.get(POSITIONS_FILE);
+	if (hit && hit.sig === sig) {
+		return { ...(hit.value as Record<string, Position>) };
+	}
 	let raw: string;
 	try {
 		raw = fs.readFileSync(POSITIONS_FILE, "utf-8");
@@ -252,7 +296,8 @@ function readPositionMap(): Record<string, Position> {
 		for (const [id, value] of Object.entries(parsed.positions)) {
 			if (isPosition(value)) out[id] = { x: value.x, y: value.y };
 		}
-		return out;
+		cache.set(POSITIONS_FILE, { sig, value: out });
+		return { ...out };
 	} catch {
 		return {};
 	}
@@ -261,6 +306,7 @@ function readPositionMap(): Record<string, Position> {
 function writePositionMap(positions: Record<string, Position>): void {
 	fs.mkdirSync(path.dirname(POSITIONS_FILE), { recursive: true });
 	writeFileAtomicSync(POSITIONS_FILE, JSON.stringify({ positions, updatedAt: new Date().toISOString() }, null, "\t"));
+	graphFileCache().delete(POSITIONS_FILE);
 }
 
 const isPosition = (v: unknown): v is Position =>
@@ -270,6 +316,16 @@ const isPosition = (v: unknown): v is Position =>
  *  the usage log lives inside the record (like a chat's JSON file). */
 function readSourceMap(): Record<string, NotesSource> {
 	assertGraphFormat(); // honest refusal on a newer-stamped data dir
+	const sig = graphStatSig(SOURCES_FILE);
+	const cache = graphFileCache();
+	if (sig === null) {
+		cache.delete(SOURCES_FILE);
+		return {};
+	}
+	const hit = cache.get(SOURCES_FILE);
+	if (hit && hit.sig === sig) {
+		return { ...(hit.value as Record<string, NotesSource>) };
+	}
 	let raw: string;
 	try {
 		raw = fs.readFileSync(SOURCES_FILE, "utf-8");
@@ -283,7 +339,8 @@ function readSourceMap(): Record<string, NotesSource> {
 		for (const [id, value] of Object.entries(parsed)) {
 			if (isNotesSource(value)) out[id] = value;
 		}
-		return out;
+		cache.set(SOURCES_FILE, { sig, value: out });
+		return { ...out };
 	} catch {
 		return {};
 	}
@@ -293,6 +350,7 @@ function writeSourceMap(map: Record<string, NotesSource>): void {
 	fs.mkdirSync(path.dirname(SOURCES_FILE), { recursive: true });
 	ensureGraphFormat(); // the lazy format stamp (graph-format.ts)
 	writeFileAtomicSync(SOURCES_FILE, JSON.stringify(map, null, "\t"), { allowInPlaceFallback: true });
+	graphFileCache().delete(SOURCES_FILE);
 }
 
 // ─── one-way purges at adapter load: dead ledgers are exactly the confusion

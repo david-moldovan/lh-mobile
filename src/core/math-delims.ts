@@ -37,6 +37,7 @@ function replaceEscapedDollars(content: string): string {
 /** Read old \(...\)/\[...\] syntax without touching literal content or
  * reparsing native math as Markdown. Dollar authoring remains native. */
 export function transformMathDelimiters(markdown: string): string {
+	if (!markdown.includes("\\(") && !markdown.includes("\\[") && !markdown.includes("\\$")) return markdown;
 	let offset = 0;
 	return readContentSpans(markdown).map(span => {
 		const start = offset; offset += span.raw.length;
@@ -66,6 +67,7 @@ const DEBRIS: Record<string, string> = {
  * already-correct commands are never decoded into whitespace. */
 export function restoreMathEscapes(text: string): string {
 	if (!/[\b\t\n\v\f\r]/.test(text)) return text;
+	if (!text.includes("$") && !text.includes("\\(") && !text.includes("\\[")) return text;
 	return mapMathContent(text, (body, display) => outsideTexComments(body, part => {
 		const restored = part.replace(/[\b\t\v\f\r]/g, (char, offset: number) => {
 			if (char === "\r" && part[offset + 1] === "\n") return char;

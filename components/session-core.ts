@@ -370,6 +370,7 @@ export class SessionModel {
 	readyRef = true;
 
 	private history?: { base: LhMessage[]; tail: LhMessage[]; messages: LhMessage[] };
+	private viewCache?: { base: LhMessage[]; messages: LhMessage[]; view: LhViewMessage[]; hasConfirmedConversation: boolean };
 	private replayDemos?: { owner: AbortController; ids: readonly string[] };
 
 	constructor(opts: SessionModelOptions) {
@@ -398,6 +399,7 @@ export class SessionModel {
 	/** Status/dock updates do not change native history. Immutable message
 	 * identities let all historical question readers share the same analysis. */
 	private nativeHistory(): LhMessage[] {
+		if (this.tail.length === 0) return this.base;
 		if (this.history?.base === this.base && this.history.tail === this.tail) return this.history.messages;
 		const messages = copyImmutableData([...this.base, ...this.tail]);
 		this.history = { base: this.base, tail: this.tail, messages };
@@ -419,8 +421,19 @@ export class SessionModel {
 			!this.incompleteUsageIds.has(latest.id) && (!live || latest.id === this.liveFailureId)
 				? { message: latest.errorMessage ?? "An error occurred." }
 				: null;
-		const view = projectView(messages, live);
-		bindStoredReadContents(view, this.base);
+		let view: LhViewMessage[];
+		let hasConfirmedConversation: boolean;
+		if (!live && this.viewCache && this.viewCache.messages === messages && this.viewCache.base === this.base) {
+			view = this.viewCache.view;
+			hasConfirmedConversation = this.viewCache.hasConfirmedConversation;
+		} else {
+			view = projectView(messages, live);
+			bindStoredReadContents(view, this.base);
+			hasConfirmedConversation = this.base.some(m => m.role === "user" || m.role === "assistant");
+			if (!live) {
+				this.viewCache = { base: this.base, messages, view, hasConfirmedConversation };
+			}
+		}
 		const activeMessage = live && this.streamingMessageId !== null
 			? this.tail.findLast(m => m.id === this.streamingMessageId) : undefined;
 		return {
@@ -429,7 +442,7 @@ export class SessionModel {
 			activeMarkdownPartId: activeMarkdownPartId(activeMessage, view),
 			nativeMessages: messages,
 			canonicalMessages: this.base,
-			hasConfirmedConversation: this.base.some(m => m.role === "user" || m.role === "assistant"),
+			hasConfirmedConversation,
 			contextTokens: measuredContextTokens(messages, this.incompleteUsageIds, selectedModel?.startsWith(`${ANTIGRAVITY_PROVIDER}:`)),
 			status: this.statusValue,
 			evaluating: this.statusValue === "submitted" && this.evaluationOwner !== null && this.evaluationOwner === this.consumeAbort,

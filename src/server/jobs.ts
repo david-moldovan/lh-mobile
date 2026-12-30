@@ -784,31 +784,32 @@ export function recoverStaleJobs(): void {
 	if (now - s.lastSweepAt < SWEEP_THROTTLE_MS) return;
 	s.lastSweepAt = now;
 	try {
-		for (const chat of stores.chatStore.listChats()) {
-			for (const job of stores.jobStore.listJobs(chat.id)) {
-				if (isJobLive(job.id)) continue; // never re-run beside live computation
-				if (!stores.chatStore.getChat(job.chatId)) continue;
-				if (isTurnRunning(job.chatId)) continue;
-				const recovered = normalizeLegacyResult(job);
-				if (recovered.delivery?.status === "pending") {
-					restorePendingDeliveries(job.chatId);
-					void pump(job.chatId);
-				} else if (job.status === "running" && !job.result) {
-					if (job.kind === "plugin") {
-						// Canonical task reads only; never respawn plugin tools/code.
-						if (s.recoverPlugin) void s.recoverPlugin(job).catch((error: unknown) => {
-							if (stores.jobStore.getJob(job.id)?.status !== "running") return;
-							const failure = `Plugin job recovery failed: ${String(error)}`;
-							stores.jobStore.updateJob(job.id, { status: "error", error: failure, activity: "recovery failed", delivery: { kind: "failure", status: "pending" } });
-							void deliverJobResult(buildJobFailureSteer(job, failure));
-						});
-						continue;
-					}
-					// The sub-agent loop itself died with the process: re-spawn.
-					if (!s.respawn) continue;
-					stores.jobStore.updateJob(job.id, { activity: "recovering: re-running" });
-					s.respawn(job.id);
+		const candidates = stores.jobStore.listActiveOrPendingJobs
+			? stores.jobStore.listActiveOrPendingJobs()
+			: stores.chatStore.listChats().flatMap((chat) => stores.jobStore.listJobs(chat.id));
+		for (const job of candidates) {
+			if (isJobLive(job.id)) continue; // never re-run beside live computation
+			if (!stores.chatStore.getChat(job.chatId)) continue;
+			if (isTurnRunning(job.chatId)) continue;
+			const recovered = normalizeLegacyResult(job);
+			if (recovered.delivery?.status === "pending") {
+				restorePendingDeliveries(job.chatId);
+				void pump(job.chatId);
+			} else if (job.status === "running" && !job.result) {
+				if (job.kind === "plugin") {
+					// Canonical task reads only; never respawn plugin tools/code.
+					if (s.recoverPlugin) void s.recoverPlugin(job).catch((error: unknown) => {
+						if (stores.jobStore.getJob(job.id)?.status !== "running") return;
+						const failure = `Plugin job recovery failed: ${String(error)}`;
+						stores.jobStore.updateJob(job.id, { status: "error", error: failure, activity: "recovery failed", delivery: { kind: "failure", status: "pending" } });
+						void deliverJobResult(buildJobFailureSteer(job, failure));
+					});
+					continue;
 				}
+				// The sub-agent loop itself died with the process: re-spawn.
+				if (!s.respawn) continue;
+				stores.jobStore.updateJob(job.id, { activity: "recovering: re-running" });
+				s.respawn(job.id);
 			}
 		}
 	} catch (err) {
@@ -836,6 +837,9 @@ function restoreProbeHandoff(chatId: string, messages: LhMessage[], ignoreFailed
  * Results and worker inputs don't belong in the page payload: the transcript
  * already has its own persisted result markers. */
 export function readDispatchJobStatuses(chatId: string): DispatchJobStatus[] {
+	if (stores.jobStore.listDispatchStatuses) {
+		return stores.jobStore.listDispatchStatuses(chatId);
+	}
 	return stores.jobStore.listJobs(chatId).map(({ id, kind, toolCallId, status, activity, createdAt, error, plugin }) => ({
 		id, kind, toolCallId, status, activity, createdAt, error,
 		plugin: plugin ? { label: plugin.label, toolName: plugin.toolName } : undefined,
@@ -865,10 +869,11 @@ export function hasActiveJobWork(): boolean {
 	for (const q of s.userSteers.values()) {
 		if (q.length > 0) return true;
 	}
-	for (const chat of stores.chatStore.listChats()) {
-		for (const job of stores.jobStore.listJobs(chat.id)) {
-			if (job.status === "running" && (!job.result || isJobLive(job.id))) return true;
-		}
+	const running = stores.jobStore.listRunningJobs
+		? stores.jobStore.listRunningJobs()
+		: stores.chatStore.listChats().flatMap((chat) => stores.jobStore.listJobs(chat.id));
+	for (const job of running) {
+		if (job.status === "running" && (!job.result || isJobLive(job.id))) return true;
 	}
 	return false;
 }

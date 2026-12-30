@@ -17,6 +17,7 @@ import type {
 	ImageSnapshot,
 	ChatSettings,
 	ChatSummary,
+	DispatchJobStatus,
 	GraphChain,
 	GraphNode,
 	JobKind,
@@ -70,6 +71,10 @@ export interface ChatStore {
 	saveAntigravityResume(id: string, reference?: AntigravityResumeReference): void;
 	/** All sessions, newest activity first (the sidebar's list view). */
 	listChats(projectMessages?: (record: StoredChatRecord) => readonly LhMessage[]): ChatSummary[];
+	/** Lightweight title lookup without returning full message/image payloads. */
+	getChatTitle?(id: string): string | null;
+	/** Lightweight extraction usage lookup across chats without re-reading full transcripts. */
+	listChatExtractions?(): { id: string; title: string; extractions: ExtractionRunUsage[] }[];
 	/** Persist the full native message list (the record IS the agent
 	 * state — Wave B, owner-approved 2026-09-26). */
 	saveMessages(id: string, messages: LhMessage[], options?: ChatWriteOptions): void;
@@ -206,6 +211,12 @@ export interface JobStore {
 	updateJob(id: string, patch: JobPatch): JobRecord | null;
 	/** All jobs for a chat, newest activity first. */
 	listJobs(chatId: string): JobRecord[];
+	/** Lightweight dispatch statuses for a chat, newest activity first. */
+	listDispatchStatuses?(chatId: string): DispatchJobStatus[];
+	/** Running or pending-delivery jobs across all chats. */
+	listActiveOrPendingJobs?(): JobRecord[];
+	/** Running jobs across all chats. */
+	listRunningJobs?(): JobRecord[];
 	/** The job fulfilling a given tool part, if any (spawn-hook dedup). */
 	findJobByToolCallId(chatId: string, toolCallId: string): JobRecord | null;
 	/** Delete every job record for a chat — running or finished (session-

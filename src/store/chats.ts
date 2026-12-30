@@ -53,6 +53,90 @@ function createChat(title: string, kind?: "practice"): ChatRecord {
 	return { ...record, version: CURRENT_CHAT_VERSION }; // the in-memory twin of what landed on disk
 }
 
+interface CachedChatMeta {
+	sig: string;
+	summary: ChatSummary;
+	extractions?: ExtractionRunUsage[];
+}
+
+interface ChatMetaCache {
+	dir: string;
+	entries: Map<string, CachedChatMeta>;
+}
+
+interface ChatStoreGlobal {
+	__lhChatMetaCache?: ChatMetaCache;
+}
+
+function metaCache(): ChatMetaCache {
+	const g = globalThis as typeof globalThis & ChatStoreGlobal;
+	if (!g.__lhChatMetaCache || g.__lhChatMetaCache.dir !== PATHS.chats) {
+		g.__lhChatMetaCache = { dir: PATHS.chats, entries: new Map() };
+	}
+	return g.__lhChatMetaCache;
+}
+
+function statSig(stat: fs.Stats): string {
+	return `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}:${stat.ino}`;
+}
+
+function buildChatSummary(record: StoredChatRecord, projectedMessages?: readonly LhMessage[]): ChatSummary | null {
+	if (typeof record.updatedAt !== "string") {
+		console.error(`[chat ${record.id}] expected updatedAt to be a string — skipping summary`);
+		return null;
+	}
+	const { messages, tree: _tree, turns: _turns, extractions: _extractions, imageSnapshots: _imageSnapshots, sideChats: _sideChats, antigravityResume: _antigravityResume, ...summary } = record;
+	const projected = projectedMessages ?? messages;
+	return {
+		...summary,
+		kind: summary.kind ?? "teach",
+		messageCount: messages.length,
+		phase: phaseAt3Lh(messages),
+		pendingQuestion: danglingQuestionOf(projected) !== null,
+		pendingProblem: activeProblemOf(projected) !== null,
+	};
+}
+
+function updateMetaCacheForRecord(record: StoredChatRecord, sig: string): CachedChatMeta | null {
+	const summary = buildChatSummary(record);
+	if (!summary) {
+		metaCache().entries.delete(record.id);
+		return null;
+	}
+	const entry: CachedChatMeta = {
+		sig,
+		summary,
+		...(record.extractions?.length ? { extractions: record.extractions } : {}),
+	};
+	metaCache().entries.set(record.id, entry);
+	return entry;
+}
+
+function readCachedMeta(id: string): CachedChatMeta | null {
+	let filePath: string;
+	try {
+		filePath = chatFile(id);
+	} catch {
+		return null;
+	}
+	let sig: string;
+	try {
+		sig = statSig(fs.statSync(/* turbopackIgnore: true */ filePath));
+	} catch {
+		metaCache().entries.delete(id);
+		return null;
+	}
+	const cache = metaCache();
+	const cached = cache.entries.get(id);
+	if (cached && cached.sig === sig) return cached;
+	const record = getChat(id);
+	if (!record) {
+		cache.entries.delete(id);
+		return null;
+	}
+	return updateMetaCacheForRecord(record, sig);
+}
+
 /** THE WRITE CHOKE POINT (schema-versioning wave, owner 2026-10-10): every
  *  record persist goes through here and carries the CURRENT version stamp —
  *  lazy migration means existing files only get stamped on their next write.
@@ -65,7 +149,15 @@ function publicChat(record: StoredChatWithSideResume): StoredChatRecord {
 // Ordinary saves keep the Windows in-place fallback even if they carry a
 // resume reference forward. Native input, settlement and reference barriers do not.
 function writeChat(record: StoredChatWithSideResume, requireAtomic = false): void {
-	writeFileAtomicSync(chatFile(record.id), JSON.stringify({ ...record, version: CURRENT_CHAT_VERSION }, null, "\t"), { allowInPlaceFallback: !requireAtomic });
+	const filePath = chatFile(record.id);
+	const stamped = { ...record, version: CURRENT_CHAT_VERSION };
+	writeFileAtomicSync(filePath, JSON.stringify(stamped, null, "\t"), { allowInPlaceFallback: !requireAtomic });
+	try {
+		const sig = statSig(fs.statSync(/* turbopackIgnore: true */ filePath));
+		updateMetaCacheForRecord(publicChat(stamped), sig);
+	} catch {
+		metaCache().entries.delete(record.id);
+	}
 }
 
 function isJsonObject(value: unknown): value is object {
@@ -182,52 +274,79 @@ async function readEvidenceFile(id: string, maxFileBytes: number, signal: AbortS
 
 function listChats(projectMessages?: (record: StoredChatRecord) => readonly LhMessage[]): ChatSummary[] {
 	try {
-		fs.mkdirSync(PATHS.chats, { recursive: true });
-		return fs
-			.readdirSync(/* turbopackIgnore: true */ PATHS.chats)
-			.filter((f) => f.endsWith(".json"))
-			.map((f) => {
-				const id = f.slice(0, -5);
-				// Neither reading one record nor projecting its messages may
-				// blank the whole sidebar.
-				try {
-					const record = getChat(id);
-					if (!record) return null;
-					if (typeof record.updatedAt !== "string") {
-						console.error(`[chat ${id}] expected updatedAt to be a string — skipping summary`);
-						return null;
-					}
-					const { messages, tree, turns, extractions, imageSnapshots: _imageSnapshots, sideChats: _sideChats, antigravityResume: _antigravityResume, ...summary } = record;
-					const projected = projectMessages?.(record) ?? messages;
-					return {
-						// turns and extractions stay out of the list payload (list =
-						// summaries; usage aggregates ride the full record, the picker
-						// never needs them).
-						...summary,
-						// Normalized kind: absent record field reads as teach.
-						kind: summary.kind ?? "teach",
-						messageCount: messages.length,
-						// Record-derived status for the session picker: phase from the
-						// transcript's explicit events (probe_done concluded / verdict
-						// accepted — docs/archive/probe-teach-split.md §4), pending question
-						// from the native dangling-call scan. Wave D: both folds read
-						// the NATIVE record (core/phases.ts phaseAt3Lh +
-						// native-messages.ts danglingQuestionOf). Liveness (busy) is
-						// NOT record-derived — the API route merges it (ChatListItem).
-						phase: phaseAt3Lh(messages),
-						pendingQuestion: danglingQuestionOf(projected) !== null,
-						// Practice: a posed problem with no conclude (the sidebar's
-						// "Problem waiting"); false on teaching sessions, which
-						// have no problem tool.
-						pendingProblem: activeProblemOf(projected) !== null,
-					};
-				} catch (err) {
-					console.error(`[chat ${id}] summary read or projection failed:`, err);
-					return null;
+		let files: string[];
+		try {
+			files = fs.readdirSync(/* turbopackIgnore: true */ PATHS.chats);
+		} catch {
+			fs.mkdirSync(PATHS.chats, { recursive: true });
+			metaCache().entries.clear();
+			return [];
+		}
+		const cache = metaCache();
+		const seen = new Set<string>();
+		const summaries: ChatSummary[] = [];
+		for (const f of files) {
+			if (!f.endsWith(".json")) continue;
+			const id = f.slice(0, -5);
+			seen.add(id);
+			// Neither reading one record nor projecting its messages may
+			// blank the whole sidebar.
+			try {
+				if (!projectMessages) {
+					const meta = readCachedMeta(id);
+					if (meta) summaries.push({ ...meta.summary });
+					continue;
 				}
-			})
-			.filter((s) => s !== null)
-			.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+				const record = getChat(id);
+				if (!record) continue;
+				const summary = buildChatSummary(record, projectMessages(record));
+				if (summary) summaries.push(summary);
+			} catch (err) {
+				console.error(`[chat ${id}] summary read or projection failed:`, err);
+			}
+		}
+		for (const id of [...cache.entries.keys()]) {
+			if (!seen.has(id)) cache.entries.delete(id);
+		}
+		return summaries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+	} catch {
+		return [];
+	}
+}
+
+function getChatTitle(id: string): string | null {
+	return readCachedMeta(id)?.summary.title ?? null;
+}
+
+function listChatExtractions(): { id: string; title: string; extractions: ExtractionRunUsage[] }[] {
+	try {
+		let files: string[];
+		try {
+			files = fs.readdirSync(/* turbopackIgnore: true */ PATHS.chats);
+		} catch {
+			metaCache().entries.clear();
+			return [];
+		}
+		const cache = metaCache();
+		const seen = new Set<string>();
+		const out: { id: string; title: string; extractions: ExtractionRunUsage[] }[] = [];
+		for (const f of files) {
+			if (!f.endsWith(".json")) continue;
+			const id = f.slice(0, -5);
+			seen.add(id);
+			try {
+				const meta = readCachedMeta(id);
+				if (meta?.extractions?.length) {
+					out.push({ id, title: meta.summary.title ?? id, extractions: meta.extractions });
+				}
+			} catch (err) {
+				console.error(`[chat ${id}] extraction summary read failed:`, err);
+			}
+		}
+		for (const id of [...cache.entries.keys()]) {
+			if (!seen.has(id)) cache.entries.delete(id);
+		}
+		return out;
 	} catch {
 		return [];
 	}
@@ -351,9 +470,11 @@ function deleteChat(id: string): boolean {
 	try {
 		fs.unlinkSync(chatFile(id));
 		removeLeftoverTemps(chatFile(id));
+		metaCache().entries.delete(id);
 		emit("chats-changed", {}); // only a real removal — the present-entry law
 		return true;
 	} catch {
+		metaCache().entries.delete(id);
 		return false; // never existed, already deleted, or unreadable — same answer
 	}
 }
@@ -412,6 +533,8 @@ export const chatStore: ChatStore = {
 	createChat,
 	getChat,
 	listChats,
+	getChatTitle,
+	listChatExtractions,
 	saveAntigravityResume,
 	saveMessages,
 	saveImageSnapshot,

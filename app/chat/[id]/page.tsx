@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { ChatFromSeed } from "@/components/chat";
 import { serializeSessionSeed } from "@/components/session-seed";
-import { slotsConfigured } from "@/src/core";
-import { compactionInFlight, firstComposerModel, getChat, isTurnRunning, projectNativePoseMessages, readDispatchJobStatuses, readSettingsRecord, turnFailure } from "@/src/server";
+import { resolveSettings, slotsConfigured } from "@/src/core";
+import { compactionInFlight, firstComposerModel, getChat, isTurnRunning, projectNativePoseMessages, readDispatchJobStatuses, readSettingsRecord, sessionCost, sessionCoverageForRecord, sideChats, stripClientTransportSignatures, turnFailure } from "@/src/server";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +21,20 @@ export default async function ChatPage({
 	// server's 503 stays the truth; this only decides whether the pill rides.
 	const record = readSettingsRecord();
 	const inFlight = isTurnRunning(chat.id);
+	const graph = resolveSettings(record ?? null).graph;
+	const graphRead = { enabled: graph.enabled, chunkTokens: graph.extractionChunkTokens };
 	const seedJson = serializeSessionSeed({
 		// Same projection and JSON representation as GET /api/chats/[id].
-		messages: projectNativePoseMessages(chat, inFlight),
+		messages: stripClientTransportSignatures(projectNativePoseMessages(chat, inFlight)),
 		jobs: readDispatchJobStatuses(chat.id),
 		modelDisplay: firstComposerModel(record?.models, chat.settings),
+		turns: chat.turns ?? [],
+		pricing: sessionCost(chat),
+		chatSettings: chat.settings,
+		modelsSettings: record?.models ?? null,
+		graphRead,
+		coverage: (chat.kind ?? "teach") !== "practice" && graph.enabled ? sessionCoverageForRecord(chat) : null,
+		sideThreads: sideChats.listForRecord(chat),
 	});
 	return (
 		<ChatFromSeed

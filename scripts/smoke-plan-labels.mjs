@@ -403,6 +403,17 @@ async function shoot(page, selector, file) {
  *  own fetch), and box widths hold still for three polls in a row. */
 async function openChat(page, origin, id, font) {
 	await page.goto(`${origin}/chat/${id}`, { waitUntil: "load", timeout: 120_000 });
+	await page.waitForSelector("[data-session-find-root]", { timeout: 60_000 });
+	for (let i = 0; i < 20; i++) {
+		const state = await page.evaluate(() => {
+			if (document.querySelector('[data-testid=plan-block-full] svg[aria-label="Plan diagram"]')) return "found";
+			const btn = document.querySelector("[data-testid=load-earlier-messages]");
+			if (btn instanceof HTMLButtonElement) { btn.click(); return "clicked"; }
+			return "none";
+		});
+		if (state !== "clicked") break;
+		await new Promise((r) => setTimeout(r, 150));
+	}
 	await page.waitForSelector('[data-testid=plan-block-full] svg[aria-label="Plan diagram"]', { timeout: 60_000 });
 	await page.waitForFunction(
 		(fontPattern) => {

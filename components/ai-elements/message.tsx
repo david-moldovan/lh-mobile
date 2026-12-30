@@ -396,6 +396,28 @@ export const streamdownRehypePlugins = [
   rehypeGluePunctuation,
 ] as NonNullable<StreamdownProps["rehypePlugins"]>;
 
+/** Streamdown runs parseMarkdownIntoBlocksFn even when mode="static" ignores
+ *  the resulting blocks array. Passing a single-element pass-through skips
+ *  marked.Lexer tokenization on every settled transcript message and option. */
+const STATIC_SINGLE_BLOCK = (markdown: string): string[] => [markdown];
+
+/** Conservative check for a single plain-text paragraph with no Markdown, math,
+ *  HTML, links, escapes, or list syntax. Lets trivial labels/options bypass the
+ *  full unified/remark/rehype/KaTeX pipeline on initial chat render. */
+const MARKDOWN_SYNTAX_RE = /[\r\n*_`\\[\]<>~$#!|&]/;
+const LEADING_LIST_RE = /^\s*(?:[-+•]|\d+[.)])\s/;
+const AUTOLINK_RE = /(?:https?:\/\/|www\.|mailto:|@)/i;
+const SMART_PUNCT_RE = /--|---|\.\.\./;
+
+function isPlainSingleParagraph(text: string): boolean {
+	if (text.length === 0 || text.length > 500) return false;
+	if (MARKDOWN_SYNTAX_RE.test(text)) return false;
+	if (LEADING_LIST_RE.test(text)) return false;
+	if (AUTOLINK_RE.test(text)) return false;
+	if (SMART_PUNCT_RE.test(text)) return false;
+	return text.trim().length > 0;
+}
+
 export const MessageResponse = memo(
   ({ className, children, streaming = false, mode, parseIncompleteMarkdown, ...props }: MessageResponseProps) => {
     const renderMode = mode ?? (streaming || props.isAnimating ? "streaming" : "static");
@@ -403,6 +425,27 @@ export const MessageResponse = memo(
     // Streamdown's memo compares mode, but not parseIncompleteMarkdown.
     // Explicit repair overrides can change even with identical text/mode.
     const repairKey = parseIncompleteMarkdown === undefined ? "default" : String(parseIncompleteMarkdown);
+
+    if (
+      renderMode === "static" &&
+      !repair &&
+      typeof children === "string" &&
+      isPlainSingleParagraph(children) &&
+      Object.keys(props).length === 0
+    ) {
+      return (
+        <div
+          className={cn(
+            "space-y-4 whitespace-normal [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+            "lh-prose size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+            className
+          )}
+        >
+          <p>{children.trim()}</p>
+        </div>
+      );
+    }
+
     // Legacy backslash delimiters are converted in a single linear scan;
     // native dollar math passes through to Streamdown unchanged. Incomplete
     // legacy spans are left for a later render when their closer arrives.
@@ -426,6 +469,7 @@ export const MessageResponse = memo(
         remend={streamdownRemend}
         mode={renderMode}
         parseIncompleteMarkdown={repair}
+        parseMarkdownIntoBlocksFn={renderMode === "static" ? STATIC_SINGLE_BLOCK : undefined}
         {...props}
       >
         {content}

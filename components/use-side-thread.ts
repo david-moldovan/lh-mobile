@@ -103,9 +103,15 @@ async function readThreads(chatId: string, signal?: AbortSignal): Promise<SideTh
 	return payload;
 }
 
-export function useSideThread(chatId: string, messages: readonly LhMessage[], getWorking?: () => string, restoreHistory?: SideThreadRestoreHistory) {
+export function useSideThread(
+	chatId: string,
+	messages: readonly LhMessage[],
+	getWorking?: () => string,
+	restoreHistory?: SideThreadRestoreHistory,
+	initialSideThreads?: SideThreadList,
+) {
 	const [state, setState] = useState<SideThreadState | null>(null);
-	const [threads, setThreads] = useState<SideChatThread[]>([]);
+	const [threads, setThreads] = useState<SideChatThread[]>(() => initialSideThreads?.threads ?? []);
 	const stateRef = useRef(state);
 	// Logical view changes are synchronous: page departure or a user action
 	// may follow restoration before React has committed the new dock.
@@ -175,7 +181,15 @@ export function useSideThread(chatId: string, messages: readonly LhMessage[], ge
 		invalidateRestore();
 		if (refreshDeferred.current) void refresh();
 	}, [invalidateRestore, refresh]);
-	useEffect(() => { void refresh(); return () => { invalidateRestore(); refreshDeferred.current = false; refreshSerial.current++; detach(); }; }, [refresh, invalidateRestore, detach]);
+	const skipInitialFetchRef = useRef(initialSideThreads !== undefined);
+	useEffect(() => {
+		if (skipInitialFetchRef.current) {
+			skipInitialFetchRef.current = false;
+		} else {
+			void refresh();
+		}
+		return () => { invalidateRestore(); refreshDeferred.current = false; refreshSerial.current++; detach(); };
+	}, [refresh, invalidateRestore, detach]);
 	useServerEvent("side-chats-changed", (event) => { if (event.chatId === chatId) void refresh(); });
 	useServerEvent("record-changed", (event) => { if (event.chatId === chatId) void refresh(); });
 	useServerResync(() => { void refresh(); });

@@ -1,11 +1,19 @@
 import type { ComponentProps } from "react";
-import type { DispatchJobStatus, LhMessage } from "@/src/core";
+import type { ChatSettings, DispatchJobStatus, LhMessage, ModelsSettings, SessionPricing, SideChatThread, TurnUsage } from "@/src/core";
 import type { ComposerModelDisplay } from "./model-picker";
+import type { GraphRead, SessionCoverage } from "./extraction-coverage";
 
-interface SessionSeed {
+export interface SessionSeed {
 	messages: LhMessage[];
 	jobs: DispatchJobStatus[];
 	modelDisplay: ComponentProps<typeof ComposerModelDisplay>["seed"];
+	turns?: TurnUsage[];
+	pricing?: SessionPricing;
+	chatSettings?: ChatSettings;
+	modelsSettings?: ModelsSettings | null;
+	graphRead?: GraphRead;
+	coverage?: SessionCoverage | null;
+	sideThreads?: { threads: SideChatThread[]; answering: Record<string, string> };
 }
 
 // Pass the JSON text through Flight, not the native object graph. The client
@@ -16,6 +24,10 @@ export function serializeSessionSeed(seed: SessionSeed): string {
 	return JSON.stringify(seed);
 }
 
+import { freezeOwnedJsonData } from "@/src/core";
+
 export function parseSessionSeed(json: string): SessionSeed {
-	return JSON.parse(json) as SessionSeed;
+	const seed = JSON.parse(json) as SessionSeed;
+	if (Array.isArray(seed.messages)) freezeOwnedJsonData(seed.messages);
+	return seed;
 }
