@@ -57,6 +57,7 @@ interface SideRun {
 }
 export interface SideChatService {
 	list(chatId: string): { threads: SideChatThread[]; answering: Record<string, string> } | null;
+	listForRecord(record: ChatRecord): { threads: SideChatThread[]; answering: Record<string, string> };
 	projectThreads(record: ChatRecord): SideChatThread[];
 	ask(chatId: string, input: SideAskInput): Promise<Response>;
 	watch(chatId: string, threadId: string): Response;
@@ -133,15 +134,19 @@ export function createSideChatService(deps: SideChatDeps): SideChatService {
 		}
 	}
 
-	function list(chatId: string) {
-		const record = read(chatId);
-		if (!record) return null;
+	function listForRecord(record: ChatRecord) {
 		const answering: Record<string, string> = {};
 		for (const thread of record.sideChats ?? []) {
-			const run = runs.get(runKey(chatId, thread.id));
+			const run = runs.get(runKey(record.id, thread.id));
 			if (run) answering[thread.id] = run.text;
 		}
 		return { threads: projectThreads(record), answering };
+	}
+
+	function list(chatId: string) {
+		const record = read(chatId);
+		if (!record) return null;
+		return listForRecord(record);
 	}
 
 	function responseFor(chatId: string, thread: SideChatThread, run?: SideRun): Response {
@@ -410,7 +415,7 @@ export function createSideChatService(deps: SideChatDeps): SideChatService {
 		unsavedSettlementErrors.delete(chatId);
 		for (const [key, run] of runs) if (key.startsWith(`${chatId}\u0000`)) run.controller.abort();
 	}
-	return { list, projectThreads, ask, watch, snapshot, setOpen, stop, stopAll,
+	return { list, listForRecord, projectThreads, ask, watch, snapshot, setOpen, stop, stopAll,
 		hasActiveRuns: () => runs.size > 0,
 		settled: (chatId, threadId) => runs.get(runKey(chatId, threadId))?.settled ?? Promise.resolve() };
 }

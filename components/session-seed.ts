@@ -24,6 +24,10 @@ export function serializeSessionSeed(seed: SessionSeed): string {
 	return JSON.stringify(seed);
 }
 
+import { freezeOwnedJsonData } from "@/src/core";
+
 export function parseSessionSeed(json: string): SessionSeed {
-	return JSON.parse(json) as SessionSeed;
+	const seed = JSON.parse(json) as SessionSeed;
+	if (Array.isArray(seed.messages)) freezeOwnedJsonData(seed.messages);
+	return seed;
 }

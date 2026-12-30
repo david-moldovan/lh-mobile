@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ChatFromSeed } from "@/components/chat";
 import { serializeSessionSeed } from "@/components/session-seed";
 import { resolveSettings, slotsConfigured } from "@/src/core";
-import { compactionInFlight, firstComposerModel, getChat, isTurnRunning, projectNativePoseMessages, readDispatchJobStatuses, readSettingsRecord, sessionCost, sessionCoverage, sideChats, turnFailure } from "@/src/server";
+import { compactionInFlight, firstComposerModel, getChat, isTurnRunning, projectNativePoseMessages, readDispatchJobStatuses, readSettingsRecord, sessionCost, sessionCoverageForRecord, sideChats, stripClientTransportSignatures, turnFailure } from "@/src/server";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,7 @@ export default async function ChatPage({
 	const graphRead = { enabled: graph.enabled, chunkTokens: graph.extractionChunkTokens };
 	const seedJson = serializeSessionSeed({
 		// Same projection and JSON representation as GET /api/chats/[id].
-		messages: projectNativePoseMessages(chat, inFlight),
+		messages: stripClientTransportSignatures(projectNativePoseMessages(chat, inFlight)),
 		jobs: readDispatchJobStatuses(chat.id),
 		modelDisplay: firstComposerModel(record?.models, chat.settings),
 		turns: chat.turns ?? [],
@@ -33,8 +33,8 @@ export default async function ChatPage({
 		chatSettings: chat.settings,
 		modelsSettings: record?.models ?? null,
 		graphRead,
-		coverage: (chat.kind ?? "teach") !== "practice" && graph.enabled ? sessionCoverage(chat.id) : null,
-		sideThreads: sideChats.list(chat.id) ?? { threads: [], answering: {} },
+		coverage: (chat.kind ?? "teach") !== "practice" && graph.enabled ? sessionCoverageForRecord(chat) : null,
+		sideThreads: sideChats.listForRecord(chat),
 	});
 	return (
 		<ChatFromSeed

@@ -37,6 +37,14 @@ import { InteractionLayerOwner, InteractionLayersProvider, useInteractionLayer, 
 import { pageSurfaceRank } from "@/components/page-surface-frame";
 import { AlphaNotice } from "@/components/alpha-notice";
 import { StartupMessage, type StartupMessageOffer } from "@/components/startup-message";
+import {
+	cacheChatListShells,
+	markChatPrefetchStale,
+	recordChatPrefetched,
+	updateCachedChatTitle,
+	wasChatRecentlyPrefetched,
+} from "@/components/chat-shell-cache";
+import { markChartFontClientHydrated } from "@/components/session-overlay";
 
 /**
  * Toggleable sidebar — NOT a modal drawer: no backdrop, no focus theft. It
@@ -195,6 +203,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
 		const stored = localStorage.getItem(STORAGE_KEY);
 		// Default: open (first run introduces the sidebar).
 		setOpen(stored === null ? true : stored === "1");
+		markChartFontClientHydrated();
 		setMounted(true);
 		return () => {
 			off?.();
@@ -387,6 +396,7 @@ export function SessionRow({
 	active,
 	onOpen,
 	onPrefetch,
+	onPrefetchCancel,
 	kbdSelected = false,
 	onContextMenu,
 	onPointerDown,
@@ -402,6 +412,7 @@ export function SessionRow({
 	active: boolean;
 	onOpen: () => void;
 	onPrefetch?: () => void;
+	onPrefetchCancel?: () => void;
 	/** Folder depth in the sidebar tree (0 = unfiled). */
 	depth?: number;
 	/** Keyboard-cycle highlight (shortcut wave A: Alt+↑/↓ + Alt+Enter) —
@@ -420,6 +431,7 @@ export function SessionRow({
 			type="button"
 			onClick={onOpen}
 			onPointerEnter={onPrefetch}
+			onPointerLeave={onPrefetchCancel}
 			onFocus={onPrefetch}
 			onClickCapture={onClickCapture}
 			onContextMenu={onContextMenu}
@@ -598,6 +610,7 @@ function SessionsSidebar() {
 		try {
 			const res = await fetch("/api/chats", { cache: "no-store" });
 			const d = (await res.json()) as { chats: ChatListItem[] };
+			cacheChatListShells(d.chats);
 			setChats(d.chats);
 		} catch {
 			// a transient failure keeps the last snapshot
@@ -613,6 +626,8 @@ function SessionsSidebar() {
 	useEffect(() => {
 		const onRenamed = (e: Event) => {
 			const { id, title } = (e as CustomEvent<{ id: string; title: string }>).detail;
+			updateCachedChatTitle(id, title);
+			markChatPrefetchStale(id);
 			setChats((prev) => (prev ? prev.map((c) => (c.id === id ? { ...c, title } : c)) : prev));
 		};
 		window.addEventListener("lh:chat-renamed", onRenamed);
@@ -634,6 +649,7 @@ function SessionsSidebar() {
 	useEffect(() => {
 		const onTurnState = (e: Event) => {
 			const { id, running } = (e as CustomEvent<{ id: string; running: boolean }>).detail;
+			markChatPrefetchStale(id);
 			if (running) {
 				if (chatsRef.current?.some((c) => c.id === id)) {
 					setChats((prev) => (prev ? prev.map((c) => (c.id === id ? { ...c, busy: true } : c)) : prev));
@@ -669,10 +685,20 @@ function SessionsSidebar() {
 		}, 250);
 	};
 	useServerEvent("chats-changed", scheduleEventRefresh);
-	useServerEvent("turn-started", scheduleEventRefresh);
-	useServerEvent("turn-settled", scheduleEventRefresh);
-	useServerEvent("compaction-changed", scheduleEventRefresh);
+	useServerEvent("turn-started", (p) => {
+		markChatPrefetchStale(p.chatId);
+		scheduleEventRefresh();
+	});
+	useServerEvent("turn-settled", (p) => {
+		markChatPrefetchStale(p.chatId);
+		scheduleEventRefresh();
+	});
+	useServerEvent("compaction-changed", (p) => {
+		markChatPrefetchStale(p.chatId);
+		scheduleEventRefresh();
+	});
 	useServerEvent("record-changed", (p) => {
+		markChatPrefetchStale(p.chatId);
 		if (chatsRef.current?.some((c) => c.id === p.chatId && (c.pendingQuestion || c.pendingProblem))) {
 			scheduleEventRefresh();
 		}
@@ -938,12 +964,37 @@ function SessionsSidebar() {
 		setDeletingFolder({ id, name: folder.name, copy, scope });
 	};
 
-	const prefetchedRef = useRef(new Set<string>());
-	const prefetchChat = useCallback((id: string) => {
-		if (prefetchedRef.current.has(id)) return;
-		prefetchedRef.current.add(id);
-		router.prefetch(`/chat/${id}`);
-	}, [router]);
+	const hoverPrefetchTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const cancelHoverPrefetch = useCallback(() => {
+		if (hoverPrefetchTimerRef.current !== undefined) {
+			clearTimeout(hoverPrefetchTimerRef.current);
+			hoverPrefetchTimerRef.current = undefined;
+		}
+	}, []);
+	useEffect(() => cancelHoverPrefetch, [cancelHoverPrefetch]);
+
+	const prefetchChatFull = useCallback((chat: ChatListItem) => {
+		if (pathname === `/chat/${chat.id}` || chat.busy || chat.compacting) return;
+		if (wasChatRecentlyPrefetched(chat.id)) return;
+		recordChatPrefetched(chat.id);
+		// Next.js App Router defaults router.prefetch() to PrefetchKind.AUTO,
+		// which stops at loading.tsx for dynamic routes. Passing kind: "full"
+		// prefetches the page's RSC payload so clicking skips the loading screen.
+		(router.prefetch as (href: string, options?: { kind?: "auto" | "full" }) => void)(
+			`/chat/${chat.id}`,
+			{ kind: "full" },
+		);
+	}, [pathname, router]);
+
+	const scheduleHoverPrefetch = useCallback((chat: ChatListItem) => {
+		cancelHoverPrefetch();
+		if (pathname === `/chat/${chat.id}` || chat.busy || chat.compacting) return;
+		if (wasChatRecentlyPrefetched(chat.id)) return;
+		hoverPrefetchTimerRef.current = setTimeout(() => {
+			hoverPrefetchTimerRef.current = undefined;
+			prefetchChatFull(chat);
+		}, 60);
+	}, [cancelHoverPrefetch, pathname, prefetchChatFull]);
 
 	const renderTree = (nodes: SessionTreeNode<ChatListItem>[], depth: number): React.ReactNode => nodes.map((node, index) => {
 		if (node.type === "session") {
@@ -967,14 +1018,22 @@ function SessionsSidebar() {
 							compact={compactSessionList}
 							active={pathname === `/chat/${c.id}`}
 							kbdSelected={kbdId === c.id}
-							onPrefetch={() => prefetchChat(c.id)}
+							onPrefetch={() => scheduleHoverPrefetch(c)}
+							onPrefetchCancel={cancelHoverPrefetch}
 							onOpen={() => {
+								cancelHoverPrefetch();
 								setKbdIndex(null);
 								if (isMobileDrawer) close();
 								router.push(`/chat/${c.id}`);
 							}}
 							onContextMenu={(e) => openContext(e, c)}
-							onPointerDown={(e) => startLongPress(e, e.currentTarget, () => openContextAt(e.currentTarget, c))}
+							onPointerDown={(e) => {
+								if (e.button === 0) {
+									cancelHoverPrefetch();
+									prefetchChatFull(c);
+								}
+								startLongPress(e, e.currentTarget, () => openContextAt(e.currentTarget, c));
+							}}
 							onPointerMove={moveLongPress}
 							onPointerUp={cancelLongPress}
 							onPointerCancel={cancelLongPress}

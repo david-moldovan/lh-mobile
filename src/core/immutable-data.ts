@@ -39,6 +39,28 @@ export function copyImmutableData<T>(value: T): T {
 	catch { return value; } // Unsupported runtime data must still reach the fail-closed readers.
 }
 
+/** Mark a freshly JSON.parse()d tree as host-owned immutable in place.
+ *  Call ONLY on newly parsed, unshared JSON data (zero allocations, avoids
+ *  getOwnPropertyDescriptors/defineProperty cloning overhead on chat open). */
+export function freezeOwnedJsonData<T>(value: T): T {
+	function freeze(item: unknown): void {
+		if (item === null || typeof item !== "object" || immutable.has(item)) return;
+		if (Array.isArray(item)) {
+			for (let i = 0; i < item.length; i++) freeze(item[i]);
+		} else {
+			for (const key in item) {
+				if (Object.prototype.hasOwnProperty.call(item, key)) {
+					freeze((item as Record<string, unknown>)[key]);
+				}
+			}
+		}
+		Object.freeze(item);
+		immutable.add(item);
+	}
+	freeze(value);
+	return value;
+}
+
 // A compiled/parsed result must not outlive a change to TypeBox's validation
 // policy or format functions. Keep one current environment, not a registry of
 // epochs. Reading entries also notices changes made outside the host's API.

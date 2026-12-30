@@ -8,7 +8,8 @@ import {
 import { isJobLive } from "../agent/subagents/aborts.ts";
 import { coverageOf } from "../core/coverage.ts";
 import { deleteChatTraces, type ChatDeleteMode, type ChatDeletionStats } from "../core/graph-deletion.ts";
-import { titleFromPrompt } from "../core/contracts.ts";
+import { titleFromPrompt, type ChatRecord } from "../core/contracts.ts";
+import type { LhMessage } from "../core/native-messages.ts";
 import { graphRevision } from "./graph.ts";
 import { stores } from "./stores.ts";
 import { isTurnRunning } from "./turn-liveness.ts";
@@ -222,11 +223,34 @@ export interface SessionCoverage {
 	lastError: string | null;
 }
 
-/** The per-session coverage block (see SessionCoverage). Null when the
- *  chat doesn't exist — callers own the 404. */
-export function sessionCoverage(chatId: string): SessionCoverage | null {
-	const record = stores.chatStore.getChat(chatId);
-	if (!record) return null;
+/** Strip provider-internal opaque signatures (thinkingSignature, textSignature,
+ *  thoughtSignature) that are only needed for server-side model replay, never
+ *  by the browser transcript renderer. Disk records remain untouched. */
+export function stripClientTransportSignatures(messages: readonly LhMessage[]): LhMessage[] {
+	let changed = false;
+	const out = messages.map((message) => {
+		if ((message as { role?: string }).role !== "assistant") return message;
+		const content = (message as { content?: unknown }).content;
+		if (!Array.isArray(content)) return message;
+		let contentChanged = false;
+		const nextContent = content.map((block) => {
+			if (!block || typeof block !== "object") return block;
+			const rec = block as Record<string, unknown>;
+			if (!("thinkingSignature" in rec) && !("textSignature" in rec) && !("thoughtSignature" in rec)) return block;
+			contentChanged = true;
+			const { thinkingSignature: _ts, textSignature: _txs, thoughtSignature: _ths, ...rest } = rec;
+			return rest;
+		});
+		if (!contentChanged) return message;
+		changed = true;
+		return { ...message, content: nextContent } as LhMessage;
+	});
+	return changed ? out : (messages as LhMessage[]);
+}
+
+/** The per-session coverage block from an already-loaded record (avoids re-reading disk). */
+export function sessionCoverageForRecord(record: Pick<ChatRecord, "id" | "messages">): SessionCoverage {
+	const chatId = record.id;
 	const entries = stores.graphStore.readCoverage();
 	// Wave B: the record is native history — coverage reads through the
 	// projection (same view the extraction pipeline folds).
@@ -246,4 +270,12 @@ export function sessionCoverage(chatId: string): SessionCoverage | null {
 		lastFoldedAt,
 		lastError: extractionError(chatId),
 	};
+}
+
+/** The per-session coverage block (see SessionCoverage). Null when the
+ *  chat doesn't exist — callers own the 404. */
+export function sessionCoverage(chatId: string): SessionCoverage | null {
+	const record = stores.chatStore.getChat(chatId);
+	if (!record) return null;
+	return sessionCoverageForRecord(record);
 }

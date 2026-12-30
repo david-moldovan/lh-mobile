@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { MaximizeIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -571,7 +571,7 @@ export function PlanDiagram({
  * fragments are retired — position derives live in the popup and the
  * future DAG window).
  */
-export function PlanBlock({ data, onOpen }: { data: PlanBlockData; onOpen: () => void }) {
+export const PlanBlock = memo(function PlanBlock({ data, onOpen }: { data: PlanBlockData; onOpen: () => void }) {
 	const markerId = useId().replace(/[^a-zA-Z0-9-]/g, "");
 	const statusMap = useMemo(() => new Map(data.nodes.map((n) => [n.id, n.status] as const)), [data]);
 	const statusOf = (id: string): PlanNodeStatus => statusMap.get(id) ?? "upcoming";
@@ -603,7 +603,7 @@ export function PlanBlock({ data, onOpen }: { data: PlanBlockData; onOpen: () =>
 		</button>
 </Hint>
 	);
-}
+});
 
 // ─── The live plan popup ──────────────────────────────────────────────────────
 

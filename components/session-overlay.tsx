@@ -76,15 +76,25 @@ export function chartSize(svg: string): { w: number; h: number } {
 	return { w: 600, h: 400 };
 }
 
+let chartFontClientHydrated = false;
+
+/** Mark that initial document hydration finished; subsequent SPA navigations can
+ *  read the computed reading font synchronously on render #1 instead of running
+ *  Pele twice (once with SSR fallback, once after effect). */
+export function markChartFontClientHydrated(): void {
+	chartFontClientHydrated = true;
+}
+
 /** Resolved reading font stack after mount plus a font-load epoch counter, so
  *  Pele measures the chart's own container font and re-measures when webfonts
  *  finish loading even if the CSS font-family string did not change. */
 export function useChartFont(targetRef?: RefObject<Element | null>): { fontFamily: string | undefined; fontEpoch: number } {
-	const [state, setState] = useState<{ fontFamily: string | undefined; fontEpoch: number }>({
-		fontFamily: undefined,
+	const [state, setState] = useState<{ fontFamily: string | undefined; fontEpoch: number }>(() => ({
+		fontFamily: chartFontClientHydrated ? resolvedChartFont() : undefined,
 		fontEpoch: 0,
-	});
+	}));
 	useEffect(() => {
+		chartFontClientHydrated = true;
 		const refresh = (bumpEpoch = false) => {
 			const next = resolvedChartFont(targetRef?.current);
 			setState((prev) => {

@@ -87,6 +87,7 @@ import { DeleteNodeDialog } from "@/components/delete-node-dialog.tsx";
 import { ChainTableOverlay } from "@/components/chain-table.tsx";
 import { ToolContentResponse } from "@/components/ai-elements/message";
 import { Hint } from "@/components/ui/hint";
+import { cacheGraphSessionTitles } from "@/components/chat-shell-cache";
 import {
 	ARROW_LENGTH_LADDER,
 	CHARGE_RANGE,
@@ -1119,7 +1120,11 @@ export function GraphView({
 				return res.json() as Promise<GraphSnapshot>;
 			})
 			.then((data) => {
-				if (!cancelled) { setSnapshot(data); setLoadFailed(false); }
+				if (!cancelled) {
+					cacheGraphSessionTitles(data.sessions);
+					setSnapshot(data);
+					setLoadFailed(false);
+				}
 			})
 			.catch((err) => {
 				console.error("[graph] fetch failed:", err);
@@ -1708,6 +1713,7 @@ export function GraphView({
 									<div key={sourceId} className="flex items-center gap-1.5">
 										<Link
 											href={propositionSessionHref(selected.node, sourceId)}
+											prefetch={true}
 											scroll={false}
 											className="min-w-0 flex-1 truncate rounded-md px-2 py-1.5 text-sm text-foreground transition-colors hover:bg-accent"
 										>

@@ -94,23 +94,52 @@ function dictationRoutingValid(raw: unknown): boolean {
 	return engine === undefined || isDictationEngineId(engine);
 }
 
+interface CachedSettingsSnapshot {
+	file: string;
+	sig: string;
+	snapshot: { settings: UserSettings | null; dictationRoutingValid: boolean };
+}
+
+let settingsSnapshotCache: CachedSettingsSnapshot | null = null;
+
+function statSig(stat: fs.Stats): string {
+	return `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}:${stat.ino}`;
+}
+
 /** One disk snapshot. Keep the ordinary settings API's sanitized defaults,
  * but report whether the raw engine choice can safely determine audio routing. */
 export function readSettingsSnapshot(): { settings: UserSettings | null; dictationRoutingValid: boolean } {
+	let sig: string | null = null;
+	try {
+		sig = statSig(fs.statSync(/* turbopackIgnore: true */ SETTINGS_FILE));
+		if (settingsSnapshotCache && settingsSnapshotCache.file === SETTINGS_FILE && settingsSnapshotCache.sig === sig) {
+			return {
+				settings: settingsSnapshotCache.snapshot.settings ? structuredClone(settingsSnapshotCache.snapshot.settings) : null,
+				dictationRoutingValid: settingsSnapshotCache.snapshot.dictationRoutingValid,
+			};
+		}
+	} catch {
+		settingsSnapshotCache = null;
+	}
 	let raw: string;
 	try {
 		raw = fs.readFileSync(SETTINGS_FILE, "utf-8");
 	} catch (error) {
+		settingsSnapshotCache = null;
 		return { settings: null, dictationRoutingValid: (error as NodeJS.ErrnoException).code === "ENOENT" && settingsAreAbsent() };
 	}
 	let parsed: unknown;
 	try {
 		parsed = JSON.parse(raw);
 	} catch {
+		settingsSnapshotCache = null;
 		return { settings: null, dictationRoutingValid: false };
 	}
 	const record = sanitizeUserSettings(parsed);
-	if (!record) return { settings: null, dictationRoutingValid: false };
+	if (!record) {
+		settingsSnapshotCache = null;
+		return { settings: null, dictationRoutingValid: false };
+	}
 	if (!fileAccessFromRecord(parsed).ok) {
 		// Unrelated section writes carry this safe placeholder, not a dropped
 		// malformed policy that would silently restore unrestricted reads.
@@ -119,7 +148,18 @@ export function readSettingsSnapshot(): { settings: UserSettings | null; dictati
 	// Version chain (empty today): a future v2 migration slots in here —
 	// `if (record.version > CURRENT_SETTINGS_VERSION) …`. Unknown NEWER
 	// versions pass through untouched (the sanitizer preserved unknowns).
-	return { settings: record, dictationRoutingValid: dictationRoutingValid(parsed) };
+	const snapshot = { settings: record, dictationRoutingValid: dictationRoutingValid(parsed) };
+	if (sig !== null) {
+		settingsSnapshotCache = {
+			file: SETTINGS_FILE,
+			sig,
+			snapshot: {
+				settings: structuredClone(record),
+				dictationRoutingValid: snapshot.dictationRoutingValid,
+			},
+		};
+	}
+	return snapshot;
 }
 
 /** The persisted record, retaining its historical null/default semantics. */
@@ -139,6 +179,7 @@ export function writeSettings(raw: unknown): UserSettings {
 	}
 	fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true });
 	writeFileAtomicSync(SETTINGS_FILE, JSON.stringify(settings, null, "\t"), { allowInPlaceFallback: true });
+	settingsSnapshotCache = null;
 	return settings;
 }
 
