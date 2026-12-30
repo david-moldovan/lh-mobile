@@ -29,18 +29,6 @@ export function gitBlobSha(buf: Buffer): string {
 /** Normalize machine-local fields in memory ONLY before upload/hashing.
  * Never mutates files on disk. */
 export function normalizeForUpload(relPath: string, rawBuf: Buffer): Buffer {
-	if (relPath === "settings.json") {
-		const obj = tryParseObject(rawBuf);
-		if (!obj) return rawBuf;
-		const next: Record<string, unknown> = { ...obj };
-		if (isPlainObject(next.agent)) {
-			const { fileAccess: _ignored, ...restAgent } = next.agent;
-			if (Object.keys(restAgent).length === 0) delete next.agent;
-			else next.agent = restAgent;
-		}
-		return serializeJson(next);
-	}
-
 	if (CHAT_PATH_RE.test(relPath)) {
 		const obj = tryParseObject(rawBuf);
 		if (!obj) return rawBuf;
@@ -72,43 +60,4 @@ export function normalizeForUpload(relPath: string, rawBuf: Buffer): Buffer {
 	}
 
 	return rawBuf;
-}
-
-/** Merge a pulled remote file with machine-local fields that should not be
- * overwritten by another device (currently settings.json agent.fileAccess). */
-export function mergePulledFileWithLocal(
-	relPath: string,
-	remoteBuf: Buffer,
-	localExistingBuf: Buffer | null,
-): Buffer {
-	if (relPath !== "settings.json") return remoteBuf;
-
-	const remoteObj = tryParseObject(remoteBuf);
-	if (!remoteObj) return remoteBuf;
-
-	const localObj = localExistingBuf ? tryParseObject(localExistingBuf) : null;
-	const hasLocalFileAccess =
-		localObj !== null &&
-		isPlainObject(localObj.agent) &&
-		Object.hasOwn(localObj.agent, "fileAccess") &&
-		localObj.agent.fileAccess !== undefined;
-
-	if (hasLocalFileAccess) {
-		const localFileAccess = (localObj.agent as Record<string, unknown>).fileAccess;
-		const baseAgent = isPlainObject(remoteObj.agent) ? remoteObj.agent : {};
-		return serializeJson({
-			...remoteObj,
-			agent: { ...baseAgent, fileAccess: localFileAccess },
-		});
-	}
-
-	if (isPlainObject(remoteObj.agent) && Object.hasOwn(remoteObj.agent, "fileAccess")) {
-		const { fileAccess: _ignored, ...restAgent } = remoteObj.agent;
-		const next: Record<string, unknown> = { ...remoteObj };
-		if (Object.keys(restAgent).length === 0) delete next.agent;
-		else next.agent = restAgent;
-		return serializeJson(next);
-	}
-
-	return serializeJson(remoteObj);
 }

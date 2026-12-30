@@ -13,7 +13,6 @@ const { isValidBranchName, testGithubConnection } = await import("../src/server/
 const { mergeGraphJsonlThreeWay } = await import("../src/server/sync/merge.ts");
 const {
 	gitBlobSha,
-	mergePulledFileWithLocal,
 	normalizeForUpload,
 } = await import("../src/server/sync/normalize.ts");
 const {
@@ -345,14 +344,11 @@ function getHeadFileMap(state: MockRepoState): Record<string, string> {
 describe("sync scope & normalization", () => {
 	it("includes app data roots and excludes transient/machine-local/temp/symlink paths", () => {
 		const included = [
-			"settings.json",
 			"plugins-state.json",
 			"chats/chat-1.json",
 			"graph/nodes.jsonl",
 			"graph/chains.jsonl",
 			"graph/sources.json",
-			"prompts/teacher.md",
-			"themes/dark.json",
 			"core-plugin-data/flashcards/decks.json",
 			"plugins/my-plugin/data/state.json",
 		];
@@ -361,6 +357,9 @@ describe("sync scope & normalization", () => {
 		}
 
 		const excluded = [
+			"settings.json",
+			"prompts/teacher.md",
+			"themes/dark.json",
 			"sync-state.json",
 			"sync-conflicts/2026-01-01/settings.json",
 			".learnharness-sync.json",
@@ -374,7 +373,6 @@ describe("sync scope & normalization", () => {
 			"chats/foo.json.tmp",
 			"chats/foo.json.tmp-1234",
 			"chats/.DS_Store",
-			"themes/Thumbs.db",
 			"chats\\win-path.json",
 		];
 		for (const p of excluded) {
@@ -399,25 +397,6 @@ describe("sync scope & normalization", () => {
 		} finally {
 			fs.rmSync(dir, { recursive: true, force: true });
 		}
-	});
-
-	it("preserves local agent.fileAccess on pull and omits it on upload without mutating disk", () => {
-		const localRaw = Buffer.from(
-			JSON.stringify({ theme: "dark", agent: { model: "x", fileAccess: { roots: ["/Users/alice"] } } }, null, 2),
-		);
-		const uploadBuf = normalizeForUpload("settings.json", localRaw);
-		const uploadObj = JSON.parse(uploadBuf.toString("utf-8"));
-		assert.equal(uploadObj.agent.fileAccess, undefined);
-		assert.equal(uploadObj.agent.model, "x");
-		// Original raw buffer untouched.
-		assert.deepEqual(JSON.parse(localRaw.toString("utf-8")).agent.fileAccess, { roots: ["/Users/alice"] });
-
-		const remoteBuf = Buffer.from(JSON.stringify({ theme: "light", agent: { model: "y" } }, null, 2));
-		const mergedBuf = mergePulledFileWithLocal("settings.json", remoteBuf, localRaw);
-		const mergedObj = JSON.parse(mergedBuf.toString("utf-8"));
-		assert.equal(mergedObj.theme, "light");
-		assert.equal(mergedObj.agent.model, "y");
-		assert.deepEqual(mergedObj.agent.fileAccess, { roots: ["/Users/alice"] });
 	});
 
 	it("strips antigravityResume from main chat, sideChats, and plugin agents/*.json on upload", () => {
@@ -615,23 +594,23 @@ describe("3-way sync & merge correctness", () => {
 	it("divergence backs up conflicting JSON locally and applies remote", async () => {
 		const dir = makeTempDir();
 		try {
-			const baseSettings = JSON.stringify({ theme: "system" });
-			const localSettings = JSON.stringify({ theme: "dark" });
-			const remoteSettings = JSON.stringify({ theme: "light" });
-			const baseSha = gitBlobSha(Buffer.from(baseSettings));
+			const baseState = JSON.stringify({ enabled: [] });
+			const localState = JSON.stringify({ enabled: ["a"] });
+			const remoteState = JSON.stringify({ enabled: ["b"] });
+			const baseSha = gitBlobSha(Buffer.from(baseState));
 
 			const mock = createMockGithub({
 				initialFiles: {
 					[SYNC_METADATA_PATH]: JSON.stringify(buildLocalRepoMetadata()),
-					"settings.json": remoteSettings,
+					"plugins-state.json": remoteState,
 				},
 			});
 
-			writeFile(dir, "settings.json", localSettings);
+			writeFile(dir, "plugins-state.json", localState);
 			writeSyncState(
 				{
 					lastSyncedCommitSha: "old-base-commit",
-					files: { "settings.json": baseSha },
+					files: { "plugins-state.json": baseSha },
 					lastSyncedAt: "2026-01-01T00:00:00.000Z",
 					pendingPush: true,
 					lastError: null,
@@ -648,8 +627,8 @@ describe("3-way sync & merge correctness", () => {
 			assert.equal(result.status, "conflict");
 			assert.equal(result.conflicts.length, 1);
 			assert.equal(result.conflicts[0]?.reason, "divergence");
-			assert.equal(readText(dir, result.conflicts[0]!.backupPath), localSettings);
-			assert.equal(JSON.parse(readText(dir, "settings.json")).theme, "light");
+			assert.equal(readText(dir, result.conflicts[0]!.backupPath), localState);
+			assert.deepEqual(JSON.parse(readText(dir, "plugins-state.json")).enabled, ["b"]);
 		} finally {
 			fs.rmSync(dir, { recursive: true, force: true });
 		}
@@ -764,54 +743,6 @@ describe("GitHub API safety guards", () => {
 			assert.equal(runRes.updateRequired, true);
 			assert.equal(runRes.status, "update-required");
 			assert.equal(exists(dir, "chats/future.json"), false);
-		} finally {
-			fs.rmSync(dir, { recursive: true, force: true });
-		}
-	});
-
-	it("pulling tab-indented settings.json with local agent.fileAccess leaves local clean (no dirty loop)", async () => {
-		const dir = makeTempDir();
-		try {
-			const localSettings = JSON.stringify(
-				{ theme: "dark", agent: { model: "old", fileAccess: { roots: ["/Users/alice"] } } },
-				null,
-				"\t",
-			);
-			const remoteSettings = JSON.stringify(
-				{ theme: "light", agent: { model: "new" } },
-				null,
-				"\t",
-			);
-			const baseSettingsBuf = normalizeForUpload("settings.json", Buffer.from(localSettings));
-			writeFile(dir, "settings.json", localSettings);
-			writeSyncState(
-				{
-					lastSyncedCommitSha: "base-commit",
-					files: { "settings.json": gitBlobSha(baseSettingsBuf) },
-					lastSyncedAt: "2026-01-01T00:00:00.000Z",
-					pendingPush: false,
-					lastError: null,
-					lastStatus: "synced",
-					conflicts: [],
-					warnings: [],
-				},
-				dir,
-			);
-
-			const mock = createMockGithub({
-				initialFiles: {
-					[SYNC_METADATA_PATH]: JSON.stringify(buildLocalRepoMetadata()),
-					"settings.json": remoteSettings,
-				},
-			});
-
-			const res = await runSync({ dataDir: dir, configOverride: TEST_CONFIG, fetchImpl: mock.fetchImpl });
-			assert.equal(res.ok, true);
-			assert.equal(res.action, "pulled");
-			const afterObj = JSON.parse(readText(dir, "settings.json"));
-			assert.equal(afterObj.theme, "light");
-			assert.deepEqual(afterObj.agent.fileAccess, { roots: ["/Users/alice"] });
-			assert.equal(isLocalDirty(dir), false, "pulled settings.json must not immediately re-trigger dirty push");
 		} finally {
 			fs.rmSync(dir, { recursive: true, force: true });
 		}

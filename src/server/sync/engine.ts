@@ -25,7 +25,7 @@ import {
 	mergeGraphJsonlThreeWay,
 	writeBufferAtomicSync,
 } from "./merge.ts";
-import { gitBlobSha, mergePulledFileWithLocal, normalizeForUpload } from "./normalize.ts";
+import { gitBlobSha, normalizeForUpload } from "./normalize.ts";
 import {
 	isLocalDirty,
 	isSyncIncludedPath,
@@ -52,8 +52,6 @@ const DOWNLOAD_CONCURRENCY = 8;
 const INCLUDED_TOP_LEVEL_DIRS = new Set([
 	"chats",
 	"graph",
-	"prompts",
-	"themes",
 	"core-plugin-data",
 	"plugins",
 ]);
@@ -661,10 +659,9 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 							// Best-effort backup.
 						}
 					}
-					const merged = mergePulledFileWithLocal(item.path, item.buf, null);
-					writePulledFileAtomic(dataDir, item.path, merged);
+					writePulledFileAtomic(dataDir, item.path, item.buf);
 					trackChangedPath(changedPaths, changedChatIds, item.path);
-					nextSyncedFiles[item.path] = syncedShaForWritten(item.path, merged);
+					nextSyncedFiles[item.path] = syncedShaForWritten(item.path, item.buf);
 					continue;
 				}
 
@@ -689,10 +686,9 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 					const backup = backupConflictingLocalFile(dataDir, item.path, rawLocal, nowIso, "first-attach");
 					newConflicts.push(backup);
 
-					const merged = mergePulledFileWithLocal(item.path, item.buf, rawLocal);
-					writePulledFileAtomic(dataDir, item.path, merged);
+					writePulledFileAtomic(dataDir, item.path, item.buf);
 					trackChangedPath(changedPaths, changedChatIds, item.path);
-					nextSyncedFiles[item.path] = syncedShaForWritten(item.path, merged);
+					nextSyncedFiles[item.path] = syncedShaForWritten(item.path, item.buf);
 				}
 			}
 
@@ -767,11 +763,9 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 						// Best-effort backup.
 					}
 				}
-				const existingLocal = skippedPaths.has(item.path) ? null : readRawFileOrNull(dataDir, item.path);
-				const merged = mergePulledFileWithLocal(item.path, item.buf, existingLocal);
-				writePulledFileAtomic(dataDir, item.path, merged);
+				writePulledFileAtomic(dataDir, item.path, item.buf);
 				trackChangedPath(changedPaths, changedChatIds, item.path);
-				nextSyncedFiles[item.path] = syncedShaForWritten(item.path, merged);
+				nextSyncedFiles[item.path] = syncedShaForWritten(item.path, item.buf);
 			}
 
 			for (const relPath of Object.keys(state.files)) {
@@ -971,11 +965,9 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 					// Best-effort backup.
 				}
 			}
-			const existingLocal = skippedPaths.has(relPath) ? null : readRawFileOrNull(dataDir, relPath);
-			const merged = mergePulledFileWithLocal(relPath, remoteBuf, existingLocal);
-			writePulledFileAtomic(dataDir, relPath, merged);
+			writePulledFileAtomic(dataDir, relPath, remoteBuf);
 			trackChangedPath(changedPaths, changedChatIds, relPath);
-			nextSyncedFiles[relPath] = syncedShaForWritten(relPath, merged);
+			nextSyncedFiles[relPath] = syncedShaForWritten(relPath, remoteBuf);
 		}
 
 		// Apply remote-only deletions.
@@ -999,10 +991,9 @@ async function runSyncInternal(opts: RunSyncOptions): Promise<SyncRunResult> {
 				const backup = backupConflictingLocalFile(dataDir, relPath, rawLocal, nowIso, "divergence");
 				newConflicts.push(backup);
 			}
-			const merged = mergePulledFileWithLocal(relPath, remoteBuf, rawLocal);
-			writePulledFileAtomic(dataDir, relPath, merged);
+			writePulledFileAtomic(dataDir, relPath, remoteBuf);
 			trackChangedPath(changedPaths, changedChatIds, relPath);
-			nextSyncedFiles[relPath] = syncedShaForWritten(relPath, merged);
+			nextSyncedFiles[relPath] = syncedShaForWritten(relPath, remoteBuf);
 		}
 
 		for (const relPath of otherConflictDeleteLocal) {

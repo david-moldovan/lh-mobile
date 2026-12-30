@@ -1,4 +1,3 @@
-import { refreshWorkerRequestAdmission } from "../../agent/worker-request-admission.ts";
 import { emit } from "../../core/events.ts";
 import { readGithubSyncAuth, type GithubSyncAuth } from "../../store/auth.ts";
 import { syncCustomProvider } from "../custom-provider.ts";
@@ -53,13 +52,6 @@ export async function applyPostPullRefresh(result: SyncRunResult): Promise<void>
 			syncCustomProvider();
 		} catch (err) {
 			console.error("[sync] failed to refresh custom provider after pull:", err);
-		}
-		if (result.changedPaths.includes("settings.json")) {
-			try {
-				refreshWorkerRequestAdmission();
-			} catch (err) {
-				console.error("[sync] failed to refresh worker request admission after pull:", err);
-			}
 		}
 		if ((globalThis as { __lhPlugins?: unknown }).__lhPlugins) {
 			try {
