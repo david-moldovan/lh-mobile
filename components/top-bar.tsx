@@ -42,6 +42,7 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { SidebarToggle } from "@/components/sidebar";
+import { WindowControls } from "@/components/window-controls";
 
 export function TopBar({
 	drag = true,
@@ -50,6 +51,7 @@ export function TopBar({
 	sidebarToggle = true,
 	companionReveal,
 	floating = true,
+	windowControls = floating,
 }: {
 	drag?: boolean;
 	onMouseDown?: React.MouseEventHandler<HTMLElement>;
@@ -60,6 +62,8 @@ export function TopBar({
 	companionReveal?: ReactNode;
 	/** Primary bars float inside the shell inset; the right panel opts out. */
 	floating?: boolean;
+	/** Render custom win32/linux window controls at the right edge. */
+	windowControls?: boolean;
 }) {
 	const header = useRef<HTMLElement>(null);
 	const flow = useRef<HTMLDivElement>(null);
@@ -68,16 +72,15 @@ export function TopBar({
 		if (!header.current) return;
 		const element = header.current;
 		const rail = flow.current;
-		let previousLeft: number | undefined, previousRight: number | undefined;
+		let previousLeft: number | undefined;
 		const measure = () => {
 			// Only an actually scrollable rail needs a native no-drag island.
 			// Ordinary-width blank chrome remains a window drag strip.
 			if (rail) rail.toggleAttribute("data-top-bar-overflow", rail.clientWidth > 0 && rail.scrollWidth > rail.clientWidth);
-			const { left, right } = element.getBoundingClientRect();
-			if (left === previousLeft && right === previousRight) return;
-			previousLeft = left; previousRight = right;
+			const { left } = element.getBoundingClientRect();
+			if (left === previousLeft) return;
+			previousLeft = left;
 			element.style.setProperty("--lh-header-left", `${left}px`);
-			element.style.setProperty("--lh-header-right", `${right}px`);
 		};
 		measure();
 		const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
@@ -111,7 +114,8 @@ export function TopBar({
 			{companionReveal ? <>
 				<div ref={flow} data-top-bar-flow="" className="contents">{sidebarToggle && <SidebarToggle />}{children}</div>
 				{companionReveal}
-			</> : <>{sidebarToggle && <SidebarToggle />}{children}</>}
+				{windowControls && <WindowControls className="ml-auto" />}
+			</> : <>{sidebarToggle && <SidebarToggle />}{children}{windowControls && <WindowControls className="ml-auto" />}</>}
 		</header>
 	);
 }

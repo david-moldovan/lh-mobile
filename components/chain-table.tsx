@@ -319,7 +319,7 @@ export function ChainTableBody({
 			    chain table names nothing, so its bar carries counts + search +
 			    close only. Search + close carve out with lh-no-drag (the mask
 			    law: later in the DOM). */}
-			<TopBar sidebarToggle={!pickerChrome}>
+			<TopBar sidebarToggle={!pickerChrome} windowControls>
 				<span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
 					{chains.length} {chains.length === 1 ? "chain" : "chains"} · {nodes.length} {nodes.length === 1 ? "node" : "nodes"}
 				</span>

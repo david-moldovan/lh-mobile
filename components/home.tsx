@@ -15,6 +15,7 @@ import { useFieldCycle } from "@/components/field-cycle";
 import { useOptionalInteractionLayers } from "./interaction-layers";
 import { isInteractionScopeEligible } from "./plugin-input-focus";
 import { SidebarToggle, SidebarToggleSpacer } from "@/components/sidebar";
+import { WindowControls } from "@/components/window-controls";
 import { StatsBar } from "@/components/stats-bar";
 import { OPENING_PROMPT_FAILURE } from "@/components/opening-prompt";
 import { Composer } from "@/components/composer";
@@ -344,6 +345,7 @@ export function Home({
 					<SidebarToggle className={rendering ? "rounded-(--lh-float-radius) bg-background" : "rounded-(--lh-float-radius)"} />
 				</div>
 				<RightPanelRevealButton target={surfaceTarget} floating />
+				<WindowControls className="lh-window-controls-floating pointer-events-auto absolute top-[var(--lh-float-inset)] right-[var(--lh-float-inset)] h-9" />
 			</header>
 			</div>
 			<RightPanelRegion regionRef={panelRef} />

@@ -98,6 +98,17 @@ contextBridge.exposeInMainWorld("lh", {
 		},
 	},
 	expandWindow: (minimumCssWidth) => minimumCssWidth === undefined ? ipcRenderer.send("lh:expand-window") : ipcRenderer.send("lh:expand-window", minimumCssWidth),
+	windowControls: {
+		minimize: () => ipcRenderer.send("lh:window:minimize"),
+		toggleMaximize: () => ipcRenderer.send("lh:window:toggle-maximize"),
+		close: () => ipcRenderer.send("lh:window:close"),
+		isMaximized: () => ipcRenderer.invoke("lh:window:is-maximized"),
+		onMaximizedChange: (cb) => {
+			const listener = (_event, maximized) => cb(Boolean(maximized));
+			ipcRenderer.on("lh:window:maximized", listener);
+			return () => ipcRenderer.removeListener("lh:window:maximized", listener);
+		},
+	},
 	setAppearance: (a) => ipcRenderer.send("lh:appearance", a),
 	onZoom: (cb) => {
 		const listener = (_event, factor) => cb(factor);

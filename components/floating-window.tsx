@@ -25,7 +25,29 @@ export function floatingViewport(win: Window, avoidWindowControls: boolean): Flo
 	if (avoidWindowControls && root.classList.contains("lh-electron")) {
 		const overlay = windowControlsOverlay(win);
 		const area = overlay?.visible ? overlay.getTitlebarAreaRect() : undefined;
-		if (area && area.height > 0 && area.right < viewport.width) viewport.windowControls = { width: viewport.width - area.right, height: area.bottom };
+		if (area && area.height > 0 && area.right < viewport.width) {
+			viewport.windowControls = { width: viewport.width - area.right, height: area.bottom };
+		} else if (root.dataset.lhPlatform === "win32" || root.dataset.lhPlatform === "linux") {
+			let controlsWidth = 0;
+			let controlsHeight = 0;
+			for (const el of win.document.querySelectorAll<HTMLElement>("[data-window-controls]")) {
+				const rect = el.getBoundingClientRect();
+				if (rect.width > 0 && rect.height > 0 && rect.right <= viewport.width) {
+					controlsWidth = Math.max(controlsWidth, viewport.width - rect.left);
+					controlsHeight = Math.max(controlsHeight, rect.bottom);
+				}
+			}
+			if (controlsWidth > 0) {
+				viewport.windowControls = { width: controlsWidth, height: Math.max(controlsHeight, 72) };
+			} else {
+				const css = win.getComputedStyle(root);
+				const raw = css.getPropertyValue("--lh-wco-right").trim();
+				const parsed = Number.parseFloat(raw);
+				const rem = Number.parseFloat(css.fontSize) || 16;
+				const width = raw.endsWith("rem") ? parsed * rem : parsed;
+				if (Number.isFinite(width) && width > 0) viewport.windowControls = { width: width + 28, height: 72 };
+			}
+		}
 	}
 	return viewport;
 }

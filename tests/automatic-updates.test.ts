@@ -51,6 +51,7 @@ function fixture({ packaged = true, updaterMissing = false, platform = "darwin",
 			this.messages.push({ channel, value: JSON.parse(JSON.stringify(value)) });
 		}
 		isLoadingMainFrame() { return this.loading; }
+		isDestroyed() { return false; }
 		setWindowOpenHandler() {}
 		getZoomFactor() { return 1; }
 	}
@@ -61,6 +62,9 @@ function fixture({ packaged = true, updaterMissing = false, platform = "darwin",
 		constructor() { super(); windows.push(this); }
 		loadURL() { this.webContents.loading = true; }
 		isMinimized() { return this.minimized; }
+		isDestroyed() { return false; }
+		isMaximized() { return false; }
+		isFullScreen() { return false; }
 		restore() { this.minimized = false; }
 		focus() { this.focused = true; }
 		show() {}
