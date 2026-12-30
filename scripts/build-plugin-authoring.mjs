@@ -105,7 +105,9 @@ export function buildPluginAuthoring({ root = path.resolve(import.meta.dirname, 
 	const publicDirectory = path.join(base, "public", "plugin-authoring");
 	ownedOutput(root, directory); ownedOutput(root, publicDirectory);
 	const app = JSON.parse(fs.readFileSync(sourcePath(root, path.join(root, "package.json"), "file"), "utf8"));
-	if (!/^\d+\.\d+\.\d+$/.test(app.version)) throw Error("Authoring requires a numeric app version");
+	const version = /^(\d+\.\d+\.\d+)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(app.version);
+	if (!version) throw Error("Authoring requires a numeric app version with an optional prerelease");
+	const minAppVersion = version[1];
 	const stage = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "lh-authoring-")));
 	try {
 		copyFile(root, path.join(root, "LICENSE"), path.join(stage, "LICENSE"));
@@ -117,7 +119,7 @@ export function buildPluginAuthoring({ root = path.resolve(import.meta.dirname, 
 			copyDirectory(root, path.join(source, "dist"), path.join(destination, "dist"));
 			const manifestPath = path.join(destination, "dist", "manifest.json"), manifest = JSON.parse(fs.readFileSync(sourcePath(stage, manifestPath, "file"), "utf8"));
 			if (manifest.id !== id || manifest.apiVersion !== 1) throw Error(`Invalid authoring example: ${id}`);
-			manifest.minAppVersion = app.version;
+			manifest.minAppVersion = minAppVersion;
 			fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, "\t") + "\n");
 		}
 		// Export canonical source references, never local builds, SDKs, dependencies or learner data.

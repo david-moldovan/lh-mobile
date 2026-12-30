@@ -129,6 +129,17 @@ it("produces the complete rooted skill, matching versions, current example layou
 	}
 }));
 
+it("keeps prerelease metadata while exporting numeric minimum app versions", () => fixture(root => {
+	fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ version: "9.8.7-nightly.1" }));
+	const built = buildPluginAuthoring({ root });
+	assert.equal(built.metadata.appVersion, "9.8.7-nightly.1");
+	const entries = unzip(fs.readFileSync(built.archive));
+	for (const id of AUTHORING_EXAMPLES) {
+		const manifest = JSON.parse(entries.get(`learnharness-plugins/examples/plugins/${id}/dist/manifest.json`)!.toString());
+		assert.equal(manifest.minAppVersion, "9.8.7");
+	}
+}));
+
 it("regenerates deterministic dev and standalone archives without stale expanded files", () => fixture(root => {
 	const initial = buildPluginAuthoring({ root }), bytes = fs.readFileSync(initial.archive);
 	fs.writeFileSync(path.join(initial.directory, "stale.txt"), "stale");
