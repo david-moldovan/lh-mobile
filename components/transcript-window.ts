@@ -11,7 +11,7 @@ import {
  * and test fixtures render completely while long sessions avoid mounting
  * hundreds of off-screen Markdown/KaTeX/Mermaid trees before first paint.
  */
-export const INITIAL_TAIL_ROWS = 6;
+export const INITIAL_TAIL_ROWS = 10;
 
 /** Number of earlier rows prepended per scroll-up batch. */
 export const LOAD_MORE_BATCH = 12;

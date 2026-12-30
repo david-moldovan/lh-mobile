@@ -22,7 +22,8 @@ export function cacheChatListShells(chats: readonly ChatListItem[]): void {
 }
 
 /** Seed titles from the graph snapshot without clobbering richer sidebar metadata. */
-export function cacheGraphSessionTitles(sessions: Readonly<Record<string, string>>): void {
+export function cacheGraphSessionTitles(sessions: Readonly<Record<string, string>> | null | undefined): void {
+	if (!sessions) return;
 	for (const [id, title] of Object.entries(sessions)) {
 		const existing = shellCache.get(id);
 		if (existing) {
