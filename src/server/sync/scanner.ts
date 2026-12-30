@@ -28,8 +28,8 @@ export interface ScanResult {
 	skippedPaths: Set<string>;
 }
 
-const INCLUDED_FILES = new Set(["settings.json", "plugins-state.json"]);
-const INCLUDED_DIRS = ["chats", "graph", "prompts", "themes", "core-plugin-data", "plugins"] as const;
+const INCLUDED_FILES = new Set(["plugins-state.json"]);
+const INCLUDED_DIRS = ["chats", "graph", "core-plugin-data", "plugins"] as const;
 const PLUGIN_TASKS_RE = /^(?:plugins\/[^/]+\/data\/tasks|core-plugin-data\/[^/]+\/(?:data\/)?tasks)(?:\/|$)/;
 const CATALOG_STAGE_RE = /^plugins\/\.catalog-stage-[^/]*(?:\/|$)/;
 const VALID_STATUSES = new Set<SyncStatusKind>([

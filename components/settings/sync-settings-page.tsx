@@ -397,7 +397,7 @@ export function SyncSettingsPage() {
 			<SettingsGroup label="Configuration" testid="sync-group-config">
 				<SettingsRow
 					label="Enable sync"
-					hint="Sync your sessions, graph, and settings through a private GitHub repository."
+					hint="Sync your sessions, graph, and plugin data through a private GitHub repository."
 					testid="sync-row-enabled"
 				>
 					<Toggle
